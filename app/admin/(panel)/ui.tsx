@@ -3,6 +3,7 @@ import { formatMoney } from '@/lib/checkout/shared';
 
 const LABELS: Record<string, string> = {
   pending: 'Awaiting payment', paid: 'Paid', failed: 'Payment failed', cancelled: 'Cancelled', fulfilled: 'Paid', refunded: 'Refunded',
+  new: 'New', in_review: 'In review', approved: 'Approved', rejected: 'Rejected', completed: 'Completed',
   unfulfilled: 'Not packed', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered',
 };
 

@@ -37,19 +37,21 @@ Then open http://localhost:3000.
 
 New pages like checkout and the admin will be regular Next.js React routes, kept apart from the storefront.
 
-## Checkout (PAYable)
+## Checkout (OnePay)
 
-Guest checkout: basket → `/checkout` → PAYable hosted payment page → webhook → `/checkout/complete`.
+Guest checkout: basket → `/checkout` → OnePay payment page → `/api/onepay/return` → `/checkout/complete`.
+OnePay's callback (`/api/onepay/callback`) records the payment too, in case the customer never comes back.
 
 - `app/(checkout)/` — the checkout and order-result pages (React, wearing the storefront's stylesheets).
-- `app/api/checkout` — re-prices the basket on the server, saves a pending order, opens a PAYable session.
-- `app/api/payable/webhook` — verifies PAYable's checkValue and amount, marks the order paid/failed (safe to receive twice).
+- `app/api/checkout` — re-prices the basket on the server, saves a pending order, opens a OnePay payment.
+- `app/api/onepay/return`, `app/api/onepay/callback` — neither is signed, so both ask OnePay's status API whether the
+  payment went through and check the amount before marking the order paid (safe to run more than once).
 - `app/api/orders/[number]` — order status for the customer's link; `/pay` starts a retry (`CL-1001-2`, ...).
-- `lib/payable/` — Direct API client and checkValue signing. `supabase/migrations/*_orders.sql` — orders, lines, payment attempts, shipping rates.
+- `lib/onepay/` — OnePay API client, request hash and status check. `supabase/migrations/*_orders.sql` — orders, lines, payment attempts, shipping rates.
 
-Set `PAYABLE_MODE=mock` (the default outside production) to use a fake PAYable built into the app at `/mock-payable`,
-with buttons to approve, decline, cancel, send the webhook twice or lose it. Switch to `sandbox` once PAYable sends
-the sandbox keys, with `SITE_URL` set to a public https domain they have registered (they reject localhost).
+Set `ONEPAY_MODE=mock` (the default outside production) to use a fake OnePay built into the app at `/mock-onepay`,
+with buttons to pay, decline, cancel or lose the callback. Switch to `live` with the sandbox App ID / token / salt from
+the OnePay portal to test against OnePay, with `SITE_URL` set to a public https domain.
 See `.env.example` for every variable. Sri Lanka delivery is 500 LKR (`shipping_rates`).
 
 ## Admin (`/admin`)
@@ -80,7 +82,7 @@ insert into public.admin_users (email) values ('you@example.com');
   changes the cookie and reloads.
 - Pages are the same for everyone; `/catalog.js` is rewritten to `/catalog/<region>` (cached per region), so prices,
   the basket and the WhatsApp message use 3,499 LKR, £19.99 or $24.99.
-- Checkout charges in the region's currency through PAYable, delivers to that country and checks the phone in that
+- Checkout charges in the region's currency through OnePay, delivers to that country and checks the phone in that
   country's format (`lib/region.ts`, `lib/checkout/shared.ts`).
 - Prices per tee and region: admin → Products, or `product_prices`. UK/US delivery fees: `shipping_rates`
   (placeholder £0 / $0 until decided). Locally there's no geo header, so the default is LK; use the switcher.

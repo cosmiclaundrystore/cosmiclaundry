@@ -59,8 +59,8 @@ const CHANGES: Record<string, { change: string; label: string; confirm: string; 
     { change: 'mark-paid', label: 'Mark as paid', confirm: 'Mark this order as paid? Only do this if you received the money another way (e.g. bank transfer).' },
     { change: 'cancel', label: 'Cancel order', confirm: 'Cancel this order?', danger: true },
   ],
-  paid: [{ change: 'refund', label: 'Mark as refunded', confirm: 'Mark this order as refunded? This only records it here: do the actual refund in the PAYable portal.', danger: true }],
-  fulfilled: [{ change: 'refund', label: 'Mark as refunded', confirm: 'Mark this order as refunded? This only records it here: do the actual refund in the PAYable portal.', danger: true }],
+  paid: [{ change: 'refund', label: 'Mark as refunded', confirm: 'Mark this order as refunded? This only records it here: do the actual refund in the OnePay portal.', danger: true }],
+  fulfilled: [{ change: 'refund', label: 'Mark as refunded', confirm: 'Mark this order as refunded? This only records it here: do the actual refund in the OnePay portal.', danger: true }],
 };
 
 export function PaymentActions({ number, status }: { number: string; status: string }) {

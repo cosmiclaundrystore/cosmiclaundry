@@ -37,7 +37,7 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
       {mismatch && (
         <p className="a-notice warn" style={{ marginBottom: 18 }}>
           <strong>Check before shipping.</strong> {mismatch} The delivery address must be in {order.country_code}. If it isn’t, refund the
-          order in PAYable and mark it refunded here.
+          order in the OnePay portal and mark it refunded here.
         </p>
       )}
       <div className="a-two">
@@ -106,7 +106,7 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
             ) : (
               <div className="a-table-wrap" style={{ marginBottom: 16 }}>
                 <table className="a-table">
-                  <thead><tr><th>PAYable invoice</th><th>Result</th><th>Method</th><th>Transaction</th><th>Started</th></tr></thead>
+                  <thead><tr><th>Invoice</th><th>Result</th><th>Method</th><th>Transaction</th><th>Started</th></tr></thead>
                   <tbody>
                     {order.payment_attempts.map((a) => (
                       <tr key={a.invoice_id}>

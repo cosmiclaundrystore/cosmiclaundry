@@ -92,6 +92,10 @@ table.a-table { width: 100%; border-collapse: collapse; font-variant-numeric: ta
 .a-badge.pending, .a-badge.packed, .a-badge.low { background: var(--a-warn-bg); color: var(--a-warn); }
 .a-badge.failed, .a-badge.cancelled, .a-badge.refunded, .a-badge.out { background: var(--a-bad-bg); color: var(--a-bad); }
 .a-badge.check { background: #fdf3dd; color: #8a5a00; }
+.a-badge.new { background: #e8eefb; color: #23408e; }
+.a-badge.in_review { background: var(--a-warn-bg); color: var(--a-warn); }
+.a-badge.approved, .a-badge.completed { background: var(--a-good-bg); color: var(--a-good); }
+.a-badge.rejected { background: var(--a-bad-bg); color: var(--a-bad); }
 .a-badge.shipped { background: #e8eefb; color: #23408e; }
 
 /* Filters */

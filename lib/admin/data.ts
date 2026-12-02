@@ -356,3 +356,47 @@ export async function uniqueId(table: 'products' | 'collections', base: string):
   if (!taken.has(root)) return root;
   for (let n = 2; ; n++) if (!taken.has(`${root}-${n}`)) return `${root}-${n}`;
 }
+
+// ---------- Service requests (returns & exchanges from /returns) ----------
+
+export const REQUEST_STATUSES = ['new', 'in_review', 'approved', 'rejected', 'completed'] as const;
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+
+export type ServiceRequest = {
+  id: string;
+  number: string;
+  request_type: 'exchange' | 'refund';
+  order_number: string;
+  full_name: string;
+  phone: string;
+  email: string | null;
+  received_on: string | null;
+  items: string;
+  exchange_for: string | null;
+  reason: string;
+  status: RequestStatus;
+  admin_note: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export async function listServiceRequests(status?: string): Promise<ServiceRequest[]> {
+  const target = await db();
+  const filter = status && (REQUEST_STATUSES as readonly string[]).includes(status) ? `&status=eq.${status}` : '';
+  return restGet<ServiceRequest>(target, `service_requests?select=*&order=created_at.desc&limit=200${filter}`);
+}
+
+/** Which of these order numbers exist, so the list can link to them. */
+export async function existingOrderNumbers(numbers: string[]): Promise<Set<string>> {
+  const clean = [...new Set(numbers.filter((n) => /^[A-Z0-9-]{1,40}$/.test(n)))];
+  if (!clean.length) return new Set();
+  const target = await db();
+  const rows = await restGet<{ number: string }>(target, `orders?select=number&number=in.(${clean.map(enc).join(',')})`);
+  return new Set(rows.map((r) => r.number));
+}
+
+export async function updateServiceRequest(id: string, values: { status: RequestStatus; admin_note: string | null }): Promise<boolean> {
+  const target = await db();
+  const rows = await restPatch(target, `service_requests?id=eq.${enc(id)}`, { ...values, updated_at: new Date().toISOString() });
+  return rows.length > 0;
+}

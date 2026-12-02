@@ -4,7 +4,7 @@ export const REGION_CURRENCY = { LK: 'LKR', UK: 'GBP', US: 'USD' } as const;
 export type RegionCode = keyof typeof REGION_CURRENCY;
 export type Currency = (typeof REGION_CURRENCY)[RegionCode];
 
-/** Regions customers can check out from: each pays in its own currency through PAYable. */
+/** Regions customers can check out from: each pays in its own currency through OnePay. */
 export const CHECKOUT_REGIONS: readonly RegionCode[] = ['LK', 'UK', 'US'];
 export const DEFAULT_REGION: RegionCode = 'LK';
 
@@ -92,16 +92,15 @@ export type CustomerInput = {
   city: string;
   postcode: string;
   notes: string;
-  acceptTerms: boolean;
 };
 export type CustomerField = keyof CustomerInput;
 export type FieldErrors = Partial<Record<CustomerField, string>>;
 
-const LIMITS: Record<Exclude<CustomerField, 'acceptTerms'>, number> = {
+const LIMITS: Record<CustomerField, number> = {
   email: 100, phone: 20, firstName: 50, lastName: 50, addressLine1: 100, addressLine2: 100, city: 60, postcode: 10, notes: 300,
 };
 
-/** Sri Lankan mobile numbers in any common format become 07XXXXXXXX (the format PAYable shows). */
+/** Sri Lankan mobile numbers in any common format become 07XXXXXXXX. */
 export function normalizeLkMobile(value: string): string | null {
   const digits = value.replace(/[\s()-]/g, '');
   const match = /^(?:\+?94|0)?(7\d{8})$/.exec(digits);
@@ -150,7 +149,7 @@ export const PHONE_HINT: Record<RegionCode, { placeholder: string; error: string
 
 /** Validates and tidies the checkout form. `value` is only set when there are no errors. */
 export function validateCustomer(input: Partial<Record<CustomerField, unknown>>, region: RegionCode = DEFAULT_REGION): { errors: FieldErrors; value?: CustomerInput } {
-  const text = (key: Exclude<CustomerField, 'acceptTerms'>) => {
+  const text = (key: CustomerField) => {
     const raw = input[key];
     return typeof raw === 'string' ? raw.replace(/\s+/g, ' ').trim().slice(0, LIMITS[key]) : '';
   };
@@ -164,7 +163,6 @@ export function validateCustomer(input: Partial<Record<CustomerField, unknown>>,
     city: text('city'),
     postcode: text('postcode').toUpperCase(),
     notes: typeof input.notes === 'string' ? input.notes.trim().slice(0, LIMITS.notes) : '',
-    acceptTerms: input.acceptTerms === true,
   };
   const errors: FieldErrors = {};
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.email)) errors.email = 'Enter a valid email address.';
@@ -178,6 +176,5 @@ export function validateCustomer(input: Partial<Record<CustomerField, unknown>>,
   const postcode = normalizePostcode(value.postcode, region);
   if (!postcode) errors.postcode = POSTCODE_HINT[region];
   else value.postcode = postcode;
-  if (!value.acceptTerms) errors.acceptTerms = 'Please accept the terms and refund policy to continue.';
   return Object.keys(errors).length ? { errors } : { errors, value };
 }

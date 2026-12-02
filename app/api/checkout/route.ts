@@ -1,4 +1,4 @@
-import { json, paymentErrorResponse, readJsonBody } from '@/lib/checkout/http';
+import { json, paymentErrorResponse, readJsonBody, siteUrl } from '@/lib/checkout/http';
 import { priceBasket } from '@/lib/checkout/pricing';
 import { REGION_COUNTRY, parseBasket, validateCustomer } from '@/lib/checkout/shared';
 import { requestRegion } from '@/lib/region';
@@ -7,9 +7,8 @@ import { startPayment } from '@/lib/checkout/start-payment';
 import { orderStore, RewardUnavailableError } from '@/lib/orders/store';
 import { getCustomer } from '@/lib/account/session';
 import { availableReward } from '@/lib/account/data';
-import { siteUrl } from '@/lib/payable/config';
 
-// Places an order: re-prices the basket on the server, saves a pending order, and opens a PAYable payment session.
+// Places an order: re-prices the basket on the server, saves a pending order, and opens a OnePay payment.
 export async function POST(request: Request) {
   const body = await readJsonBody(request);
   const items = parseBasket(body?.items);
@@ -53,8 +52,6 @@ export async function POST(request: Request) {
       orderNumber: order.number,
       token: order.token,
       customer: details,
-      countryCode: country.code,
-      itemCount: quote.lines.reduce((sum, line) => sum + line.quantity, 0),
     });
     return json({ redirectUrl, order: order.number });
   } catch (error) {

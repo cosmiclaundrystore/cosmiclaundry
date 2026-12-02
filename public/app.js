@@ -234,6 +234,94 @@
  // All tees: every ready-made tee. The made-to-order Custom tee only shows under its own Custom chip.
  function updateAllProducts(){const grid=document.querySelector('#all-products');if(!grid)return;const query=searchTerm.trim().toLowerCase();const list=products.filter(p=>p.collection!=='custom'&&(selectedFilter==='all'||p.collection===selectedFilter)&&(!query||(p.name+' '+collections.find(c=>c.id===p.collection).name).toLowerCase().includes(query)));if(selectedSort==='az')list.sort((a,b)=>a.name.localeCompare(b.name));if(selectedSort==='za')list.sort((a,b)=>b.name.localeCompare(a.name));document.querySelector('#product-count').textContent=list.length+' '+(list.length===1?'design':'designs');main.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===selectedFilter)));grid.innerHTML=list.length?cards(list):'<div class="empty-results"><h2>No designs found.</h2><p>Try another name or explore all tees.</p><button type="button" data-reset-filters>Reset filters</button></div>';}
 
+ // Return & Exchange Policy (/returns). The wording is the shop's own policy text: keep it word for word.
+ function renderReturns(){document.title='Return & Exchange Policy | Cosmic Laundry';main.innerHTML=`<article class="route-page policy-page" aria-labelledby="policy-title">
+  <header class="policy-head">
+   <h1 class="all-title" id="policy-title">Return &amp; Exchange Policy</h1>
+   <p class="policy-lead">At Cosmic Laundry, customer satisfaction is our priority. We want you to have the best possible shopping experience with us. However, if you are not completely satisfied with your purchase, you may request a return, refund, or exchange within <strong>7 days of receiving your order</strong>, subject to the conditions outlined below.</p>
+  </header>
+  <section class="policy-section" aria-labelledby="policy-requirements">
+   <h2 id="policy-requirements">Return &amp; Exchange Requirements</h2>
+   <p>To ensure your return or exchange is accepted, please make sure that:</p>
+   <ul class="policy-checklist">
+    <li>Items are returned in their original packaging, securely packed and properly sealed.</li>
+    <li>The original invoice is included inside the package.</li>
+    <li>Items are unworn, unwashed, unaltered, and free from any damage.</li>
+    <li>All original tags and labels remain attached to the items.</li>
+   </ul>
+  </section>
+  <section class="policy-section" aria-labelledby="policy-process">
+   <h2 id="policy-process">Return &amp; Exchange Process</h2>
+   <p>To initiate a return or exchange, please complete and submit the <a class="policy-form-link" href="#service-request"><strong>Service Request Form</strong></a> available on this page. Our team will review your request and contact you if any additional information is required.</p>
+   <div class="policy-columns">
+    <section class="policy-card" aria-labelledby="policy-exchanges">
+     <h3 id="policy-exchanges">Exchanges</h3>
+     <p>Once your exchange request is approved, the replacement item will generally be dispatched within <strong>2 working days</strong>, subject to stock availability.</p>
+     <p>The original item will be collected by the courier at the time of delivery of your replacement item. A collection and re-delivery fee of <strong>Rs. 500</strong> may apply.</p>
+     <p>Please allow approximately <strong>3–7 working days</strong> for the entire exchange process to be completed.</p>
+    </section>
+    <section class="policy-card" aria-labelledby="policy-refunds">
+     <h3 id="policy-refunds">Refunds</h3>
+     <p>If you wish to return an item for a refund, you may arrange a collection through our courier service or send the item back to us using a reliable courier service.</p>
+     <p>All returned items will undergo an inspection before a refund is approved.</p>
+     <p>Once approved, the refund will cover the total value of the returned order, excluding the original delivery charges.</p>
+     <p>Refunds will be transferred to a bank account nominated by you. A confirmation notification, along with proof of payment, will be provided once the transfer has been completed.</p>
+     <p>Refunds are generally processed within <strong>2 working days</strong> of receiving the returned package, subject to successful inspection.</p>
+    </section>
+   </div>
+  </section>
+  <section class="policy-section policy-form-section" id="service-request" aria-labelledby="service-request-title">
+   <h2 id="service-request-title">Service Request Form</h2>
+   <form class="policy-form" id="service-request-form" novalidate>
+    <fieldset class="policy-field policy-type" data-field="request_type">
+     <legend>I would like</legend>
+     <div class="policy-type-options"><label><input type="radio" name="request_type" value="exchange" required> <span>An exchange</span></label><label><input type="radio" name="request_type" value="refund"> <span>A refund</span></label></div>
+    </fieldset>
+    <div class="policy-form-grid">
+     <label class="policy-field" data-field="order_number"><span>Order number</span><input name="order_number" required maxlength="40" placeholder="e.g. CL-1042" autocomplete="off"></label>
+     <label class="policy-field" data-field="received_on"><span>Date you received the order <em>(optional)</em></span><input name="received_on" type="date"></label>
+     <label class="policy-field" data-field="full_name"><span>Full name</span><input name="full_name" required maxlength="120" autocomplete="name"></label>
+     <label class="policy-field" data-field="phone"><span>Phone number</span><input name="phone" type="tel" required maxlength="30" autocomplete="tel" placeholder="07X XXX XXXX"></label>
+     <label class="policy-field policy-wide" data-field="email"><span>Email <em>(optional)</em></span><input name="email" type="email" maxlength="254" autocomplete="email"></label>
+     <label class="policy-field policy-wide" data-field="items"><span>Item(s) to return or exchange</span><textarea name="items" required maxlength="1000" rows="2" placeholder="Design, colour and size, e.g. Tren Lisa, black, L"></textarea></label>
+     <label class="policy-field policy-wide" data-field="exchange_for" hidden><span>What would you like instead?</span><input name="exchange_for" maxlength="500" placeholder="e.g. Same tee in XL"></label>
+     <label class="policy-field policy-wide" data-field="reason"><span>Reason for your request</span><textarea name="reason" required maxlength="2000" rows="3"></textarea></label>
+    </div>
+    <input class="policy-hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="policy-form-status" role="status" aria-live="polite"></p>
+    <button class="primary-link policy-submit" type="submit">Submit request <span aria-hidden="true">↗</span></button>
+   </form>
+  </section>
+  <section class="policy-section policy-notice" aria-labelledby="policy-notice">
+   <h2 id="policy-notice">Important Notice</h2>
+   <p>Items that do not meet the return and exchange requirements will be rejected and sent back to the customer.</p>
+   <p>We reserve the right to decline any return or refund request if the returned items show signs of wear, washing, alterations, misuse, or damage.</p>
+  </section>
+  <section class="policy-section policy-contact" aria-labelledby="policy-contact">
+   <p id="policy-contact">For any questions or further assistance regarding our Return &amp; Exchange Policy, please contact us at:</p>
+   <a class="policy-phone" href="tel:+94761318353"><strong>076 131 8353</strong></a>
+   <p class="policy-thanks">Thank you for shopping with us. We truly appreciate your trust and look forward to serving you again!</p>
+  </section>
+ </article>`;}
+ // Service Request Form: shows the "instead" field for exchanges and posts to /api/service-request.
+ document.addEventListener('change',e=>{const f=e.target.closest?.('#service-request-form');if(!f||e.target.name!=='request_type')return;const ex=f.querySelector('[data-field="exchange_for"]');ex.hidden=e.target.value!=='exchange';});
+ document.addEventListener('submit',async e=>{
+  const f=e.target.closest?.('#service-request-form');if(!f)return;e.preventDefault();
+  const status=f.querySelector('.policy-form-status'),btn=f.querySelector('.policy-submit');
+  f.querySelectorAll('.policy-field').forEach(el=>{el.classList.remove('invalid');el.querySelector('.policy-error')?.remove();});
+  status.className='policy-form-status';status.textContent='';
+  const data=Object.fromEntries(new FormData(f));btn.disabled=true;btn.firstChild.textContent='Sending… ';
+  try{
+   const r=await fetch('/api/service-request',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+   const j=await r.json().catch(()=>({}));
+   if(r.ok&&j.ok){f.innerHTML='<div class="policy-form-done" tabindex="-1"><h3>Request received</h3><p>Your reference is <strong>'+String(j.number).replace(/[<>&]/g,'')+'</strong>. Our team will review your request and contact you if any additional information is required.</p></div>';f.querySelector('.policy-form-done').focus();return;}
+   const fields=j.fields||{};let first=null;
+   for(const[k,msg]of Object.entries(fields)){const el=f.querySelector('[data-field="'+k+'"]');if(!el)continue;el.hidden=false;el.classList.add('invalid');el.insertAdjacentHTML('beforeend','<span class="policy-error"></span>');el.querySelector('.policy-error').textContent=msg;first=first||el;}
+   status.classList.add('error');status.textContent=j.message||'That didn’t go through. Please try again.';
+   (first?.querySelector('input,textarea')||status).focus?.();
+  }catch{status.classList.add('error');status.textContent='That didn’t go through. Check your connection and try again.';}
+  btn.disabled=false;btn.firstChild.textContent='Submit request ';
+ });
  function renderNotFound(){main.innerHTML='<section class="route-page"><h1 class="all-title">A little off course.</h1><p>'+(location.pathname.startsWith('/tees/')?'This tee could not be found.':location.pathname.startsWith('/laundries/')?'This Laundry could not be found.':'This page could not be found.')+'</p><a class="text-link" href="/laundries">Back to all Laundries</a></section>';}
  // ---------- Routing (History API) ----------
  // Old #/ links (shared before the clean URLs) are rewritten to their clean address.
@@ -259,6 +347,7 @@
   if(isHome)renderHome();
   else if(page.startsWith('/laundries/'))renderCollection(decodeURIComponent(page.slice(11)));
   else if(page==='/laundries')renderAll();
+  else if(page==='/returns')renderReturns();
   else renderNotFound();
   window.scrollTo({top:0,behavior:'instant'});
   window.CosmicMotion?.init(document);main.focus({preventScroll:true});
@@ -298,7 +387,7 @@
   const link=t.closest('a[href]');
   if(link&&!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&!link.target&&!link.hasAttribute('download')){
    const to=new URL(link.href,location.href);
-   if(to.origin===location.origin&&/^\/(laundries(\/[^/]+)?|tees\/[^/]+)?\/?$/.test(to.pathname)&&!to.hash){e.preventDefault();navigate(to.pathname.replace(/\/+$/,'')||'/');return;}
+   if(to.origin===location.origin&&/^\/(laundries(\/[^/]+)?|tees\/[^/]+|returns)?\/?$/.test(to.pathname)&&!to.hash){e.preventDefault();navigate(to.pathname.replace(/\/+$/,'')||'/');return;}
   }
   // Home hero: the tee opens its Laundry.
   const heroTee=t.closest('[data-hero-collection]');if(heroTee){navigate(url({id:heroTee.dataset.heroCollection}));return;}

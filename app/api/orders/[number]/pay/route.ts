@@ -1,9 +1,8 @@
-import { json, paymentErrorResponse, readJsonBody } from '@/lib/checkout/http';
+import { json, paymentErrorResponse, readJsonBody, siteUrl } from '@/lib/checkout/http';
 import { startPayment } from '@/lib/checkout/start-payment';
 import { OrderNotPayableError, orderStore } from '@/lib/orders/store';
-import { siteUrl } from '@/lib/payable/config';
 
-// "Try again" after a failed payment: a new attempt (CL-1001-2, ...) for the same order.
+// "Try again" from the order page: a new attempt (CL-1001-2, ...) for the same order.
 export async function POST(request: Request, { params }: { params: Promise<{ number: string }> }) {
   const { number } = await params;
   const body = await readJsonBody(request);
@@ -12,14 +11,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ num
   try {
     const order = await orderStore().getOrder(number, token);
     if (!order) return json({ error: 'not_found' }, 404);
-    const redirectUrl = await startPayment({
-      siteUrl: siteUrl(request),
-      orderNumber: number,
-      token,
-      customer: order.customer,
-      countryCode: order.countryCode,
-      itemCount: order.view.items.reduce((sum, item) => sum + item.quantity, 0),
-    });
+    const redirectUrl = await startPayment({ siteUrl: siteUrl(request), orderNumber: number, token, customer: order.customer });
     return json({ redirectUrl });
   } catch (error) {
     if (error instanceof OrderNotPayableError) {

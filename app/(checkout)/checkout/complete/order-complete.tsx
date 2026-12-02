@@ -6,7 +6,7 @@ import type { OrderView } from '@/lib/orders/store';
 import { OrderSummary } from '../order-summary';
 
 const POLL_MS = 2000;
-const POLL_LIMIT = 30; // about a minute, then we stop and say we'll email
+const POLL_LIMIT = 10; // about 20 seconds, then we stop and offer to try again
 const arrowIcon = <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.5" /></svg>;
 
 type State =
@@ -14,7 +14,7 @@ type State =
   | { kind: 'not_found' }
   | { kind: 'order'; order: OrderView; slow: boolean };
 
-export function OrderComplete({ orderNumber, token }: { orderNumber: string; token: string }) {
+export function OrderComplete({ orderNumber, token, invoice }: { orderNumber: string; token: string; invoice: string }) {
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
@@ -28,7 +28,7 @@ export function OrderComplete({ orderNumber, token }: { orderNumber: string; tok
 
     async function poll() {
       try {
-        const response = await fetch(`/api/orders/${encodeURIComponent(orderNumber)}?t=${encodeURIComponent(token)}`, { cache: 'no-store' });
+        const response = await fetch(`/api/orders/${encodeURIComponent(orderNumber)}?t=${encodeURIComponent(token)}&invoice=${encodeURIComponent(invoice)}`, { cache: 'no-store' });
         if (response.status === 404) { setState({ kind: 'not_found' }); return; }
         const data = await response.json();
         if (!response.ok) throw new Error();
@@ -47,7 +47,7 @@ export function OrderComplete({ orderNumber, token }: { orderNumber: string; tok
     }
     poll();
     return () => { stopped = true; clearTimeout(timer); };
-  }, [orderNumber, token]);
+  }, [orderNumber, token, invoice]);
 
   const status = state.kind === 'order' ? state.order.status : null;
   useEffect(() => { if (status && status !== 'pending') headingRef.current?.focus(); }, [status]);
@@ -124,7 +124,7 @@ export function OrderComplete({ orderNumber, token }: { orderNumber: string; tok
           {retryError ? <p className="co-submit-error" role="alert">{retryError}</p> : null}
           <div className="co-actions">
             <button type="button" className="cl-button cl-button-primary" onClick={retry} disabled={retrying} aria-busy={retrying}>
-              <span>{retrying ? 'Taking you to payment…' : 'Try again'}</span>{arrowIcon}
+              <span>{retrying ? 'Taking you to OnePay…' : 'Try again'}</span>{arrowIcon}
             </button>
             <a className="cl-button cl-button-secondary" href="/checkout">Change details</a>
           </div>
@@ -141,9 +141,15 @@ export function OrderComplete({ orderNumber, token }: { orderNumber: string; tok
           <p className="co-kicker">Order {order.number}</p>
           {slow ? (
             <>
-              <h1 className="co-title">We’re still confirming your payment.</h1>
-              <p className="co-lead">This is taking longer than usual. If your payment went through, we’ll email <strong>{order.email}</strong> as soon as it’s confirmed. Please don’t pay again.</p>
-              <button type="button" className="cl-button cl-button-secondary" onClick={() => location.reload()}>Check again</button>
+              <h1 className="co-title">We haven’t received your payment yet.</h1>
+              <p className="co-lead">If you paid, it can take a few minutes to confirm, and we’ll email <strong>{order.email}</strong> as soon as it’s through. Please don’t pay twice. If you cancelled or your card was declined, you can try again. Your order is saved.</p>
+              {retryError ? <p className="co-submit-error" role="alert">{retryError}</p> : null}
+              <div className="co-actions">
+                <button type="button" className="cl-button cl-button-secondary" onClick={() => location.reload()}>Check again</button>
+                <button type="button" className="cl-button cl-button-primary" onClick={retry} disabled={retrying} aria-busy={retrying}>
+                  <span>{retrying ? 'Taking you to OnePay…' : 'Try paying again'}</span>{arrowIcon}
+                </button>
+              </div>
             </>
           ) : (
             <>

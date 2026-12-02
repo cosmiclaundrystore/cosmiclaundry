@@ -6,7 +6,7 @@ import { authClient, isAdminEmail, requireAdmin } from './auth';
 import {
   createLaundry, getLaundry, LaundryExistsError, nextLaundrySortOrder, uniqueId, updateLaundry, type LaundryInput,
   FULFILLMENT_STATUSES, getOrder, getProduct, listCollections, ProductSaveError, REGIONS, saveProduct, setPaymentStatus,
-  STOCK_COLORS, STOCK_SIZES, updateFulfillment, type FulfillmentStatus, type PaymentStatus, type SaveProductInput,
+  STOCK_COLORS, STOCK_SIZES, updateFulfillment, REQUEST_STATUSES, updateServiceRequest, type RequestStatus, type FulfillmentStatus, type PaymentStatus, type SaveProductInput,
 } from './data';
 import { ImageError, uploadTeePhotos } from './images';
 import { slugify } from './slug';
@@ -43,7 +43,7 @@ export async function signOut(): Promise<void> {
 const PAYMENT_CHANGES: Record<string, { to: PaymentStatus; from: PaymentStatus[]; done: string }> = {
   'mark-paid': { to: 'paid', from: ['pending', 'failed'], done: 'Marked as paid. Stock was updated.' },
   cancel: { to: 'cancelled', from: ['pending', 'failed'], done: 'Order cancelled.' },
-  refund: { to: 'refunded', from: ['paid', 'fulfilled'], done: 'Marked as refunded. Remember to refund the payment in the PAYable portal.' },
+  refund: { to: 'refunded', from: ['paid', 'fulfilled'], done: 'Marked as refunded. Remember to refund the payment in the OnePay portal.' },
 };
 
 export async function changePaymentStatus(_: FormState, fd: FormData): Promise<FormState> {
@@ -77,6 +77,18 @@ export async function saveFulfillment(_: FormState, fd: FormData): Promise<FormS
   );
   revalidatePath(`/admin/orders/${number}`);
   return ok ? { ok: 'Saved.' } : { error: 'Order not found.' };
+}
+
+// ---------- Service requests ----------
+
+export async function saveServiceRequest(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = text(fd, 'id', 40);
+  const status = text(fd, 'status', 20) as RequestStatus;
+  if (!REQUEST_STATUSES.includes(status)) return { error: 'Pick a status.' };
+  const ok = await updateServiceRequest(id, { status, admin_note: text(fd, 'admin_note', 1000) || null });
+  revalidatePath('/admin/requests');
+  return ok ? { ok: 'Saved.' } : { error: 'Request not found.' };
 }
 
 // ---------- Products ----------

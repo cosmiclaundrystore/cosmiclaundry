@@ -18,9 +18,9 @@ import {
 } from '@/lib/checkout/shared';
 import { OrderSummary } from './order-summary';
 
-type Form = Record<Exclude<CustomerField, 'acceptTerms'>, string> & { acceptTerms: boolean };
-const EMPTY_FORM: Form = { email: '', phone: '', firstName: '', lastName: '', addressLine1: '', addressLine2: '', city: '', postcode: '', notes: '', acceptTerms: false };
-const FIELD_ORDER: CustomerField[] = ['email', 'phone', 'firstName', 'lastName', 'addressLine1', 'addressLine2', 'city', 'postcode', 'notes', 'acceptTerms'];
+type Form = Record<CustomerField, string>;
+const EMPTY_FORM: Form = { email: '', phone: '', firstName: '', lastName: '', addressLine1: '', addressLine2: '', city: '', postcode: '', notes: '' };
+const FIELD_ORDER: CustomerField[] = ['email', 'phone', 'firstName', 'lastName', 'addressLine1', 'addressLine2', 'city', 'postcode', 'notes'];
 const DRAFT_KEY = 'cosmic-laundry:checkout-draft:v1';
 const NOTICE_KEY = 'cosmic-laundry:checkout-notice';
 
@@ -105,7 +105,7 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
     try {
       const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
       const prefill = account ? { email: account.email, firstName: account.firstName, lastName: account.lastName } : {};
-      setForm({ ...EMPTY_FORM, ...prefill, ...(draft && typeof draft === 'object' ? draft : {}), acceptTerms: false });
+      setForm({ ...EMPTY_FORM, ...prefill, ...(draft && typeof draft === 'object' ? draft : {}) });
     } catch { /* no draft */ }
     loadQuote(items);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,7 +114,7 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
   function update<K extends keyof Form>(key: K, value: Form[K]) {
     setForm((current) => {
       const next = { ...current, [key]: value };
-      try { const { acceptTerms: _ignored, ...draft } = next; sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* ignore */ }
+      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(next)); } catch { /* ignore */ }
       return next;
     });
     if (errors[key]) setErrors((current) => ({ ...current, [key]: undefined }));
@@ -175,7 +175,7 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
   }
 
   const { quote } = status;
-  const field = (name: Exclude<CustomerField, 'acceptTerms' | 'notes'>, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+  const field = (name: Exclude<CustomerField, 'notes'>, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div className={`co-field${errors[name] ? ' has-error' : ''}`}>
       <label htmlFor={`co-${name}`}>{label}{props.required === false ? <span> (optional)</span> : null}</label>
       <input
@@ -204,6 +204,7 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
         <details className="co-mobile-summary">
           <summary><span>Order summary</span><strong>{formatMoney(quote.totalMinor, quote.currency)}</strong></summary>
           <Summary quote={quote} />
+          <PolicyLink />
         </details>
 
         <div className="co-credits">
@@ -269,19 +270,14 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
           <fieldset className="co-section">
             <legend>Payment</legend>
             <p className="co-pay-note">
-              After you continue, you’ll pay securely with your Visa or Mastercard on PAYable’s payment page.
-              Your bank may ask you to confirm with a one-time code. Card details never touch our site.
+              After you continue, you’ll pay securely on OnePay’s payment page with your card, then come straight back here.
+              Your card details never touch our site.
             </p>
-            <div className={`co-check${errors.acceptTerms ? ' has-error' : ''}`}>
-              <input id="co-acceptTerms" name="acceptTerms" type="checkbox" checked={form.acceptTerms} onChange={(e) => update('acceptTerms', e.target.checked)} aria-invalid={errors.acceptTerms ? true : undefined} aria-describedby={errors.acceptTerms ? 'co-acceptTerms-error' : undefined} />
-              <label htmlFor="co-acceptTerms">I agree to the terms of sale and the refund &amp; exchange policy.</label>
-            </div>
-            {errors.acceptTerms ? <p id="co-acceptTerms-error" className="cl-form-error">{errors.acceptTerms}</p> : null}
           </fieldset>
 
           {submitError ? <p className="co-submit-error" role="alert">{submitError}</p> : null}
           <button type="submit" className="cl-button cl-button-primary co-pay" disabled={submitting} aria-busy={submitting}>
-            <span>{submitting ? 'Taking you to payment…' : `Pay ${formatMoney(quote.totalMinor, quote.currency)}`}</span>
+            <span>{submitting ? 'Taking you to OnePay…' : `Pay ${formatMoney(quote.totalMinor, quote.currency)} via OnePay`}</span>
             {arrowIcon}
           </button>
           <p className="co-hint co-after-pay">Order on WhatsApp instead? <a href="/">Open your laundry basket</a> and choose WhatsApp.</p>
@@ -290,9 +286,14 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
 
       <aside className="co-aside">
         <Summary quote={quote} />
+        <PolicyLink />
       </aside>
     </div>
   );
+}
+
+function PolicyLink() {
+  return <p className="co-aside-policy">Returns &amp; exchanges within 7 days of receiving your order. <a href="/returns" target="_blank" rel="noopener">Return &amp; Exchange Policy</a></p>;
 }
 
 function Summary({ quote }: { quote: Quote }) {

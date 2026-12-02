@@ -35,7 +35,7 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
         <footer className="site-footer co-footer">
           <div className="footer-bottom">
             <span>&copy; 2026 Cosmic Laundry</span>
-            <span>Payments are processed securely by PAYable.</span>
+            <span>Payments are processed securely by OnePay.</span>
           </div>
         </footer>
       </body>

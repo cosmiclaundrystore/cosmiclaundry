@@ -23,6 +23,7 @@ export const storefrontHtml = String.raw`
   <link rel="stylesheet" href="/responsive.css">
   <link rel="stylesheet" href="/hero-editorial.css">
   <link rel="stylesheet" href="/region.css">
+  <link rel="stylesheet" href="/policy.css">
   <script defer src="/hero-fit.js"></script>
   <script defer src="/vendor/gsap.min.js"></script>
   <script defer src="/vendor/ScrollTrigger.min.js"></script>
@@ -71,7 +72,7 @@ export const storefrontHtml = String.raw`
     </div>
     <div class="footer-bottom">
       <span>&copy; 2026 Cosmic Laundry</span>
-      <div class="region-switch region-switch--footer" role="group" aria-label="Shopping region and currency" data-region-switch><button type="button" data-region="LK" aria-pressed="false" title="Sri Lanka · prices in LKR"><span class="region-name">Sri Lanka </span>LK</button><button type="button" data-region="UK" aria-pressed="false" title="United Kingdom · prices in GBP"><span class="region-name">United Kingdom </span>UK</button><button type="button" data-region="US" aria-pressed="false" title="United States and rest of the world · prices in USD"><span class="region-name">United States </span>US</button></div><nav aria-label="Footer"><button type="button" data-info="fit">Fit &amp; sizing</button><button type="button" data-info="orders">Ordering &amp; delivery</button></nav>
+      <div class="region-switch region-switch--footer" role="group" aria-label="Shopping region and currency" data-region-switch><button type="button" data-region="LK" aria-pressed="false" title="Sri Lanka · prices in LKR"><span class="region-name">Sri Lanka </span>LK</button><button type="button" data-region="UK" aria-pressed="false" title="United Kingdom · prices in GBP"><span class="region-name">United Kingdom </span>UK</button><button type="button" data-region="US" aria-pressed="false" title="United States and rest of the world · prices in USD"><span class="region-name">United States </span>US</button></div><nav aria-label="Footer"><button type="button" data-info="fit">Fit &amp; sizing</button><button type="button" data-info="orders">Ordering &amp; delivery</button><a href="/returns">Returns &amp; exchanges</a></nav>
     </div>
   </footer>
   <dialog class="info-dialog" aria-labelledby="info-title"><button class="close-info" type="button" aria-label="Close information"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><h2 id="info-title"></h2><div id="info-content"></div></dialog>

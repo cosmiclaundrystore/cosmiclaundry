@@ -37,7 +37,7 @@ export async function proxy(request: NextRequest) {
 const REGION_PATHS = /^\/($|laundries(\/|$)|tees\/|catalog\.js$|checkout(\/|$)|api\/checkout(\/|$))/;
 
 // Paths that stay reachable while the store is locked.
-const OPEN_WHILE_LOCKED = ['/api/notify', '/api/payable/webhook', '/api/cron/', '/robots.txt', '/favicon.ico'];
+const OPEN_WHILE_LOCKED = ['/api/notify', '/api/onepay/callback', '/api/cron/', '/robots.txt', '/favicon.ico'];
 
 function launchLock(request: NextRequest) {
   const { pathname } = request.nextUrl;

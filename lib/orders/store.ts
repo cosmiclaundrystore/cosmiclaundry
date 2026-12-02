@@ -2,7 +2,7 @@ import 'server-only';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { CustomerInput, Currency, RegionCode } from '@/lib/checkout/shared';
 import type { Quote } from '@/lib/checkout/pricing';
-import { adminSupabase, restGet, rpc, SupabaseRpcError, type SupabaseTarget } from '@/lib/supabase/rest';
+import { adminSupabase, restGet, restPatch, rpc, SupabaseRpcError, type SupabaseTarget } from '@/lib/supabase/rest';
 import { designPath } from '@/lib/custom/designs';
 
 // Orders live in Supabase (supabase/migrations/20261121120000_orders.sql).
@@ -28,11 +28,13 @@ export type OrderView = {
 export type OrderRecord = { view: OrderView; customer: CustomerInput; countryCode: string };
 
 export type PaymentAttempt = { invoiceId: string; attempt: number; amountMinor: number; currency: Currency };
-export type AttemptLookup = PaymentAttempt & { status: 'pending' | 'paid' | 'failed'; orderNumber: string };
+/** gatewayId: the payment gateway's own id for this attempt (OnePay's ipg_transaction_id), once the payment page is made. */
+export type AttemptLookup = PaymentAttempt & { status: 'pending' | 'paid' | 'failed'; orderNumber: string; gatewayId: string | null };
 export type PaymentResult = {
   invoiceId: string;
   success: boolean;
   payload: Record<string, unknown>;
+  /** The gateway's ids. Stored in the attempt's payable_order_id / payable_transaction_id columns (named after an earlier gateway). */
   payableOrderId: string | null;
   payableTransactionId: string | null;
   paymentMethod: string | null;
@@ -64,6 +66,8 @@ interface OrderStore {
   createOrder(quote: Quote, customer: CustomerInput, countryCode: string, visitorCountry: string | null, account?: OrderAccount | null): Promise<{ number: string; token: string }>;
   startAttempt(orderNumber: string): Promise<PaymentAttempt>;
   findAttempt(invoiceId: string): Promise<AttemptLookup | null>;
+  /** Saves the gateway's id on a pending attempt (only once). */
+  setAttemptGatewayId(invoiceId: string, gatewayId: string): Promise<void>;
   recordPaymentResult(result: PaymentResult): Promise<RecordOutcome>;
   /** Returns the order only if `token` is the secret from its order link. */
   getOrder(orderNumber: string, token: string): Promise<OrderRecord | null>;
@@ -162,12 +166,15 @@ function supabaseStore(target: SupabaseTarget): OrderStore {
       }
     },
     async findAttempt(invoiceId) {
-      const rows = await restGet<{ invoice_id: string; attempt: number; amount_minor: number; currency: Currency; status: AttemptLookup['status']; orders: { number: string } }>(
+      const rows = await restGet<{ invoice_id: string; attempt: number; amount_minor: number; currency: Currency; status: AttemptLookup['status']; payable_order_id: string | null; orders: { number: string } }>(
         target,
-        `payment_attempts?select=invoice_id,attempt,amount_minor,currency,status,orders(number)&invoice_id=eq.${encodeURIComponent(invoiceId)}`,
+        `payment_attempts?select=invoice_id,attempt,amount_minor,currency,status,payable_order_id,orders(number)&invoice_id=eq.${encodeURIComponent(invoiceId)}`,
       );
       const row = rows[0];
-      return row ? { invoiceId: row.invoice_id, attempt: row.attempt, amountMinor: row.amount_minor, currency: row.currency, status: row.status, orderNumber: row.orders.number } : null;
+      return row ? { invoiceId: row.invoice_id, attempt: row.attempt, amountMinor: row.amount_minor, currency: row.currency, status: row.status, orderNumber: row.orders.number, gatewayId: row.payable_order_id } : null;
+    },
+    async setAttemptGatewayId(invoiceId, gatewayId) {
+      await restPatch(target, `payment_attempts?invoice_id=eq.${encodeURIComponent(invoiceId)}&status=eq.pending&payable_order_id=is.null`, { payable_order_id: gatewayId });
     },
     async recordPaymentResult(r) {
       return rpc<RecordOutcome>(target, 'record_payment_result', {
@@ -191,7 +198,7 @@ function supabaseStore(target: SupabaseTarget): OrderStore {
       const customer: CustomerInput = {
         email: row.email, phone: row.phone, firstName: row.first_name, lastName: row.last_name,
         addressLine1: row.address_line1, addressLine2: row.address_line2 ?? '', city: row.city, postcode: row.postcode,
-        notes: row.notes ?? '', acceptTerms: true,
+        notes: row.notes ?? '',
       };
       const view: OrderView = {
         number: row.number,
@@ -257,13 +264,17 @@ function memoryStore(): OrderStore {
       const attempt = [...db.attempts.values()].filter((a) => a.orderId === order.id).length + 1;
       if (attempt > 20) throw new OrderNotPayableError('too_many_attempts');
       const invoiceId = `${orderNumber}-${attempt}`;
-      db.attempts.set(invoiceId, { invoiceId, attempt, amountMinor: order.view.totalMinor, currency: order.view.currency, status: 'pending', orderNumber, orderId: order.id });
+      db.attempts.set(invoiceId, { invoiceId, attempt, amountMinor: order.view.totalMinor, currency: order.view.currency, status: 'pending', orderNumber, orderId: order.id, gatewayId: null });
       order.view.status = 'pending';
       return { invoiceId, attempt, amountMinor: order.view.totalMinor, currency: order.view.currency };
     },
     async findAttempt(invoiceId) {
       const a = db.attempts.get(invoiceId);
-      return a ? { invoiceId: a.invoiceId, attempt: a.attempt, amountMinor: a.amountMinor, currency: a.currency, status: a.status, orderNumber: a.orderNumber } : null;
+      return a ? { invoiceId: a.invoiceId, attempt: a.attempt, amountMinor: a.amountMinor, currency: a.currency, status: a.status, orderNumber: a.orderNumber, gatewayId: a.gatewayId } : null;
+    },
+    async setAttemptGatewayId(invoiceId, gatewayId) {
+      const a = db.attempts.get(invoiceId);
+      if (a && a.status === 'pending' && !a.gatewayId) a.gatewayId = gatewayId;
     },
     async recordPaymentResult(r) {
       const attempt = db.attempts.get(r.invoiceId);
