@@ -24,6 +24,8 @@ export const storefrontHtml = String.raw`
   <link rel="stylesheet" href="/hero-editorial.css">
   <link rel="stylesheet" href="/region.css">
   <link rel="stylesheet" href="/policy.css">
+  <link rel="stylesheet" href="/menu.css">
+  <link rel="stylesheet" href="/pages.css">
   <script defer src="/hero-fit.js"></script>
   <script defer src="/vendor/gsap.min.js"></script>
   <script defer src="/vendor/ScrollTrigger.min.js"></script>
@@ -38,23 +40,40 @@ export const storefrontHtml = String.raw`
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/" aria-label="Cosmic Laundry home"><img src="/assets/products/logo-black-480.webp" alt="" width="65" height="68"></a>
-    <nav aria-label="Main navigation"><a href="/laundries">Laundries</a></nav>
     <div class="region-menu" data-region-menu><button type="button" class="region-menu-button" aria-haspopup="menu" aria-expanded="false" aria-controls="region-menu-list" aria-label="Shopping region: Sri Lanka, prices in LKR"><span class="region-menu-flag" data-region-flag><svg class="region-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#ffbe29"/><rect x="1.2" y="1.2" width="3.6" height="13.6" fill="#00534e"/><rect x="4.8" y="1.2" width="3.6" height="13.6" fill="#eb7400"/><rect x="9.6" y="1.2" width="13.2" height="13.6" fill="#8d153a"/></svg></span><span data-region-code>LK</span><svg class="region-menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><ul class="region-menu-list" id="region-menu-list" role="menu" aria-label="Shop in" data-region-switch hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-region="LK"><svg class="region-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#ffbe29"/><rect x="1.2" y="1.2" width="3.6" height="13.6" fill="#00534e"/><rect x="4.8" y="1.2" width="3.6" height="13.6" fill="#eb7400"/><rect x="9.6" y="1.2" width="13.2" height="13.6" fill="#8d153a"/></svg><span class="region-option-name">Sri Lanka</span><span class="region-option-currency">LKR</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-region="UK"><svg class="region-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><path d="M0 0l24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/><path d="M0 0l24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.2"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="3"/></svg><span class="region-option-name">United Kingdom</span><span class="region-option-currency">GBP</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-region="US"><svg class="region-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><path d="M0 1.23h24M0 3.69h24M0 6.15h24M0 8.62h24M0 11.08h24M0 13.54h24M0 16h24" stroke="#b22234" stroke-width="1.23"/><rect width="10.4" height="8.6" fill="#3c3b6e"/></svg><span class="region-option-name">United States</span><span class="region-option-currency">USD</span></button></li></ul></div>
     <a class="account-link" href="/account" aria-label="Your account and credits"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2c.9-3.6 3.7-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg></a>
     <button class="bag-button" data-open-bag aria-label="Open laundry basket"><svg class="basket-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8.5 9c.2-1.9 1.6-3.2 3.5-3.2s3.3 1.3 3.5 3.2"/><path d="M2.75 9h18.5"/><path d="M4.2 9l1.55 10.1A2.2 2.2 0 0 0 7.93 21h8.14a2.2 2.2 0 0 0 2.18-1.9L19.8 9"/><path d="M5 13.2h14M5.6 17.1h12.8"/><path d="M9.6 9.6v10.8M14.4 9.6v10.8"/></svg></button>
     <button class="menu-toggle" type="button" data-menu-open aria-label="Open menu" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <dialog class="mobile-menu" id="mobile-menu" aria-label="Menu">
+    <div class="menu-space" aria-hidden="true">
+      <div class="menu-orbits">
+        <span class="menu-orbit" style="--w:34%;--h:13%;--tilt:-18deg;--speed:26s;--delay:-3s"></span>
+        <span class="menu-orbit" style="--w:52%;--h:20%;--tilt:14deg;--speed:34s;--delay:-14s"></span>
+        <span class="menu-orbit" style="--w:70%;--h:27%;--tilt:-32deg;--speed:42s;--delay:-9s"></span>
+        <span class="menu-orbit" style="--w:88%;--h:33%;--tilt:24deg;--speed:52s;--delay:-27s"></span>
+        <span class="menu-orbit" style="--w:106%;--h:40%;--tilt:-8deg;--speed:64s;--delay:-41s"></span>
+        <span class="menu-core"><img src="/assets/products/logo-white-480.webp" alt="" width="240" height="240" loading="lazy"></span>
+      </div>
+    </div>
     <div class="mobile-menu-top">
       <button class="menu-close" type="button" data-menu-close aria-label="Close menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-      <a class="brand" href="/" aria-label="Cosmic Laundry home" data-menu-link><img src="/assets/products/logo-black-480.webp" alt="" width="65" height="68"></a>
+      <a class="brand" href="/" aria-label="Cosmic Laundry home" data-menu-link><img src="/assets/products/logo-white-480.webp" alt="" width="65" height="68"></a>
       <div class="region-switch region-switch--menu" role="group" aria-label="Shopping region and currency" data-region-switch><button type="button" data-region="LK" aria-pressed="false" title="Sri Lanka · prices in LKR"><span class="region-name">Sri Lanka </span>LK</button><button type="button" data-region="UK" aria-pressed="false" title="United Kingdom · prices in GBP"><span class="region-name">United Kingdom </span>UK</button><button type="button" data-region="US" aria-pressed="false" title="United States and rest of the world · prices in USD"><span class="region-name">United States </span>US</button></div>
     </div>
-    <nav class="mobile-menu-nav" aria-label="Mobile navigation">
-      <a class="mobile-menu-main" href="/laundries" data-menu-link>Laundries</a>
-      <ul class="mobile-menu-laundries" data-menu-laundries></ul>
-      <a class="mobile-menu-account" href="/account" data-menu-link>Account &amp; credits</a>
+    <nav class="mobile-menu-nav" aria-label="Menu">
+      <a class="mobile-menu-main" href="/about" data-menu-link style="--i:0"><span class="menu-num" aria-hidden="true">01</span>About Cosmic</a>
+      <div class="menu-group" style="--i:1">
+        <a class="mobile-menu-main" href="/laundries" data-menu-link><span class="menu-num" aria-hidden="true">02</span>Laundries</a>
+        <ul class="mobile-menu-laundries" data-menu-laundries></ul>
+      </div>
+      <a class="mobile-menu-main" href="/contact" data-menu-link style="--i:2"><span class="menu-num" aria-hidden="true">03</span>Contact</a>
     </nav>
+    <div class="menu-foot">
+      <a href="/account" data-menu-link>Account &amp; credits</a>
+      <a href="https://www.instagram.com/cosmiclaundry.co/" target="_blank" rel="noopener">Instagram</a>
+      <span class="menu-motto">Doing the Unusual.</span>
+    </div>
   </dialog>
   <main id="main" tabindex="-1"></main>
   <footer class="site-footer">

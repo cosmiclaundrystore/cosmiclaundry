@@ -1,0 +1,295 @@
+/* Site menu (☰): opens on every screen size. A dark panel grows out of the ☰ button as a circle,
+   a slow orbit system turns around the logo, and the links rise in one after another.
+   Markup: the #mobile-menu dialog in app/(storefront)/storefront-html.ts. Behaviour: public/menu.js. */
+
+/* ---------- Header: the ☰ button on every screen (the menu holds all the links) ---------- */
+.menu-toggle { display: inline-flex; }
+.site-header > .menu-toggle { margin-left: -10px; margin-right: 0; }
+
+/* ---------- The panel ---------- */
+.mobile-menu { display: none; }
+.mobile-menu[open] {
+  --menu-ink: #f3f2ec;
+  --menu-muted: #8e8d86;
+  --menu-line: #ffffff1c;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0 var(--page-gutter) 26px;
+  border: 0;
+  background: #0b0b0c;
+  color: var(--menu-ink);
+  overflow-x: hidden;
+  overflow-y: auto;
+  isolation: isolate;
+  animation: menu-reveal .75s cubic-bezier(.76, 0, .24, 1) both;
+}
+.mobile-menu::backdrop { background: transparent; }
+.mobile-menu.is-closing { animation: menu-hide .5s cubic-bezier(.76, 0, .24, 1) both; }
+html.menu-open { overflow: hidden; }
+/* --ox / --oy: the centre of the ☰ button, set by menu.js, so the circle grows from where it was tapped. */
+@keyframes menu-reveal {
+  from { clip-path: circle(0 at var(--ox, 34px) var(--oy, 39px)); }
+  to { clip-path: circle(160vmax at var(--ox, 34px) var(--oy, 39px)); }
+}
+@keyframes menu-hide {
+  from { clip-path: circle(160vmax at var(--ox, 34px) var(--oy, 39px)); }
+  to { clip-path: circle(0 at var(--ox, 34px) var(--oy, 39px)); }
+}
+
+/* ---------- Space: soft glow, faint stars and the orbit system ---------- */
+.menu-space {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 55% at 72% 50%, #2a2a2e 0%, #15151700 70%),
+    radial-gradient(ellipse 40% 35% at 12% 88%, #1d1d2299 0%, #0b0b0c00 70%);
+}
+.menu-space::before {
+  /* Stars: a few tiny dots on a repeating tile, twinkling slowly. */
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #ffffffb0, #0000),
+    radial-gradient(1px 1px at 140px 90px, #ffffff80, #0000),
+    radial-gradient(1.5px 1.5px at 90px 160px, #ffffffa0, #0000),
+    radial-gradient(1px 1px at 210px 210px, #ffffff70, #0000),
+    radial-gradient(1px 1px at 260px 60px, #ffffff90, #0000);
+  background-size: 300px 260px;
+  opacity: .35;
+  animation: menu-stars 9s ease-in-out infinite alternate;
+}
+@keyframes menu-stars { from { opacity: .18; } to { opacity: .42; } }
+
+.menu-orbits {
+  position: absolute;
+  top: 50%;
+  left: 72%;
+  width: min(92vh, 62vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  animation: menu-system-in 1.4s cubic-bezier(.2, .7, .2, 1) .15s both;
+}
+.menu-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w);
+  height: var(--h);
+  border: 1px solid #ffffff1f;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(var(--tilt));
+  animation: menu-orbit-drift 90s linear infinite;
+}
+.menu-orbit:nth-child(2n) { border-color: #ffffff14; animation-direction: reverse; animation-duration: 120s; }
+.menu-orbit:nth-child(3) { border-color: #ffffff2b; }
+/* Planets: a bright moon and a small companion travelling along each ring. */
+.menu-orbit::before, .menu-orbit::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff, #c9c8c0 45%, #55554f);
+  box-shadow: 0 0 10px #ffffff70, 0 0 22px #ffffff30;
+  offset-path: ellipse(50% 50% at 50% 50%);
+  animation: menu-planet var(--speed) linear infinite;
+  animation-delay: var(--delay);
+}
+.menu-orbit::after {
+  width: 3px;
+  height: 3px;
+  box-shadow: 0 0 6px #ffffff60;
+  animation-direction: reverse;
+  animation-delay: calc(var(--delay) - 11s);
+}
+.menu-orbit:nth-child(4)::before { width: 10px; height: 10px; background: radial-gradient(circle at 32% 28%, #f6f1e6, #b9b3a4 45%, #4b4840); }
+@keyframes menu-planet { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes menu-orbit-drift {
+  from { transform: translate(-50%, -50%) rotate(var(--tilt)); }
+  to { transform: translate(-50%, -50%) rotate(calc(var(--tilt) + 360deg)); }
+}
+@keyframes menu-system-in {
+  from { opacity: 0; scale: .55; rotate: -25deg; filter: blur(6px); }
+  to { opacity: 1; scale: 1; rotate: 0deg; filter: none; }
+}
+.menu-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff14 0%, #ffffff05 55%, #0000 70%);
+}
+.menu-core::before {
+  /* A faint halo that breathes behind the logo. */
+  content: '';
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff1a 0%, #0000 65%);
+  animation: menu-halo 6s ease-in-out infinite;
+}
+.menu-core img { position: relative; width: 78%; height: auto; opacity: .92; filter: drop-shadow(0 6px 24px #000a); animation: menu-logo-float 9s ease-in-out infinite; }
+@keyframes menu-halo { 0%, 100% { opacity: .55; scale: .95; } 50% { opacity: 1; scale: 1.06; } }
+@keyframes menu-logo-float { 0%, 100% { translate: 0 0; rotate: -2deg; } 50% { translate: 0 -8px; rotate: 1.5deg; } }
+
+/* ---------- Top bar: close (where the ☰ was), logo, region ---------- */
+.mobile-menu-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 104px;
+  border-bottom: 1px solid var(--menu-line);
+  animation: menu-fade-in .5s ease .3s both;
+}
+.mobile-menu-top .menu-close { display: inline-flex; grid-column: 1; justify-self: start; margin-left: -10px; color: var(--menu-ink); }
+.mobile-menu-top .menu-close:hover { background: #ffffff1a; }
+.mobile-menu[open] .menu-close svg { animation: menu-x-in .55s cubic-bezier(.2, .7, .2, 1) .2s both; }
+.mobile-menu-top .brand { grid-column: 2; justify-self: center; }
+.mobile-menu-top .brand img { width: 62px; height: 72px; object-fit: contain; }
+.mobile-menu-top .region-switch--menu { grid-column: 3; justify-self: end; }
+@keyframes menu-x-in { from { transform: rotate(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes menu-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Links ---------- */
+.mobile-menu-nav {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(10px, 2.4vh, 26px);
+  flex: 1 0 auto;
+  width: min(100%, 640px);
+  padding: 40px 0;
+}
+.mobile-menu-main {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 4px 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(40px, 6.4vw, 92px);
+  font-weight: 600;
+  line-height: .98;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+  color: var(--menu-ink);
+  text-decoration: none;
+  transition: color .3s ease, transform .45s cubic-bezier(.2, .7, .2, 1);
+}
+.mobile-menu-nav > .mobile-menu-main, .menu-group { animation: menu-link-in .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.32s + var(--i, 0) * .09s); }
+.mobile-menu-main::after {
+  /* A thin line that sweeps under the link on hover. */
+  content: '';
+  position: absolute;
+  left: 52px;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+.mobile-menu-main:hover { transform: translateX(10px); }
+.mobile-menu-main:hover::after, .mobile-menu-main[aria-current="page"]::after { transform: scaleX(1); }
+.menu-num {
+  flex: 0 0 auto;
+  width: 36px;
+  padding-top: .55em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  color: var(--menu-muted);
+  font-variant-numeric: tabular-nums;
+}
+.mobile-menu-nav:has(.mobile-menu-main:hover) .mobile-menu-main:not(:hover) { color: #f3f2ec66; }
+
+/* The Laundries' collections, as a quiet row under "Laundries". */
+.mobile-menu-laundries {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  max-width: 560px;
+  margin: 12px 0 0 52px;
+  padding: 0;
+}
+.mobile-menu-laundries a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--menu-muted);
+  text-decoration: none;
+  transition: color .25s ease;
+}
+.mobile-menu-laundries a:hover, .mobile-menu-laundries a[aria-current="page"] { color: var(--menu-ink); }
+
+/* ---------- Bottom line ---------- */
+.menu-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--menu-line);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--menu-muted);
+  animation: menu-fade-in .6s ease .6s both;
+}
+.menu-foot a { display: inline-flex; align-items: center; min-height: 36px; color: var(--menu-ink); text-decoration: none; }
+.menu-foot a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.menu-motto { margin-left: auto; font-weight: 500; letter-spacing: .08em; text-transform: none; font-style: italic; }
+
+/* Closing: the links drop away first, then the circle shrinks back into the ☰ button. */
+.mobile-menu.is-closing .mobile-menu-nav > *, .mobile-menu.is-closing .menu-foot, .mobile-menu.is-closing .menu-orbits { animation: menu-link-out .25s ease-in both; }
+
+@keyframes menu-link-in { from { opacity: 0; transform: translateY(46px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes menu-link-out { to { opacity: 0; transform: translateY(14px); } }
+
+/* ---------- Phones: the orbit system sits behind the links ---------- */
+@media (max-width: 650px) {
+  .mobile-menu-top { height: 78px; }
+  .mobile-menu-top .brand img { width: 46px; height: 56px; }
+  .menu-orbits { left: 50%; top: 52%; width: 150vw; opacity: .5; }
+  .menu-core { width: 22%; }
+  .menu-core img { opacity: .16; }
+  .mobile-menu-nav { padding: 28px 0; }
+  .mobile-menu-main { font-size: clamp(32px, 10.4vw, 54px); gap: 12px; }
+  .menu-num { width: 26px; padding-top: .5em; font-size: 11px; }
+  .mobile-menu-main::after { left: 38px; }
+  .mobile-menu-laundries { margin-left: 38px; gap: 0 16px; }
+  .mobile-menu-laundries a { min-height: 32px; font-size: 11px; }
+  .menu-motto { margin-left: 0; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu[open], .mobile-menu.is-closing, .menu-orbits, .menu-orbit, .menu-orbit::before, .menu-orbit::after,
+  .menu-core::before, .menu-core img, .menu-space::before, .mobile-menu-top, .mobile-menu[open] .menu-close svg,
+  .mobile-menu-nav > *, .menu-foot { animation: none !important; }
+}

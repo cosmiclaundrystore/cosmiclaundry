@@ -1,7 +1,7 @@
 import 'server-only';
 import { requireAdmin } from './auth';
 import { adminSupabase, restGet, restInsert, restPatch, rpc, storageSignedUrl, SupabaseRpcError, type SupabaseTarget } from '@/lib/supabase/rest';
-import { regionForCountry, type Currency } from '@/lib/checkout/shared';
+import { MULTI_REGION, regionForCountry, type Currency } from '@/lib/checkout/shared';
 
 // Everything the admin reads and writes. Callers must have passed requireAdmin() first:
 // these use the secret key, which ignores row-level security.
@@ -43,7 +43,8 @@ const enc = encodeURIComponent;
  * Someone abroad buying for delivery in Sri Lanka is legitimate, so this asks for a look; it doesn't block anything.
  */
 export function regionMismatch(o: { region_code: string; visitor_country: string | null }): string | null {
-  if (!o.visitor_country) return null;
+  // With one region on, everyone pays the Sri Lanka price, so a foreign connection isn't a sign of anything.
+  if (!o.visitor_country || !MULTI_REGION) return null;
   if (regionForCountry(o.visitor_country) === o.region_code) return null;
   return `Paid the ${REGION_NAME[o.region_code] ?? o.region_code} price while connecting from ${o.visitor_country}.`;
 }
@@ -399,4 +400,51 @@ export async function updateServiceRequest(id: string, values: { status: Request
   const target = await db();
   const rows = await restPatch(target, `service_requests?id=eq.${enc(id)}`, { ...values, updated_at: new Date().toISOString() });
   return rows.length > 0;
+}
+
+// ---------- Inquiries (messages from the form on /contact) ----------
+
+export const INQUIRY_STATUSES = ['new', 'replied', 'closed'] as const;
+export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
+export const INQUIRY_TOPICS: Record<string, string> = {
+  order: 'An order', sizing: 'Sizing', custom: 'Custom design', collab: 'Collab & press', other: 'Something else',
+};
+
+export type Inquiry = {
+  id: string;
+  number: string;
+  topic: string;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  order_number: string | null;
+  message: string;
+  status: InquiryStatus;
+  admin_note: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export async function listInquiries(status?: string): Promise<Inquiry[]> {
+  const target = await db();
+  const filter = status && (INQUIRY_STATUSES as readonly string[]).includes(status) ? `&status=eq.${status}` : '';
+  return restGet<Inquiry>(target, `inquiries?select=*&order=created_at.desc&limit=200${filter}`);
+}
+
+export async function updateInquiry(id: string, values: { status: InquiryStatus; admin_note: string | null }): Promise<boolean> {
+  const target = await db();
+  const rows = await restPatch(target, `inquiries?id=eq.${enc(id)}`, { ...values, updated_at: new Date().toISOString() });
+  return rows.length > 0;
+}
+
+// ---------- Messages: both customer forms in one list ----------
+
+/** New (unanswered) messages from the contact form and the service request form. */
+export async function countNewMessages(): Promise<{ contact: number; service: number }> {
+  const target = await db();
+  const [contact, service] = await Promise.all([
+    restGet<{ id: string }>(target, 'inquiries?select=id&status=eq.new&limit=1000'),
+    restGet<{ id: string }>(target, 'service_requests?select=id&status=eq.new&limit=1000'),
+  ]);
+  return { contact: contact.length, service: service.length };
 }

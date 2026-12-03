@@ -94,7 +94,7 @@ table.a-table { width: 100%; border-collapse: collapse; font-variant-numeric: ta
 .a-badge.check { background: #fdf3dd; color: #8a5a00; }
 .a-badge.new { background: #e8eefb; color: #23408e; }
 .a-badge.in_review { background: var(--a-warn-bg); color: var(--a-warn); }
-.a-badge.approved, .a-badge.completed { background: var(--a-good-bg); color: var(--a-good); }
+.a-badge.approved, .a-badge.completed, .a-badge.replied { background: var(--a-good-bg); color: var(--a-good); }
 .a-badge.rejected { background: var(--a-bad-bg); color: var(--a-bad); }
 .a-badge.shipped { background: #e8eefb; color: #23408e; }
 
@@ -182,3 +182,19 @@ table.a-stock { border-collapse: collapse; }
   .a-photos { grid-template-columns: 1fr 1fr; }
   .a-hide-sm { display: none; }
 }
+
+/* Messages: which website form a message came from. */
+.a-src { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.a-src.contact { background: #e7f0ff; color: #1d4ed8; }
+.a-src.service { background: #fdeee4; color: #b4470b; }
+.a-msg { border-left-width: 4px; }
+.a-msg.contact { border-left-color: #1d4ed8; }
+.a-msg.service { border-left-color: #c2560f; }
+.a-msg-src { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.a-msg-title { margin: 0 0 12px; font-size: 17px; }
+.a-form-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 0 0 16px; }
+.a-form-key > div { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--a-line); border-radius: 8px; background: #fff; }
+.a-form-key dt, .a-form-key dd { margin: 0; }
+.a-form-key dd { font-size: 13px; color: var(--a-muted); }
+.a-tabs-gap { flex: 1; }
+.a-nav-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 8px; padding: 0 6px; border-radius: 10px; background: #d92d20; color: #fff; font-size: 11px; font-weight: 600; vertical-align: 1px; }

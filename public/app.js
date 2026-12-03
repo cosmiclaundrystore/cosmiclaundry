@@ -322,6 +322,138 @@
   }catch{status.classList.add('error');status.textContent='That didn’t go through. Check your connection and try again.';}
   btn.disabled=false;btn.firstChild.textContent='Submit request ';
  });
+ // About Cosmic Laundry (/about). The wording is the brand's own text: keep it word for word.
+ // Design: the three chapters are laundry care labels (stitched cream tags), pinned slightly askew.
+ function renderAbout(){document.title='About Cosmic Laundry | Cosmic Laundry';const ticker='<span>Wear your character</span><i>✦</i><span>Doing the Unusual</span><i>✦</i><span>Your everyday uniform</span><i>✦</i>';main.innerHTML=`<article class="about" aria-labelledby="about-title">
+  <section class="about-hero">
+   <div class="about-hero-copy">
+    <p class="about-kicker"><span class="about-dot" aria-hidden="true"></span>About Cosmic Laundry</p>
+    <h1 id="about-title">Wear your character. <span>Your way.</span></h1>
+    <p class="about-lead">We believe what you wear should be more than just something you throw on. It should say a little something about you.</p>
+   </div>
+   <div class="about-hero-mark">
+    <div class="about-orbits" aria-hidden="true"><span style="--w:62%;--h:24%;--tilt:-16deg;--speed:24s;--delay:-4s"></span><span style="--w:80%;--h:31%;--tilt:18deg;--speed:32s;--delay:-15s"></span><span style="--w:98%;--h:38%;--tilt:-36deg;--speed:40s;--delay:-9s"></span><span style="--w:116%;--h:45%;--tilt:30deg;--speed:50s;--delay:-27s"></span></div>
+    <img class="about-logo" src="/assets/products/logo-black-480.webp" alt="Cosmic Laundry" width="480" height="480">
+   </div>
+  </section>
+  <div class="about-marquee" aria-hidden="true"><div class="about-marquee-track">${ticker.repeat(4)}</div></div>
+  <section class="about-intro">
+   <p class="about-statement">Cosmic Laundry was created around one simple idea: bringing <mark>comfort</mark>, <mark>character</mark> and <mark>a little humour</mark> into everyday wear.</p>
+   <p class="about-intro-text">We create clothing featuring creative graphics and characters that let you express your personality without saying a word. Whether you’re hitting the gym for a heavy session, spending a day at the beach, relaxing at home or heading out with friends, your favourite pieces should go wherever you do.</p>
+  </section>
+  <div class="about-labels">
+   <section class="about-label" aria-labelledby="about-comfort">
+    <div class="about-label-top" aria-hidden="true"><span>Cosmic Laundry</span><span>No. 01</span></div>
+    <h2 id="about-comfort">Comfort without compromise.</h2>
+    <p>Finding the right materials was an important part of creating Cosmic Laundry. We wanted everything to feel as good as it looks.</p>
+    <p>After carefully considering comfort, weight and wearability, we focus on finding materials that feel light and comfortable against your body, especially in warm weather, while maintaining quality, structure and shape.</p>
+    <p class="about-pull">The idea was simple: maximum comfort, easy movement and pieces you can enjoy wearing all day.</p>
+   </section>
+   <section class="about-label" aria-labelledby="about-character">
+    <div class="about-label-top" aria-hidden="true"><span>Cosmic Laundry</span><span>No. 02</span></div>
+    <h2 id="about-character">A little character. A lot of personality.</h2>
+    <p>Your favourite character says something about you. Sometimes it’s your sense of humour, sometimes your mood, and sometimes it’s simply a reference that only your friends and family understand.</p>
+    <p class="about-pull">That’s what our graphics are about.</p>
+    <p>From familiar characters to playful designs, every print brings a little personality into your everyday wardrobe. Whether it’s a conversation starter, an inside joke or just something that makes someone smile, we want our designs to be worn, enjoyed and remembered.</p>
+   </section>
+   <section class="about-label" aria-labelledby="about-anywhere">
+    <div class="about-label-top" aria-hidden="true"><span>Cosmic Laundry</span><span>No. 03</span></div>
+    <h2 id="about-anywhere">Made for wherever life takes you.</h2>
+    <ul class="about-places"><li>Gym sessions.</li><li>Beach days.</li><li>Lazy afternoons.</li><li>Everyday adventures.</li></ul>
+    <p class="about-rules">No dress codes. No special occasions. No rules.</p>
+    <p>Just everyday comfort, creative designs and the freedom to wear what feels like you.</p>
+   </section>
+  </div>
+  <section class="about-sign" aria-label="Cosmic Laundry">
+   <div class="about-sign-orbit" aria-hidden="true"><span></span><span></span></div>
+   <img src="/assets/products/logo-white-480.webp" alt="" width="480" height="480" loading="lazy">
+   <p class="about-sign-name">Cosmic Laundry</p>
+   <p class="about-sign-motto">Doing the Unusual.</p>
+   <p class="about-sign-line">Your character. Your comfort. Your everyday uniform.</p>
+   <a class="about-cta" href="/laundries">Explore the Laundries <span aria-hidden="true">→</span></a>
+  </section>
+ </article>`;}
+ // Contact (/contact): direct lines (WhatsApp, Instagram, phone, address) and the inquiry form (posts to /api/inquiry).
+ const WA_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>';
+ const IG_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor"/></svg>';
+ const PHONE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5.2 3.5h3.2l1.6 4.2-2.1 1.4a11.5 11.5 0 0 0 7 7l1.4-2.1 4.2 1.6v3.2a2 2 0 0 1-2.2 2A16.8 16.8 0 0 1 3.2 5.7a2 2 0 0 1 2-2.2Z"/></svg>';
+ const PIN_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 21.5s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+ const ARROW='<svg class="contact-line-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M7 17 17 7M8 7h9v9"/></svg>';
+ function renderContact(){document.title='Contact | Cosmic Laundry';main.innerHTML=`<article class="contact" aria-labelledby="contact-title">
+  <header class="contact-hero">
+   <p class="about-kicker">Contact</p>
+   <h1 id="contact-title">Let’s talk <span>tees.</span></h1>
+   <p class="contact-lead">Questions about an order, a size or a custom design? Message us directly, or send the form and we’ll get back to you.</p>
+  </header>
+  <div class="contact-layout">
+   <aside class="contact-lines" aria-label="Reach us directly">
+    <h2 class="contact-subhead">Reach us directly</h2>
+    <a class="contact-line" href="https://wa.me/94761318353?text=${encodeURIComponent('Hi Cosmic Laundry! ')}" target="_blank" rel="noopener">
+     <span class="contact-icon whatsapp">${WA_ICON}</span>
+     <span class="contact-line-text"><span class="contact-label">WhatsApp</span><strong>Chat with us</strong><span class="contact-note">+94 76 131 8353 · the quickest reply</span></span>${ARROW}
+    </a>
+    <a class="contact-line" href="https://www.instagram.com/cosmiclaundry.co/" target="_blank" rel="noopener">
+     <span class="contact-icon instagram">${IG_ICON}</span>
+     <span class="contact-line-text"><span class="contact-label">Instagram</span><strong>@cosmiclaundry.co</strong><span class="contact-note">New drops and behind the scenes</span></span>${ARROW}
+    </a>
+    <a class="contact-line" href="tel:+94761318353">
+     <span class="contact-icon">${PHONE_ICON}</span>
+     <span class="contact-line-text"><span class="contact-label">Phone</span><strong>076 131 8353</strong><span class="contact-note">Tap to call</span></span>${ARROW}
+    </a>
+    <div class="contact-line static">
+     <span class="contact-icon">${PIN_ICON}</span>
+     <span class="contact-line-text"><span class="contact-label">Address</span><strong>Colombo, Sri Lanka</strong><span class="contact-note">We deliver island-wide</span></span>
+    </div>
+    <p class="contact-returns">Need to swap a size or return an order? Use the <a href="/returns#service-request">service request form</a>.</p>
+   </aside>
+   <section class="contact-form-card" aria-labelledby="inquiry-title">
+    <h2 id="inquiry-title">Send us a message</h2>
+    <p class="contact-form-intro">Fill this in and we’ll reply by phone, WhatsApp or email.</p>
+    <form class="contact-form" id="inquiry-form" novalidate>
+     <fieldset class="contact-field contact-topics" data-field="topic">
+      <legend>What’s it about?</legend>
+      <div class="contact-chips">
+       <label><input type="radio" name="topic" value="order" required><span>An order</span></label>
+       <label><input type="radio" name="topic" value="sizing"><span>Sizing</span></label>
+       <label><input type="radio" name="topic" value="custom"><span>Custom design</span></label>
+       <label><input type="radio" name="topic" value="collab"><span>Collab &amp; press</span></label>
+       <label><input type="radio" name="topic" value="other" checked><span>Something else</span></label>
+      </div>
+     </fieldset>
+     <label class="contact-field" data-field="full_name"><span>Your name</span><input name="full_name" autocomplete="name" maxlength="120" required></label>
+     <div class="contact-row">
+      <label class="contact-field" data-field="phone"><span>Phone / WhatsApp</span><input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="07X XXX XXXX"></label>
+      <label class="contact-field" data-field="email"><span>Email <em>(optional)</em></span><input name="email" type="email" autocomplete="email" maxlength="254"></label>
+     </div>
+     <label class="contact-field" data-field="order_number" hidden><span>Order number <em>(if you have it)</em></span><input name="order_number" maxlength="40" placeholder="CL-1001"></label>
+     <label class="contact-field" data-field="message"><span>Message</span><textarea name="message" rows="5" maxlength="2000" required></textarea></label>
+     <label class="contact-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+     <div class="contact-form-foot">
+      <button class="contact-submit" type="submit">Send message <span aria-hidden="true">→</span></button>
+      <p class="contact-form-status" role="status" aria-live="polite"></p>
+     </div>
+    </form>
+   </section>
+  </div>
+ </article>`;}
+ document.addEventListener('change',e=>{const f=e.target.closest?.('#inquiry-form');if(!f||e.target.name!=='topic')return;f.querySelector('[data-field="order_number"]').hidden=e.target.value!=='order';});
+ document.addEventListener('submit',async e=>{
+  const f=e.target.closest?.('#inquiry-form');if(!f)return;e.preventDefault();
+  const status=f.querySelector('.contact-form-status'),btn=f.querySelector('.contact-submit');
+  f.querySelectorAll('.contact-field').forEach(el=>{el.classList.remove('invalid');el.querySelector('.contact-error')?.remove();});
+  status.className='contact-form-status';status.textContent='';
+  const data=Object.fromEntries(new FormData(f));btn.disabled=true;btn.firstChild.textContent='Sending… ';
+  try{
+   const r=await fetch('/api/inquiry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+   const j=await r.json().catch(()=>({}));
+   if(r.ok&&j.ok){const card=f.closest('.contact-form-card');card.innerHTML='<div class="contact-done" tabindex="-1"><span class="contact-done-mark" aria-hidden="true">✓</span><h2>Message sent</h2><p>Thanks, we’ve got it. Your reference is <strong>'+String(j.number).replace(/[<>&]/g,'')+'</strong>. We’ll get back to you soon.</p><a class="contact-line-link" href="https://wa.me/94761318353" target="_blank" rel="noopener">In a hurry? Chat on WhatsApp →</a></div>';card.querySelector('.contact-done').focus();return;}
+   const fields=j.fields||{};let first=null;
+   for(const[k,msg]of Object.entries(fields)){const el=f.querySelector('[data-field="'+k+'"]');if(!el)continue;el.hidden=false;el.classList.add('invalid');el.insertAdjacentHTML('beforeend','<span class="contact-error"></span>');el.querySelector('.contact-error').textContent=msg;first=first||el;}
+   status.classList.add('error');status.textContent=j.message||'That didn’t go through. Please try again.';
+   (first?.querySelector('input,textarea')||status).focus?.();
+  }catch{status.classList.add('error');status.textContent='That didn’t go through. Check your connection and try again.';}
+  btn.disabled=false;btn.firstChild.textContent='Send message ';
+ });
  function renderNotFound(){main.innerHTML='<section class="route-page"><h1 class="all-title">A little off course.</h1><p>'+(location.pathname.startsWith('/tees/')?'This tee could not be found.':location.pathname.startsWith('/laundries/')?'This Laundry could not be found.':'This page could not be found.')+'</p><a class="text-link" href="/laundries">Back to all Laundries</a></section>';}
  // ---------- Routing (History API) ----------
  // Old #/ links (shared before the clean URLs) are rewritten to their clean address.
@@ -344,15 +476,17 @@
   document.body.classList.toggle('is-home',isHome);
   document.body.classList.toggle('is-collection',page.startsWith('/laundries/'));
   document.body.classList.toggle('is-catalog',page==='/laundries');
+  document.body.classList.toggle('is-about',page==='/about');
   if(isHome)renderHome();
   else if(page.startsWith('/laundries/'))renderCollection(decodeURIComponent(page.slice(11)));
   else if(page==='/laundries')renderAll();
   else if(page==='/returns')renderReturns();
+  else if(page==='/about')renderAbout();
+  else if(page==='/contact')renderContact();
   else renderNotFound();
   window.scrollTo({top:0,behavior:'instant'});
   window.CosmicMotion?.init(document);main.focus({preventScroll:true});
   renderedPage=page;pageTitle=document.title;
-  document.querySelectorAll('.site-header nav a').forEach(a=>{const href=a.getAttribute('href');const match=href===page||(href==='/laundries'&&page.startsWith('/laundries/'));if(match)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.dispatchEvent(new CustomEvent('cosmic:navigate',{detail:{path:page}}));
  }
  function route(){
@@ -387,7 +521,7 @@
   const link=t.closest('a[href]');
   if(link&&!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&!link.target&&!link.hasAttribute('download')){
    const to=new URL(link.href,location.href);
-   if(to.origin===location.origin&&/^\/(laundries(\/[^/]+)?|tees\/[^/]+|returns)?\/?$/.test(to.pathname)&&!to.hash){e.preventDefault();navigate(to.pathname.replace(/\/+$/,'')||'/');return;}
+   if(to.origin===location.origin&&/^\/(laundries(\/[^/]+)?|tees\/[^/]+|returns|about|contact)?\/?$/.test(to.pathname)&&!to.hash){e.preventDefault();navigate(to.pathname.replace(/\/+$/,'')||'/');return;}
   }
   // Home hero: the tee opens its Laundry.
   const heroTee=t.closest('[data-hero-collection]');if(heroTee){navigate(url({id:heroTee.dataset.heroCollection}));return;}

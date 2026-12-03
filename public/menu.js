@@ -1,4 +1,4 @@
-/* Mobile full-screen menu: opened by the hamburger, closed by the X, Escape, or choosing a link. */
+/* Site menu (all screens): opened by the ☰ button, closed by the X, Escape, or choosing a link. Styled in menu.css. */
 (() => {
   'use strict';
   const menu = document.querySelector('#mobile-menu');
@@ -12,8 +12,15 @@
     `<li style="--i:${i}"><a href="/laundries/${esc(c.id)}" data-menu-link>${esc(c.name)}</a></li>`).join('');
 
 
+  // The panel grows out of the ☰ button as a circle: menu.css reads its centre from --ox / --oy.
+  function setOrigin() {
+    const r = openButton.getBoundingClientRect();
+    menu.style.setProperty('--ox', `${Math.round(r.left + r.width / 2)}px`);
+    menu.style.setProperty('--oy', `${Math.round(r.top + r.height / 2)}px`);
+  }
   function open() {
     if (menu.open) return;
+    setOrigin();
     menu.showModal();
     document.documentElement.classList.add('menu-open');
     openButton.setAttribute('aria-expanded', 'true');
@@ -34,7 +41,7 @@
       menu.close();
     };
     menu.addEventListener('animationend', e => { if (e.target === menu) finish(); }, { once: true });
-    setTimeout(finish, 600);
+    setTimeout(finish, 800);
   }
 
   menu.addEventListener('close', () => {
@@ -48,13 +55,11 @@
     if (event.target.closest('[data-menu-close]')) { close(); return; }
     if (event.target.closest('[data-menu-link]')) close();
   });
-  // Mark the current page and close the menu if the screen grows past phone size.
-  const markCurrent = () => menu.querySelectorAll('a[data-menu-link]:not(.brand)').forEach(a => {
+  // Mark the current page.
+  const markCurrent = () => menu.querySelectorAll('.mobile-menu-nav a[data-menu-link]').forEach(a => {
     if (a.getAttribute('href') === (location.pathname.replace(/\/+$/, '') || '/')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   // app.js announces each page change (links, back/forward).
   document.addEventListener('cosmic:navigate', markCurrent);
   markCurrent();
-  const desktop = window.matchMedia('(min-width: 651px)');
-  desktop.addEventListener?.('change', e => { if (e.matches) close(); });
 })();

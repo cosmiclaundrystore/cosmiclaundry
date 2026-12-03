@@ -6,9 +6,10 @@ import { authClient, isAdminEmail, requireAdmin } from './auth';
 import {
   createLaundry, getLaundry, LaundryExistsError, nextLaundrySortOrder, uniqueId, updateLaundry, type LaundryInput,
   FULFILLMENT_STATUSES, getOrder, getProduct, listCollections, ProductSaveError, REGIONS, saveProduct, setPaymentStatus,
-  STOCK_COLORS, STOCK_SIZES, updateFulfillment, REQUEST_STATUSES, updateServiceRequest, type RequestStatus, type FulfillmentStatus, type PaymentStatus, type SaveProductInput,
+  STOCK_COLORS, STOCK_SIZES, updateFulfillment, REQUEST_STATUSES, updateServiceRequest, type RequestStatus, INQUIRY_STATUSES, updateInquiry, type InquiryStatus, type FulfillmentStatus, type PaymentStatus, type SaveProductInput,
 } from './data';
 import { ImageError, uploadTeePhotos } from './images';
+import { CHECKOUT_REGIONS } from '@/lib/checkout/shared';
 import { slugify } from './slug';
 
 export type FormState = { ok?: string; error?: string; fieldErrors?: Record<string, string> } | null;
@@ -87,8 +88,20 @@ export async function saveServiceRequest(_: FormState, fd: FormData): Promise<Fo
   const status = text(fd, 'status', 20) as RequestStatus;
   if (!REQUEST_STATUSES.includes(status)) return { error: 'Pick a status.' };
   const ok = await updateServiceRequest(id, { status, admin_note: text(fd, 'admin_note', 1000) || null });
-  revalidatePath('/admin/requests');
+  revalidatePath('/admin/messages');
   return ok ? { ok: 'Saved.' } : { error: 'Request not found.' };
+}
+
+// ---------- Inquiries ----------
+
+export async function saveInquiry(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = text(fd, 'id', 40);
+  const status = text(fd, 'status', 20) as InquiryStatus;
+  if (!INQUIRY_STATUSES.includes(status)) return { error: 'Pick a status.' };
+  const ok = await updateInquiry(id, { status, admin_note: text(fd, 'admin_note', 1000) || null });
+  revalidatePath('/admin/messages');
+  return ok ? { ok: 'Saved.' } : { error: 'Message not found.' };
 }
 
 // ---------- Products ----------
@@ -122,7 +135,8 @@ export async function saveProductForm(_: FormState, fd: FormData): Promise<FormS
   if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 100000) errors.sort_order = 'Use a whole number.';
 
   const prices: SaveProductInput['prices'] = {};
-  for (const { code } of REGIONS) {
+  // Only the regions that are switched on are in the form; the others' saved prices are left as they are.
+  for (const { code } of REGIONS.filter((r) => CHECKOUT_REGIONS.includes(r.code))) {
     const value = parseMoney(text(fd, `price_${code}`, 20));
     if (value === 'invalid') errors[`price_${code}`] = 'Use a number like 3500 or 29.99.';
     else prices[code] = value;

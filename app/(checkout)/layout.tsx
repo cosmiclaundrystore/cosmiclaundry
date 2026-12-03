@@ -25,7 +25,6 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
           <a className="brand" href="/" aria-label="Cosmic Laundry home">
             <img src="/assets/products/logo-black-480.webp" alt="" width={65} height={68} />
           </a>
-          <nav aria-label="Main navigation"><a href="/laundries">Laundries</a></nav>
           <span className="co-secure" aria-label="Secure checkout">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5" /><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7" /></svg>
             Secure checkout

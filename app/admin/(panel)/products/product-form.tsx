@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useState, type FormEvent } from 'react';
 import { saveProductForm } from '@/lib/admin/actions';
+import { CHECKOUT_REGIONS, MULTI_REGION } from '@/lib/checkout/shared';
 
 export type ProductFormValues = {
   id: string;
@@ -16,11 +17,12 @@ export type ProductFormValues = {
   photos: { black: string | null; white: string | null };
 };
 
+// Only the regions switched on in CHECKOUT_REGIONS get a price field. The others' prices stay saved, untouched.
 const REGIONS = [
   { code: 'LK', label: 'Sri Lanka (LKR)', hint: 'e.g. 3499' },
   { code: 'UK', label: 'UK (GBP)', hint: 'e.g. 19.99' },
   { code: 'US', label: 'US (USD)', hint: 'e.g. 24.99' },
-];
+].filter((r) => (CHECKOUT_REGIONS as readonly string[]).includes(r.code));
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 const COLORS = ['black', 'white'] as const;
 
@@ -131,7 +133,7 @@ export function ProductForm({ isNew, values, collections }: {
                 </label>
               ))}
             </div>
-            <p className="a-hint" style={{ margin: 0 }}>Visitors see the price for their region. Leave UK or US empty and the tee shows “Price to be confirmed” there and can’t be bought in that region.</p>
+            {MULTI_REGION && <p className="a-hint" style={{ margin: 0 }}>Visitors see the price for their region. Leave UK or US empty and the tee shows “Price to be confirmed” there and can’t be bought in that region.</p>}
           </section>
 
           <section className="a-card a-form">

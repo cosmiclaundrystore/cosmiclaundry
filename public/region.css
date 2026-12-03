@@ -71,9 +71,10 @@
 }
 .site-header > .account-link:hover { background: #1919191a; }
 .site-header > .account-link svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
-.mobile-menu-account { display: none; }
 @media (max-width: 650px) {
   .site-header > .account-link { margin-right: 36px; }
   .site-header > .account-link svg { width: 22px; height: 22px; }
-  .mobile-menu-account { display: block; margin-top: 18px; font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #20201e; text-decoration: none; }
 }
+
+/* One shopping region switched on (CHECKOUT_REGIONS in lib/checkout/shared.ts): hide the LK / UK / US switchers. */
+[data-single-region] .region-menu, [data-single-region] .region-switch { display: none !important; }

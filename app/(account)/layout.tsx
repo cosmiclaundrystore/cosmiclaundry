@@ -26,7 +26,6 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
           <a className="brand" href="/" aria-label="Cosmic Laundry home">
             <img src="/assets/products/logo-black-480.webp" alt="" width={65} height={68} />
           </a>
-          <nav aria-label="Main navigation"><a href="/laundries">Laundries</a></nav>
           <a className="ac-header-link" href="/account">Account</a>
         </header>
         <main id="main" tabIndex={-1} className="checkout-page account-page">{children}</main>

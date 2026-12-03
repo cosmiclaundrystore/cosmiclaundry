@@ -4,23 +4,34 @@ export const REGION_CURRENCY = { LK: 'LKR', UK: 'GBP', US: 'USD' } as const;
 export type RegionCode = keyof typeof REGION_CURRENCY;
 export type Currency = (typeof REGION_CURRENCY)[RegionCode];
 
-/** Regions customers can check out from: each pays in its own currency through OnePay. */
-export const CHECKOUT_REGIONS: readonly RegionCode[] = ['LK', 'UK', 'US'];
+/** Every region the shop is built for: LK pays in LKR, UK in GBP, US (and the rest of the world) in USD. */
+export const ALL_REGIONS: readonly RegionCode[] = ['LK', 'UK', 'US'];
+
+/**
+ * The regions that are switched ON. Only these are shown to customers (prices, region switcher, checkout) and
+ * in the admin's price fields. UK and US prices stay saved in the database while they're off.
+ * To turn the UK and US back on, change this to ['LK', 'UK', 'US'].
+ */
+export const CHECKOUT_REGIONS: readonly RegionCode[] = ['LK'];
 export const DEFAULT_REGION: RegionCode = 'LK';
+/** More than one region on: show the region switcher, region prices in the admin and the region-price check on orders. */
+export const MULTI_REGION = CHECKOUT_REGIONS.length > 1;
 
 /** The visitor's shopping region: set from their country on the first visit, changed with the LK / UK / US switcher. */
 export const REGION_COOKIE = 'cl_region';
 
+/** A region that's switched on, or null (so an old UK / US cookie falls back to the default while they're off). */
 export function parseRegion(value: unknown): RegionCode | null {
-  return value === 'LK' || value === 'UK' || value === 'US' ? value : null;
+  return (CHECKOUT_REGIONS as readonly unknown[]).includes(value) ? (value as RegionCode) : null;
 }
 
 /** Sri Lanka shops in LKR, the UK (and Crown Dependencies) in GBP, everyone else in USD. */
+/** Regions that are switched off fall back to the default (Sri Lanka). */
 export function regionForCountry(countryCode: string | null | undefined): RegionCode {
   const code = (countryCode || '').toUpperCase();
-  if (code === 'LK') return 'LK';
-  if (code === 'GB' || code === 'UK' || code === 'IM' || code === 'JE' || code === 'GG') return 'UK';
-  return code ? 'US' : DEFAULT_REGION;
+  const region: RegionCode =
+    code === 'LK' ? 'LK' : code === 'GB' || code === 'UK' || code === 'IM' || code === 'JE' || code === 'GG' ? 'UK' : code ? 'US' : DEFAULT_REGION;
+  return CHECKOUT_REGIONS.includes(region) ? region : DEFAULT_REGION;
 }
 export const REGION_COUNTRY: Record<RegionCode, { code: string; name: string }> = {
   LK: { code: 'LK', name: 'Sri Lanka' },

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { LOW_STOCK, overview, type SalesTotals, regionMismatch } from '@/lib/admin/data';
+import { countNewMessages, LOW_STOCK, overview, type SalesTotals, regionMismatch } from '@/lib/admin/data';
 import type { Currency } from '@/lib/checkout/shared';
 import { money, StatusBadge, when } from './ui';
 
@@ -26,7 +26,7 @@ function Sales({ label, totals }: { label: string; totals: SalesTotals }) {
 }
 
 export default async function OverviewPage() {
-  const data = await overview();
+  const [data, fresh] = await Promise.all([overview(), countNewMessages()]);
   return (
     <>
       <div className="a-head">
@@ -46,6 +46,10 @@ export default async function OverviewPage() {
         <Link className="a-stat" href="/admin/orders?status=pending">
           <div className="a-stat-label">Awaiting payment (last 2 days)</div>
           <div className="a-stat-value">{data.awaiting}<small>Started checkout, not paid</small></div>
+        </Link>
+        <Link className="a-stat" href="/admin/messages?show=new">
+          <div className="a-stat-label">New messages</div>
+          <div className="a-stat-value">{fresh.contact + fresh.service}<small>{fresh.contact} contact form · {fresh.service} service request</small></div>
         </Link>
       </div>
 

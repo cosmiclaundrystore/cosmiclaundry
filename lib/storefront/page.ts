@@ -1,6 +1,7 @@
 import 'server-only';
 import { storefrontHtml } from '@/app/(storefront)/storefront-html';
 import { loadCatalog } from '@/lib/catalog/load-catalog';
+import { MULTI_REGION } from '@/lib/checkout/shared';
 import type { CatalogData } from '@/lib/catalog/types';
 
 // Pages are the same in every region (prices arrive with /catalog.js), so share previews leave the price out.
@@ -41,9 +42,11 @@ export function storefrontResponse(meta: Meta, status = 200): Response {
     `<meta property="og:image" content="${esc(image)}">`,
     '<meta name="twitter:card" content="summary_large_image">',
   ].join('\n  ');
-  const html = storefrontHtml
+  let html = storefrontHtml
     .replace(/<meta name="description"[^>]*>\s*/, '')
     .replace(/<title>[^<]*<\/title>/, head);
+  // One region on (see CHECKOUT_REGIONS): region.css hides the LK / UK / US switchers.
+  if (!MULTI_REGION) html = html.replace('<html lang="en">', '<html lang="en" data-single-region>');
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
