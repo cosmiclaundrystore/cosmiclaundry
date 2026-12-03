@@ -322,6 +322,418 @@
   }catch{status.classList.add('error');status.textContent='That didn’t go through. Check your connection and try again.';}
   btn.disabled=false;btn.firstChild.textContent='Submit request ';
  });
+ // Terms & Conditions (/terms) and Privacy Policy (/privacy). The wording is the shop's own legal text: keep it word for word.
+ function renderTerms(){document.title='Terms & Conditions | Cosmic Laundry';main.innerHTML=`<article class="route-page policy-page legal-page" aria-labelledby="terms-title">
+  <header class="policy-head">
+   <p class="about-kicker">Cosmic Laundry</p>
+   <h1 class="all-title" id="terms-title">Terms &amp; Conditions</h1>
+   <p class="legal-meta"><span>Effective date: 3 December 2026</span><span>Website: <a href="/">https://cosmiclaundry.store</a></span></p>
+   <p class="policy-lead">Please read these Terms &amp; Conditions before using our website or placing an order.</p>
+   <p class="policy-lead">By accessing our website, placing an order or selecting the acceptance checkbox at checkout, you acknowledge that you have read and agreed to these Terms &amp; Conditions, subject to your rights under applicable law.</p>
+   <p class="policy-lead">If you do not agree with these Terms, please do not place an order.</p>
+  </header>
+  <nav class="legal-toc" aria-label="Contents"><p>Contents</p><ol><li><a href="#terms-1">Business Information</a></li><li><a href="#terms-2">Our Products and Service Model</a></li><li><a href="#terms-3">Orders and Acceptance</a></li><li><a href="#terms-4">Product Information and Appearance</a></li><li><a href="#terms-5">Prices and Payment</a></li><li><a href="#terms-6">Customer-Submitted Artwork and Intellectual Property</a></li><li><a href="#terms-7">Customer Indemnity for Customer-Supplied Material</a></li><li><a href="#terms-8">Independent Printing Provider</a></li><li><a href="#terms-9">Delivery and Courier Services</a></li><li><a href="#terms-10">Order Changes and Cancellations</a></li><li><a href="#terms-11">Returns, Refunds and Faulty Products</a></li><li><a href="#terms-12">Website Use</a></li><li><a href="#terms-13">Our Intellectual Property</a></li><li><a href="#terms-14">Limitation of Liability</a></li><li><a href="#terms-15">Events Outside Our Reasonable Control</a></li><li><a href="#terms-16">Privacy</a></li><li><a href="#terms-17">Third-Party Websites and Services</a></li><li><a href="#terms-18">Changes to These Terms</a></li><li><a href="#terms-19">Governing Law and Disputes</a></li><li><a href="#terms-20">Contact Information</a></li></ol></nav>
+  <section class="policy-section legal-section" id="terms-1" aria-labelledby="terms-1-title">
+   <h2 id="terms-1-title"><span class="legal-num">1.</span> Business Information</h2>
+   <p>This website is operated under the brand name Cosmic Laundry.</p>
+   <p>In these Terms we refer to the business operating the Cosmic Laundry brand.  Customer refer to a person using the website or placing an order.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-2" aria-labelledby="terms-2-title">
+   <h2 id="terms-2-title"><span class="legal-num">2.</span> Our Products and Service Model</h2>
+   <p>Cosmic Laundry sells clothing, including T-shirts and products featuring original, licensed, customer-submitted or otherwise authorised artwork and designs.</p>
+   <p>Depending on the product and order:</p>
+   <ul class="legal-list">
+    <li>Cosmic Laundry may provide the product, design concept, artwork or design specifications.</li>
+    <li>You may be able to request or submit artwork or design instructions.</li>
+    <li>Cosmic Laundry may arrange for an independent third-party printing business to physically print the design onto the garment.</li>
+    <li>An independent courier or delivery provider may handle delivery.</li>
+   </ul>
+   <p>The independent printer performs the physical printing work. Cosmic Laundry remains the customer facing seller and order organiser for purchases made through our website, subject to the terms of the order and applicable law.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-3" aria-labelledby="terms-3-title">
+   <h2 id="terms-3-title"><span class="legal-num">3.</span> Orders and Acceptance</h2>
+   <p>When you submit an order, you are making an offer to purchase the selected product.</p>
+   <p>An order is not accepted merely because you have submitted it or received an automated acknowledgement. We may accept an order by confirming it, beginning fulfilment or otherwise communicating acceptance.</p>
+   <p>We may refuse, cancel or request clarification of an order where reasonably necessary, including where:</p>
+   <ul class="legal-list">
+    <li>A product is unavailable</li>
+    <li>An order contains inaccurate or incomplete information</li>
+    <li>A payment is not successfully authorised</li>
+    <li>A design or submitted artwork raises a genuine intellectual-property, legal or production concern</li>
+    <li>We reasonably suspect fraud, misuse or unlawful activity</li>
+    <li>A technical or pricing error has occurred</li>
+   </ul>
+   <p>If we cancel an order after receiving payment, we will arrange an appropriate refund in accordance with applicable law and the circumstances of the cancellation.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-4" aria-labelledby="terms-4-title">
+   <h2 id="terms-4-title"><span class="legal-num">4.</span> Product Information and Appearance</h2>
+   <p>We make reasonable efforts to display product descriptions, colours, sizes and images accurately.</p>
+   <p>However:</p>
+   <ul class="legal-list">
+    <li>Colours may appear differently depending on your screen and device.</li>
+    <li>Product photographs may be illustrative.</li>
+    <li>Minor variations in print placement, colour, texture or production may occur.</li>
+    <li>Measurements may have reasonable manufacturing tolerances.</li>
+   </ul>
+   <p>These variations do not remove your rights where a product is materially different from its description, defective or otherwise fails to meet applicable legal requirements.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-5" aria-labelledby="terms-5-title">
+   <h2 id="terms-5-title"><span class="legal-num">5.</span> Prices and Payment</h2>
+   <p>All prices will be displayed in the currency indicated on the website or at checkout.</p>
+   <p>Before placing an order, you are responsible for reviewing:</p>
+   <ul class="legal-list">
+    <li>Product price</li>
+    <li>Applicable delivery charges</li>
+    <li>Any other charges shown at checkout</li>
+    <li>The final amount payable</li>
+   </ul>
+   <p>Payment must be completed using the payment methods made available at checkout.</p>
+   <p>We may use OnePay, operated by Spemai (Private) Limited, as a third-party payment gateway.</p>
+   <p>Payment transactions may also involve banks, card networks and other payment-service providers.</p>
+   <h3>Payment provider responsibilities</h3>
+   <p>OnePay and the relevant financial institutions are responsible for the payment-gateway services and systems they provide, in accordance with their own applicable agreements, policies and legal obligations.</p>
+   <p>This may include matters relating to their payment infrastructure, payment authorisation, processing systems and security responsibilities where those matters are legally attributable to them.</p>
+   <p>Cosmic Laundry is not the operator of OnePay’s payment infrastructure and does not control the internal operation of banks, card networks or payment systems.</p>
+   <p>However, this clause does not remove any responsibility Cosmic Laundry has for its own actions, including accurately communicating order prices, confirming orders, processing refunds that are our responsibility or responding to customer complaints.</p>
+   <p>A payment provider’s terms and privacy policy may also apply to your transaction. You should review the relevant terms before making payment.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-6" aria-labelledby="terms-6-title">
+   <h2 id="terms-6-title"><span class="legal-num">6.</span> Customer-Submitted Artwork and Intellectual Property</h2>
+   <p>This section applies when you upload, submit, request or instruct Cosmic Laundry to use artwork, images, logos, illustrations, photographs, text, characters or other creative material supplied by you.</p>
+   <h3>6.1 Your responsibilities</h3>
+   <p>By submitting or requesting the use of customer-supplied material, you represent and warrant that:</p>
+   <ul class="legal-list">
+    <li>You created the material and own the relevant rights, or</li>
+    <li>You have obtained all permissions, licences and authorisations necessary for the intended use, including commercial reproduction on clothing and sale of the resulting products.</li>
+    <li>Your submission does not knowingly infringe copyright, trademarks, design rights, personality or publicity rights, privacy rights or other rights belonging to another person.</li>
+    <li>You have authority to give us the instructions and permissions necessary to fulfil your order.</li>
+    <li>The material does not contain unlawful, defamatory, threatening or otherwise prohibited content.</li>
+   </ul>
+   <p>You must not submit material merely because it is publicly available online, appears in a meme, has been edited, has been redrawn or has been changed slightly. Those facts do not, by themselves, establish that you have permission to use it commercially.</p>
+   <h3>6.2 Permission to fulfil your order</h3>
+   <p>Where you submit artwork, you grant Cosmic Laundry and the independent service providers involved in fulfilling your order a limited, non-exclusive permission to receive, store, reproduce, adapt where instructed, print and use that material only as reasonably necessary to:</p>
+   <ul class="legal-list">
+    <li>Review and prepare your order</li>
+    <li>Produce the requested item</li>
+    <li>Arrange printing and delivery</li>
+    <li>Provide customer support</li>
+    <li>Keep relevant order and dispute records</li>
+   </ul>
+   <p>This permission does not transfer ownership of your artwork to Cosmic Laundry.</p>
+   <p>We will not knowingly use customer-submitted artwork for unrelated commercial purposes without a separate lawful basis or permission.</p>
+   <h3>6.3 Proof of permission</h3>
+   <p>We may request evidence that you own or are authorised to use submitted material. We may decline, suspend or cancel an order if the necessary evidence is not provided or if we reasonably believe the requested use may be unlawful.</p>
+   <h3>6.4 Designs provided by Cosmic Laundry</h3>
+   <p>Where Cosmic Laundry creates, selects, supplies or commissions a design, we are responsible for assessing our own rights and permissions for the uses we authorise, to the extent required by law.</p>
+   <p>Nothing in these Terms makes you responsible for intellectual-property infringement caused by artwork or material independently selected, created, supplied or used by Cosmic Laundry.</p>
+   <h3>6.5 Copyright complaints</h3>
+   <p>If you believe material displayed or used by Cosmic Laundry infringes your rights, contact us at <a href="mailto:cosmiclaundry.store@gmail.com">cosmiclaundry.store@gmail.com</a> with:</p>
+   <ul class="legal-list">
+    <li>Your name and contact details</li>
+    <li>Identification of the protected work</li>
+    <li>The material or product you believe infringes your rights</li>
+    <li>The relevant website page or order details, if available</li>
+    <li>An explanation of your rights and the basis of your complaint</li>
+    <li>Any supporting evidence</li>
+   </ul>
+   <p>We may review the complaint, pause an affected listing or order, request further information and take other reasonable steps.</p>
+   <p>Nothing in this section limits the rights or remedies available to a rights-holder under applicable law.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-7" aria-labelledby="terms-7-title">
+   <h2 id="terms-7-title"><span class="legal-num">7.</span> Customer Indemnity for Customer-Supplied Material</h2>
+   <p>To the extent permitted by applicable law, you agree to indemnify Cosmic Laundry against reasonable, direct losses, damages, costs and expenses finally awarded by a competent court or agreed in a settlement approved by you, to the extent they arise directly from:</p>
+   <ul class="legal-list">
+    <li>Your breach of the warranties you gave in Section 6 concerning material you supplied;</li>
+    <li>Your lack of permission or authority to submit customer-supplied artwork for the requested commercial use;</li>
+    <li>Your fraudulent or knowingly false representation that you own or are authorised to use that material; or</li>
+    <li>Your unlawful instructions or deliberate misuse of the service.</li>
+   </ul>
+   <p>This indemnity:</p>
+   <ul class="legal-list">
+    <li>Applies only to losses caused by your own conduct or breach.</li>
+    <li>Does not apply to the extent a loss is caused by Cosmic Laundry’s own infringement, negligence, breach of contract, unlawful conduct or other legally attributable act or omission.</li>
+    <li>Does not make you responsible for artwork independently created, selected or supplied by Cosmic Laundry.</li>
+    <li>Does not exclude or reduce any liability that cannot lawfully be excluded or transferred.</li>
+    <li>Does not prevent you from disputing whether a claimed loss was caused by your conduct or whether the amount claimed is reasonable.</li>
+   </ul>
+   <p>We will notify you of a relevant claim where reasonably practicable and give you a reasonable opportunity to provide information or respond.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-8" aria-labelledby="terms-8-title">
+   <h2 id="terms-8-title"><span class="legal-num">8.</span> Independent Printing Provider</h2>
+   <p>Cosmic Laundry may engage an independent third-party printing business to perform the physical printing of an order.</p>
+   <p>The printing provider is responsible for its own printing operations, personnel, equipment, production methods and workmanship, in accordance with its agreement with Cosmic Laundry and applicable law.</p>
+   <p>Cosmic Laundry does not own or operate the independent printer’s premises, equipment or internal systems.</p>
+   <p>Where a printing issue occurs, we may need to communicate with the printing provider to investigate and resolve the issue.</p>
+   <p>This arrangement does not remove any responsibility Cosmic Laundry has to you as the seller or order organiser, including responsibility that cannot legally be excluded.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-9" aria-labelledby="terms-9-title">
+   <h2 id="terms-9-title"><span class="legal-num">9.</span> Delivery and Courier Services</h2>
+   <p>Orders may be delivered by an independent courier or delivery provider.</p>
+   <p>Delivery estimates, charges and available delivery options will be shown at checkout or communicated to you.</p>
+   <p>You are responsible for providing an accurate and complete delivery address and contact number.</p>
+   <p>The courier is responsible for its own delivery operations, handling, personnel and conduct under its applicable agreement and legal obligations.</p>
+   <p>Cosmic Laundry does not operate the courier’s vehicles, staff or delivery network. However, this does not remove any obligations that applicable law places on Cosmic Laundry in relation to delivery, non-delivery, lost goods or customer remedies.</p>
+   <p>If an order is delayed, lost or delivered incorrectly, contact us at <a href="mailto:cosmiclaundry.store@gmail.com">cosmiclaundry.store@gmail.com</a> so that we can investigate with the relevant provider and explain the available resolution.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-10" aria-labelledby="terms-10-title">
+   <h2 id="terms-10-title"><span class="legal-num">10.</span> Order Changes and Cancellations</h2>
+   <p>If you need to change or cancel an order, contact us as soon as possible.</p>
+   <p>Customised or made-to-order products may enter preparation or printing shortly after an order is accepted. Once production has started, changes or cancellation may not be possible.</p>
+   <p>We will consider cancellation requests based on the stage of fulfilment and applicable law.</p>
+   <p>Nothing in this section removes any cancellation, refund or other rights that cannot legally be excluded.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-11" aria-labelledby="terms-11-title">
+   <h2 id="terms-11-title"><span class="legal-num">11.</span> Returns, Refunds and Faulty Products</h2>
+   <p>If a product is faulty, damaged, incorrect or materially different from what was ordered, contact us at <a href="mailto:cosmiclaundry.store@gmail.com">cosmiclaundry.store@gmail.com</a>  with your order reference and supporting photographs or details where available.</p>
+   <p>We will review the issue and provide an appropriate remedy in accordance with applicable law. Depending on the circumstances, this may include repair, replacement, refund or another legally appropriate solution.</p>
+   <p>For change-of-mind requests, contact us before returning an item. We may apply reasonable conditions to voluntary returns, including that the item is unworn, unwashed and in its original condition, subject always to mandatory consumer rights.</p>
+   <p>Customised or personalised products may be excluded from voluntary change-of-mind returns where permitted by law. This does not exclude remedies for defective, incorrect or misdescribed products.</p>
+   <p>No provision in these Terms is intended to remove any consumer right or remedy that cannot legally be excluded.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-12" aria-labelledby="terms-12-title">
+   <h2 id="terms-12-title"><span class="legal-num">12.</span> Website Use</h2>
+   <p>You agree not to:</p>
+   <ul class="legal-list">
+    <li>Use the website for unlawful, fraudulent or deceptive purposes</li>
+    <li>Interfere with the website’s security or operation</li>
+    <li>Attempt unauthorised access to accounts, systems or data</li>
+    <li>Upload malicious code or harmful material</li>
+    <li>Misuse another person’s personal information</li>
+    <li>Submit artwork or instructions that knowingly violate another person’s rights</li>
+    <li>Copy, scrape, reproduce or commercially exploit website content without permission</li>
+   </ul>
+   <p>We may restrict access or take appropriate action where we reasonably believe the website is being misused.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-13" aria-labelledby="terms-13-title">
+   <h2 id="terms-13-title"><span class="legal-num">13.</span> Our Intellectual Property</h2>
+   <p>Unless otherwise stated, the Cosmic Laundry brand, website layout, original brand graphics, product photographs, text, logos and other content created or owned by Cosmic Laundry are protected by applicable intellectual-property laws.</p>
+   <p>You may view and use the website for personal shopping purposes. You must not reproduce, distribute, modify, sell or commercially exploit our protected content without our prior written permission.</p>
+   <p>Third-party names, logos, characters and artwork remain the property of their respective owners. Their appearance on the website does not imply endorsement or affiliation unless expressly stated.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-14" aria-labelledby="terms-14-title">
+   <h2 id="terms-14-title"><span class="legal-num">14.</span> Limitation of Liability</h2>
+   <p>Nothing in these Terms excludes, restricts or limits any liability, consumer right or remedy that cannot lawfully be excluded, restricted or limited under applicable law.</p>
+   <p>Subject to that rule, Cosmic Laundry will not be responsible for loss that:</p>
+   <ul class="legal-list">
+    <li>Was not reasonably foreseeable when the relevant contract was made;</li>
+    <li>Was not caused by our breach or legally attributable conduct; or</li>
+    <li>Results from your own breach, unlawful conduct, inaccurate information or misuse of the service.</li>
+   </ul>
+   <p>Where permitted by law, Cosmic Laundry is not responsible for the independent acts or omissions of a third-party provider to the extent that the relevant loss is caused solely by that provider and is not legally attributable to Cosmic Laundry.</p>
+   <p>This section does not exclude liability for fraud, fraudulent misrepresentation, wilful misconduct, or any other liability that applicable law does not permit us to exclude.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-15" aria-labelledby="terms-15-title">
+   <h2 id="terms-15-title"><span class="legal-num">15.</span> Events Outside Our Reasonable Control</h2>
+   <p>We will not be responsible for a delay or failure to perform to the extent it is caused by circumstances outside our reasonable control, such as natural disasters, severe weather, government restrictions, major service outages, transport disruption or other comparable events.</p>
+   <p>We will take reasonable steps to communicate material delays and, where appropriate, discuss available options with affected customers.</p>
+   <p>This section does not remove any mandatory refund or consumer rights.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-16" aria-labelledby="terms-16-title">
+   <h2 id="terms-16-title"><span class="legal-num">16.</span> Privacy</h2>
+   <p>Our collection and use of personal information is explained in our Privacy Policy, available on the website.</p>
+   <p>By placing an order, you acknowledge that relevant information may be shared with payment providers, independent printers, couriers and other service providers where reasonably necessary to process and fulfil your order, subject to applicable law.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-17" aria-labelledby="terms-17-title">
+   <h2 id="terms-17-title"><span class="legal-num">17.</span> Third-Party Websites and Services</h2>
+   <p>Our website may link to third-party websites or services. These are not necessarily owned or controlled by Cosmic Laundry.</p>
+   <p>Your use of those services may be subject to separate terms, privacy policies and legal responsibilities.</p>
+   <p>We are not responsible for content or services outside our control, except to the extent applicable law makes us responsible.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-18" aria-labelledby="terms-18-title">
+   <h2 id="terms-18-title"><span class="legal-num">18.</span> Changes to These Terms</h2>
+   <p>We may update these Terms to reflect changes in our business, services, website or applicable law.</p>
+   <p>The latest version will be published on this page with its effective date.</p>
+   <p>Changes will not retrospectively remove rights that have already accrued to you or alter an accepted order in a way that is not permitted by law.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-19" aria-labelledby="terms-19-title">
+   <h2 id="terms-19-title"><span class="legal-num">19.</span> Governing Law and Disputes</h2>
+   <p>These Terms are governed by the laws of Sri Lanka.</p>
+   <p>If you have a concern or dispute, please contact us first so that we can attempt to resolve it reasonably.</p>
+   <p>Nothing in this section prevents you from exercising any right to approach a competent court, regulator or consumer-protection authority in Sri Lanka.</p>
+  </section>
+  <section class="policy-section legal-section" id="terms-20" aria-labelledby="terms-20-title">
+   <h2 id="terms-20-title"><span class="legal-num">20.</span> Contact Information</h2>
+   <p>For orders, complaints, returns, refunds or questions about these Terms, contact:</p>
+   <address class="legal-contact"><strong>Cosmic Laundry</strong><span>Email: <a href="mailto:cosmiclaundry.store@gmail.com">cosmiclaundry.store@gmail.com</a></span><span>Website: <a href="/">https://cosmiclaundry.store</a></span></address>
+  </section>
+ </article>`;}
+ function renderPrivacy(){document.title='Privacy Policy | Cosmic Laundry';main.innerHTML=`<article class="route-page policy-page legal-page" aria-labelledby="privacy-title">
+  <header class="policy-head">
+   <p class="about-kicker">Cosmic Laundry</p>
+   <h1 class="all-title" id="privacy-title">Privacy Policy</h1>
+   <p class="legal-meta"><span>Effective date: 3 December 2026</span><span>Website: <a href="/">https://cosmiclaundry.store</a></span></p>
+  </header>
+  <nav class="legal-toc" aria-label="Contents"><p>Contents</p><ol><li><a href="#privacy-1">Who We Are</a></li><li><a href="#privacy-2">Information We Collect</a></li><li><a href="#privacy-3">How We Use Your Information</a></li><li><a href="#privacy-4">Sharing Your Information</a></li><li><a href="#privacy-5">Independent Third-Party Services</a></li><li><a href="#privacy-6">Cookies and Similar Technologies</a></li><li><a href="#privacy-7">Data Security</a></li><li><a href="#privacy-8">How Long We Keep Information</a></li><li><a href="#privacy-9">International Processing</a></li><li><a href="#privacy-10">Your Privacy Rights</a></li><li><a href="#privacy-11">Marketing Communications</a></li><li><a href="#privacy-12">Children’s Privacy</a></li><li><a href="#privacy-13">External Websites</a></li><li><a href="#privacy-14">Changes to This Policy</a></li><li><a href="#privacy-15">Contact Us</a></li></ol></nav>
+  <section class="policy-section legal-section" id="privacy-1" aria-labelledby="privacy-1-title">
+   <h2 id="privacy-1-title"><span class="legal-num">1.</span> Who We Are</h2>
+   <p>This Privacy Policy explains how Cosmic Laundry collects, uses, stores and shares personal information when you visit our website, place an order, contact us or otherwise use our services.</p>
+   <p>For this policy, means any person who visits our website, contacts us or purchases our products.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-2" aria-labelledby="privacy-2-title">
+   <h2 id="privacy-2-title"><span class="legal-num">2.</span> Information We Collect</h2>
+   <p>Depending on how you use our website and services, we may collect:</p>
+   <h3>A. Information you provide</h3>
+   <ul class="legal-list">
+    <li>Full name</li>
+    <li>Email address</li>
+    <li>Telephone number</li>
+    <li>Billing and delivery address</li>
+    <li>Order details, product selections, sizes and preferences</li>
+    <li>Artwork, images, text or other material you submit for a customised order</li>
+    <li>Messages, enquiries, complaints and other communications</li>
+    <li>Information you provide when subscribing to updates or marketing communications</li>
+   </ul>
+   <h3>B. Payment and transaction information</h3>
+   <p>When you make a payment, payment processing may be handled by OnePay and its relevant banking, card-network and payment-service partners.</p>
+   <p>We may receive information such as:</p>
+   <ul class="legal-list">
+    <li>Payment confirmation or failure status</li>
+    <li>Transaction reference</li>
+    <li>Amount and date of payment</li>
+    <li>Limited payment-related details supplied by the payment provider</li>
+   </ul>
+   <p>We do not intend to collect or store your full card number, card security code or online banking credentials. Payment details should be entered only through the payment provider’s authorised payment interface.</p>
+   <h3>C. Technical information</h3>
+   <p>When you browse our website, we or our service providers may collect:</p>
+   <ul class="legal-list">
+    <li>IP address</li>
+    <li>Browser and device information</li>
+    <li>Operating system</li>
+    <li>Website activity and pages viewed</li>
+    <li>Referring website</li>
+    <li>Cookie and similar technology information</li>
+   </ul>
+  </section>
+  <section class="policy-section legal-section" id="privacy-3" aria-labelledby="privacy-3-title">
+   <h2 id="privacy-3-title"><span class="legal-num">3.</span> How We Use Your Information</h2>
+   <p>We may use your information to:</p>
+   <ul class="legal-list">
+    <li>Process, confirm and manage orders</li>
+    <li>Arrange the preparation, printing and delivery of products</li>
+    <li>Communicate about orders, payments, delivery or customer support</li>
+    <li>Respond to questions, complaints and requests</li>
+    <li>Verify customer-submitted artwork or order details where reasonably necessary</li>
+    <li>Prevent fraud, misuse and unauthorised transactions</li>
+    <li>Maintain business, accounting and transaction records</li>
+    <li>Improve our website, products and customer experience</li>
+    <li>Send marketing communications where permitted and, where required, with your consent</li>
+    <li>Comply with applicable laws, regulatory requirements and lawful requests</li>
+    <li>Establish, exercise or defend legal claims</li>
+   </ul>
+   <p>We will not use your personal information for purposes that are incompatible with this policy unless permitted by law or you have been appropriately informed.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-4" aria-labelledby="privacy-4-title">
+   <h2 id="privacy-4-title"><span class="legal-num">4.</span> Sharing Your Information</h2>
+   <p>We may share relevant information with third parties where necessary to operate our business and fulfil your order.</p>
+   <p>These parties may include:</p>
+   <h3>A. OnePay and payment providers</h3>
+   <p>We use OnePay as a payment gateway. Payment information may be processed by OnePay, Spemai (Private) Limited, banks, card networks and other payment partners involved in completing or verifying transactions.</p>
+   <p>OnePay operates under its own terms and privacy policy. Its handling of information through its payment services is subject to its applicable legal and contractual responsibilities.</p>
+   <h3>B. Independent printing providers</h3>
+   <p>Cosmic Laundry may arrange for an independent third-party printing business to physically print a design on a T-shirt.</p>
+   <p>We may share the information reasonably necessary to complete that work, which may include:</p>
+   <ul class="legal-list">
+    <li>Order reference</li>
+    <li>Product and size details</li>
+    <li>Artwork or print file</li>
+    <li>Printing instructions</li>
+    <li>Relevant delivery or production information</li>
+   </ul>
+   <p>We aim to share only the information needed to fulfil the order.</p>
+   <h3>C. Delivery and courier providers</h3>
+   <p>We may share your name, telephone number, delivery address and relevant order details with independent delivery providers so that your order can be delivered.</p>
+   <h3>D. Technology and business service providers</h3>
+   <p>We may use third-party providers for website hosting, email, analytics, customer support, security, storage and other business operations.</p>
+   <h3>E. Legal and regulatory disclosures</h3>
+   <p>We may disclose information where reasonably necessary to comply with law, respond to lawful requests, protect our rights, prevent fraud or address security and safety concerns.</p>
+   <p>We do not sell customers’ personal information as a business activity.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-5" aria-labelledby="privacy-5-title">
+   <h2 id="privacy-5-title"><span class="legal-num">5.</span> Independent Third-Party Services</h2>
+   <p>OnePay, printing providers, courier companies, website hosts and other service providers may operate independently of Cosmic Laundry.</p>
+   <p>Where a third party processes personal information for its own purposes or under its own legal obligations, that processing may also be governed by its own privacy policy, terms and applicable law.</p>
+   <p>Cosmic Laundry does not control every aspect of an independent provider’s systems or operations. However, this does not remove any responsibility that applicable law places on Cosmic Laundry for its own handling of personal information or its own conduct.</p>
+   <p>You should review the relevant third-party privacy terms where appropriate.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-6" aria-labelledby="privacy-6-title">
+   <h2 id="privacy-6-title"><span class="legal-num">6.</span> Cookies and Similar Technologies</h2>
+   <p>Our website may use cookies and similar technologies to:</p>
+   <ul class="legal-list">
+    <li>Keep the website functioning</li>
+    <li>Remember preferences</li>
+    <li>Understand website traffic and performance</li>
+    <li>Improve user experience</li>
+    <li>Support security and fraud prevention</li>
+    <li>Measure the effectiveness of marketing</li>
+   </ul>
+   <p>You may be able to control cookies through your browser settings. Disabling certain cookies may affect website functionality.</p>
+   <p>Where required, we will request consent before using non-essential cookies or similar technologies.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-7" aria-labelledby="privacy-7-title">
+   <h2 id="privacy-7-title"><span class="legal-num">7.</span> Data Security</h2>
+   <p>We take reasonable technical and organisational measures designed to protect personal information against unauthorised access, loss, misuse, alteration or disclosure.</p>
+   <p>These measures may include access controls, secure service providers, password protection and other appropriate safeguards.</p>
+   <p>However, no website, electronic transmission or storage system can be guaranteed to be completely secure. We cannot promise absolute security.</p>
+   <p>If a personal-data incident occurs, we will take the steps required by applicable law.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-8" aria-labelledby="privacy-8-title">
+   <h2 id="privacy-8-title"><span class="legal-num">8.</span> How Long We Keep Information</h2>
+   <p>We retain personal information only for as long as reasonably necessary for the purposes described in this policy, including:</p>
+   <ul class="legal-list">
+    <li>Completing and supporting orders</li>
+    <li>Handling returns, complaints and disputes</li>
+    <li>Maintaining accounting and business records</li>
+    <li>Meeting legal and regulatory requirements</li>
+    <li>Preventing fraud and protecting our legal rights</li>
+   </ul>
+   <p>When information is no longer required, we will take reasonable steps to delete, anonymise or securely dispose of it, subject to any legal retention requirements.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-9" aria-labelledby="privacy-9-title">
+   <h2 id="privacy-9-title"><span class="legal-num">9.</span> International Processing</h2>
+   <p>Some of our website, hosting, communication, analytics or other service providers may store or process information outside Sri Lanka.</p>
+   <p>Where personal information is transferred internationally, we will take the steps required by applicable Sri Lankan data-protection law and any other applicable legal requirements.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-10" aria-labelledby="privacy-10-title">
+   <h2 id="privacy-10-title"><span class="legal-num">10.</span> Your Privacy Rights</h2>
+   <p>Subject to applicable law, you may have rights to:</p>
+   <ul class="legal-list">
+    <li>Request information about the personal data we hold about you</li>
+    <li>Request correction of inaccurate or incomplete information</li>
+    <li>Request deletion of personal information where legally permitted</li>
+    <li>Withdraw consent where processing is based on consent</li>
+    <li>Object to or restrict certain processing</li>
+    <li>Raise a complaint with the relevant data-protection authority</li>
+   </ul>
+   <p>Some information may need to be retained to complete transactions, comply with legal obligations, prevent fraud or establish or defend legal claims.</p>
+   <p>To make a privacy request, contact us at <a href="mailto:cosmiclaundry.store@gmail.com">cosmiclaundry.store@gmail.com</a>. We may need to verify your identity before responding.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-11" aria-labelledby="privacy-11-title">
+   <h2 id="privacy-11-title"><span class="legal-num">11.</span> Marketing Communications</h2>
+   <p>If you subscribe to our mailing list or otherwise agree to receive marketing messages, we may send you product announcements, launch updates, offers and brand news.</p>
+   <p>You may unsubscribe using the link in a marketing email or by contacting us.</p>
+   <p>Unsubscribing from marketing communications will not prevent us from sending essential messages about an order, payment, delivery, security issue or customer-service matter.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-12" aria-labelledby="privacy-12-title">
+   <h2 id="privacy-12-title"><span class="legal-num">12.</span> Children’s Privacy</h2>
+   <p>Our website and products are not intentionally directed at children who are not legally able to make purchases or provide the relevant consents.</p>
+   <p>If you believe a child has provided personal information to us inappropriately, please contact us so that we can review the matter and take appropriate steps.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-13" aria-labelledby="privacy-13-title">
+   <h2 id="privacy-13-title"><span class="legal-num">13.</span> External Websites</h2>
+   <p>Our website may contain links to third-party websites or services. We are not responsible for the privacy practices, content or security of websites that we do not operate.</p>
+   <p>You should read the privacy policy of any external website before providing personal information.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-14" aria-labelledby="privacy-14-title">
+   <h2 id="privacy-14-title"><span class="legal-num">14.</span> Changes to This Policy</h2>
+   <p>We may update this Privacy Policy to reflect changes in our business, website, service providers or legal requirements.</p>
+   <p>The latest version will be published on this page with its updated effective date. Where required by law, we will provide additional notice or obtain consent before making relevant changes.</p>
+  </section>
+  <section class="policy-section legal-section" id="privacy-15" aria-labelledby="privacy-15-title">
+   <h2 id="privacy-15-title"><span class="legal-num">15.</span> Contact Us</h2>
+   <p>For questions, complaints or requests relating to this Privacy Policy, contact:</p>
+   <address class="legal-contact"><strong>Cosmic Laundry</strong><span>Business address: 26/7 De Saram road Mount Lavinia</span><span>Email: <a href="mailto:cosmiclaundry.store@gmail.com">cosmiclaundry.store@gmail.com</a></span><span>Website: <a href="/">https://cosmiclaundry.store</a></span></address>
+  </section>
+ </article>`;}
  // About Cosmic Laundry (/about). The wording is the brand's own text: keep it word for word.
  // Design: the three chapters are laundry care labels (stitched cream tags), pinned slightly askew.
  function renderAbout(){document.title='About Cosmic Laundry | Cosmic Laundry';const ticker='<span>Wear your character</span><i>✦</i><span>Doing the Unusual</span><i>✦</i><span>Your everyday uniform</span><i>✦</i>';main.innerHTML=`<article class="about" aria-labelledby="about-title">
@@ -481,6 +893,8 @@
   else if(page.startsWith('/laundries/'))renderCollection(decodeURIComponent(page.slice(11)));
   else if(page==='/laundries')renderAll();
   else if(page==='/returns')renderReturns();
+  else if(page==='/terms')renderTerms();
+  else if(page==='/privacy')renderPrivacy();
   else if(page==='/about')renderAbout();
   else if(page==='/contact')renderContact();
   else renderNotFound();
@@ -521,7 +935,7 @@
   const link=t.closest('a[href]');
   if(link&&!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&!link.target&&!link.hasAttribute('download')){
    const to=new URL(link.href,location.href);
-   if(to.origin===location.origin&&/^\/(laundries(\/[^/]+)?|tees\/[^/]+|returns|about|contact)?\/?$/.test(to.pathname)&&!to.hash){e.preventDefault();navigate(to.pathname.replace(/\/+$/,'')||'/');return;}
+   if(to.origin===location.origin&&/^\/(laundries(\/[^/]+)?|tees\/[^/]+|returns|terms|privacy|about|contact)?\/?$/.test(to.pathname)&&!to.hash){e.preventDefault();navigate(to.pathname.replace(/\/+$/,'')||'/');return;}
   }
   // Home hero: the tee opens its Laundry.
   const heroTee=t.closest('[data-hero-collection]');if(heroTee){navigate(url({id:heroTee.dataset.heroCollection}));return;}
