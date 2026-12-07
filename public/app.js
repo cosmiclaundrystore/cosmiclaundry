@@ -731,7 +731,7 @@
   <section class="policy-section legal-section" id="privacy-15" aria-labelledby="privacy-15-title">
    <h2 id="privacy-15-title"><span class="legal-num">15.</span> Contact Us</h2>
    <p>For questions, complaints or requests relating to this Privacy Policy, contact:</p>
-   <address class="legal-contact"><strong>Cosmic Laundry</strong><span>Business address: 26/7 De Saram road Mount Lavinia</span><span>Email: <a href="mailto:cosmiclaundry.store@gmail.com">cosmiclaundry.store@gmail.com</a></span><span>Website: <a href="/">https://cosmiclaundry.store</a></span></address>
+   <address class="legal-contact"><strong>Cosmic Laundry</strong><span>Business address: No:26/7 3/3, De Saram Road, Mount Lavinia.</span><span>Email: <a href="mailto:cosmiclaundry.store@gmail.com">cosmiclaundry.store@gmail.com</a></span><span>Website: <a href="/">https://cosmiclaundry.store</a></span></address>
   </section>
  </article>`;}
  // About Cosmic Laundry (/about). The wording is the brand's own text: keep it word for word.
@@ -819,7 +819,7 @@
     </a>
     <div class="contact-line static">
      <span class="contact-icon">${PIN_ICON}</span>
-     <span class="contact-line-text"><span class="contact-label">Address</span><strong>Colombo, Sri Lanka</strong><span class="contact-note">We deliver island-wide</span></span>
+     <span class="contact-line-text"><span class="contact-label">Address</span><strong>No:26/7 3/3, De Saram Road, Mount Lavinia.</strong><span class="contact-note">We deliver island-wide</span></span>
     </div>
     <p class="contact-returns">Need to swap a size or return an order? Use the <a href="/returns#service-request">service request form</a>.</p>
    </aside>
