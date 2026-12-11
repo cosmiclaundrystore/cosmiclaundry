@@ -74,9 +74,6 @@ export const ORDERS_PER_PAGE = 50;
 export function orderFilterQuery(f: OrderFilters): string {
   const parts: string[] = [];
   if (f.status && (PAYMENT_STATUSES as readonly string[]).includes(f.status)) parts.push(`status=eq.${f.status}`);
-  // The unfiltered list shows real orders only: checkouts that were never paid (left at OnePay, or the payment failed)
-  // stay under the Awaiting payment and Failed tabs, and a search still finds them.
-  else if (!f.status && !f.q?.trim()) parts.push('paid_at=not.is.null');
   else if (f.status === 'to-ship') parts.push('status=in.(paid,fulfilled)', 'fulfillment_status=in.(unfulfilled,packed)');
   if (f.fulfillment && (FULFILLMENT_STATUSES as readonly string[]).includes(f.fulfillment)) parts.push(`fulfillment_status=eq.${f.fulfillment}`);
   // Keep only characters that can't change PostgREST's or=(...) syntax.
