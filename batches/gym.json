@@ -1,0 +1,99 @@
+{
+  "batch": "gym",
+  "source": "Gym Laundry.zip",
+  "collections": [
+    {
+      "id": "gym",
+      "name": "Gym Laundry",
+      "short": "Gym",
+      "tagline": "Lift heavy. Laugh harder.",
+      "description": "Geese on the bench, a gingerbread man on the bar and Santa in the squat rack. Eight gym tees in black and white.",
+      "featured": "flock",
+      "tint": "#142d49",
+      "accent": "#6b6b6b",
+      "theme": "gym",
+      "products": [
+        {
+          "id": "flock",
+          "name": "Flock",
+          "description": "Flock, a Gym Laundry design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "Gym Laundry/Black/Mockups/Flock.png",
+            "white": "Gym Laundry/White/Mockups/Flock.png"
+          }
+        },
+        {
+          "id": "flatline",
+          "name": "Flatline",
+          "description": "Flatline, a Gym Laundry design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "Gym Laundry/Black/Mockups/Flatline.png",
+            "white": "Gym Laundry/White/Mockups/Flatline.png"
+          }
+        },
+        {
+          "id": "gingershred",
+          "name": "Gingershred",
+          "description": "Gingershred, a Gym Laundry design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "Gym Laundry/Black/Mockups/Gingershred.png",
+            "white": "Gym Laundry/White/Mockups/Gingershred.png"
+          }
+        },
+        {
+          "id": "squatmas",
+          "name": "Squatmas",
+          "description": "Squatmas, a Gym Laundry design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "Gym Laundry/Black/Mockups/Squatmas.png",
+            "white": "Gym Laundry/White/Mockups/Squatmas.png"
+          }
+        },
+        {
+          "id": "discipline",
+          "name": "Discipline",
+          "description": "Discipline, a Gym Laundry design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "Gym Laundry/Black/Mockups/Discipline.png",
+            "white": "Gym Laundry/White/Mockups/Discipline.png"
+          }
+        },
+        {
+          "id": "glutes",
+          "name": "Glutes",
+          "description": "Glutes, a Gym Laundry design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "Gym Laundry/Black/Mockups/Glutes.png",
+            "white": "Gym Laundry/White/Mockups/Glutes.png"
+          }
+        },
+        {
+          "id": "dinosore",
+          "name": "Dinosore",
+          "description": "Dinosore, a Gym Laundry design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "Gym Laundry/Black/Mockups/Dinosore.png",
+            "white": "Gym Laundry/White/Mockups/Dinosore.png"
+          }
+        },
+        {
+          "id": "goosezilla",
+          "name": "Goosezilla",
+          "description": "Goosezilla, a Gym Laundry design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "Gym Laundry/Black/Mockups/Goosezilla.png",
+            "white": "Gym Laundry/White/Mockups/Goosezilla.png"
+          }
+        }
+      ]
+    }
+  ]
+}
