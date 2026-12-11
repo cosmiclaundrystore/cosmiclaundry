@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { designLinks, getOrder, productImage, regionMismatch } from '@/lib/admin/data';
 import { money, StatusBadge, when } from '../../ui';
 import { refundTimeline } from '@/lib/orders/refund-timing';
-import { CheckOnepay, FulfillmentForm, PaymentActions, RefundActions } from './order-forms';
+import { FulfillmentForm, PaymentActions, RefundActions } from './order-forms';
 
 type Params = { number: string };
 
@@ -131,7 +131,6 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
                 </table>
               </div>
             )}
-            {order.status === 'pending' && <CheckOnepay number={order.number} />}
             <PaymentActions number={order.number} status={order.status} />
             {canRefund && (
               <RefundActions

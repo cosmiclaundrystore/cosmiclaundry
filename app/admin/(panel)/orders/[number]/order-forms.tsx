@@ -104,31 +104,29 @@ const CHANGES: Record<string, { change: string; label: string; confirm: string; 
   ],
 };
 
-/** Unpaid orders: asks OnePay whether the customer paid after all (e.g. they closed OnePay before coming back). */
-export function CheckOnepay({ number }: { number: string }) {
-  const [state, action, pending] = useActionState(checkWithOnepay, null);
-  return (
-    <form action={action} className="a-form" style={{ gap: 12 }}>
-      <input type="hidden" name="number" value={number} />
-      {state?.error && <p className="a-notice error" role="alert">{state.error}</p>}
-      {state?.ok && <p className="a-notice ok" role="status">{state.ok}</p>}
-      <div className="a-actions">
-        <button className="a-btn" type="submit" disabled={pending}>{pending ? 'Checking…' : 'Check with OnePay'}</button>
-      </div>
-    </form>
-  );
-}
-
+/**
+ * Payment buttons for an unpaid order, in one row. "Check with OnePay" asks OnePay whether the customer paid after all
+ * (e.g. they closed OnePay before coming back); the others change the status by hand.
+ */
 export function PaymentActions({ number, status }: { number: string; status: string }) {
   const [state, action, pending] = useActionState(changePaymentStatus, null);
+  const [checkState, checkAction, checking] = useActionState(checkWithOnepay, null);
   const options = CHANGES[status] ?? [];
-  if (options.length === 0 && !state) return null;
+  const canCheck = status === 'pending';
+  if (options.length === 0 && !canCheck && !state && !checkState) return null;
+  const busy = pending || checking;
   return (
     <form action={action} className="a-form" style={{ gap: 12 }}>
       <input type="hidden" name="number" value={number} />
-      {state?.error && <p className="a-notice error" role="alert">{state.error}</p>}
-      {state?.ok && <p className="a-notice ok" role="status">{state.ok}</p>}
+      {[state, checkState].map((s, i) => s?.error
+        ? <p key={i} className="a-notice error" role="alert">{s.error}</p>
+        : s?.ok ? <p key={i} className="a-notice ok" role="status">{s.ok}</p> : null)}
       <div className="a-actions">
+        {canCheck && (
+          <button className="a-btn" type="submit" formAction={checkAction} disabled={busy}>
+            {checking ? 'Checking…' : 'Check with OnePay'}
+          </button>
+        )}
         {options.map((o) => (
           <button
             key={o.change}
@@ -136,7 +134,7 @@ export function PaymentActions({ number, status }: { number: string; status: str
             type="submit"
             name="change"
             value={o.change}
-            disabled={pending}
+            disabled={busy}
             onClick={(e) => { if (!window.confirm(o.confirm)) e.preventDefault(); }}
           >
             {o.label}
