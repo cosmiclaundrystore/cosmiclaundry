@@ -7,8 +7,12 @@ import { startPayment } from '@/lib/checkout/start-payment';
 import { orderStore, RewardUnavailableError } from '@/lib/orders/store';
 import { getCustomer } from '@/lib/account/session';
 import { availableReward } from '@/lib/account/data';
+import { checkoutFingerprint, readOpenCheckout, rememberOpenCheckout } from '@/lib/checkout/open-checkout';
+import { closeUnpaidCheckout } from '@/lib/onepay/recheck';
 
 // Places an order: re-prices the basket on the server, saves a pending order, and opens a OnePay payment.
+// Paying again after pressing back on OnePay reuses the same unpaid order when nothing changed; if the basket or
+// details changed, the old one is closed (after a last check with OnePay) and a new one is saved.
 export async function POST(request: Request) {
   const body = await readJsonBody(request);
   const items = parseBasket(body?.items);
@@ -26,6 +30,22 @@ export async function POST(request: Request) {
   try {
     // Signed in: the order is linked to the account (credits once delivered), and their reward can be used.
     const customer = await getCustomer();
+    const store = orderStore();
+    const fingerprint = checkoutFingerprint({ items, region, details, userId: customer?.id ?? null, useReward: body?.useReward === true });
+    const open = await readOpenCheckout();
+    if (open) {
+      const existing = await store.getOrder(open.number, open.token).catch(() => null);
+      if (existing?.view.status === 'pending') {
+        const same = open.fingerprint === fingerprint && existing.view.totalMinor === body?.expectedTotalMinor && existing.view.currency === body?.expectedCurrency;
+        const quote = same ? await priceBasket(items, region, { reward: body?.useReward === true }) : null;
+        if (quote && !quote.problems.length && quote.totalMinor === existing.view.totalMinor) {
+          const redirectUrl = await startPayment({ siteUrl: siteUrl(request), orderNumber: open.number, token: open.token, customer: details });
+          return json({ redirectUrl, order: open.number });
+        }
+        // Something changed: close the old checkout so it doesn't linger (a reward it held comes back).
+        await closeUnpaidCheckout(siteUrl(request), open.number).catch((error) => console.error('[checkout] Could not close the old checkout:', error));
+      }
+    }
     const rewardId = body?.useReward === true && customer ? await availableReward(customer.id) : null;
     if (body?.useReward === true && !rewardId) {
       return json({ error: 'reward_unavailable', message: 'Your reward isn’t available any more, so it has been taken off. Please check the new total.', quote: await priceBasket(items, region) }, 409);
@@ -44,9 +64,9 @@ export async function POST(request: Request) {
         return json({ error: 'design_missing', message: 'We couldn’t find the design for your custom tee. Please open it from your basket and upload it again.' }, 409);
       }
     }
-    const store = orderStore();
     const visitorCountry = /^[A-Z]{2}$/.test(request.headers.get('x-vercel-ip-country') ?? '') ? request.headers.get('x-vercel-ip-country') : null;
     const order = await store.createOrder(quote, details, country.code, visitorCountry, customer ? { userId: customer.id, rewardId } : null);
+    await rememberOpenCheckout({ number: order.number, token: order.token, fingerprint });
     const redirectUrl = await startPayment({
       siteUrl: siteUrl(request),
       orderNumber: order.number,

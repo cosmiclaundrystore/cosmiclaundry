@@ -73,7 +73,10 @@ export const ORDERS_PER_PAGE = 50;
 /** PostgREST filter string for the orders list (shared with the CSV download). */
 export function orderFilterQuery(f: OrderFilters): string {
   const parts: string[] = [];
-  if (f.status && (PAYMENT_STATUSES as readonly string[]).includes(f.status)) parts.push(`status=eq.${f.status}`);
+  // "Cancelled" is orders cancelled after paying; "Abandoned" is checkouts closed without a payment (also 'cancelled').
+  if (f.status === 'cancelled') parts.push('status=eq.cancelled', 'paid_at=not.is.null');
+  else if (f.status === 'abandoned') parts.push('status=eq.cancelled', 'paid_at=is.null');
+  else if (f.status && (PAYMENT_STATUSES as readonly string[]).includes(f.status)) parts.push(`status=eq.${f.status}`);
   else if (f.status === 'to-ship') parts.push('status=in.(paid,fulfilled)', 'fulfillment_status=in.(unfulfilled,packed)');
   if (f.fulfillment && (FULFILLMENT_STATUSES as readonly string[]).includes(f.fulfillment)) parts.push(`fulfillment_status=eq.${f.fulfillment}`);
   // Keep only characters that can't change PostgREST's or=(...) syntax.

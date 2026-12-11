@@ -34,7 +34,7 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
           <p>Placed {when(order.created_at, true)}{order.paid_at ? ` · paid ${when(order.paid_at, true)}` : ''}</p>
         </div>
         <div className="a-actions">
-          <StatusBadge status={order.status} />
+          <StatusBadge status={order.status} paidAt={order.paid_at} />
           {paid && <StatusBadge status={order.fulfillment_status} />}
         </div>
       </div>
@@ -131,7 +131,7 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
                 </table>
               </div>
             )}
-            <PaymentActions number={order.number} status={order.status} />
+            <PaymentActions number={order.number} status={order.status} paidAt={order.paid_at} />
             {canRefund && (
               <RefundActions
                 number={order.number}

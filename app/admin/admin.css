@@ -78,6 +78,9 @@ table.a-table { width: 100%; border-collapse: collapse; font-variant-numeric: ta
 .a-table td { padding: 11px 14px; border-bottom: 1px solid var(--a-line); vertical-align: middle; }
 .a-table tr:last-child td { border-bottom: 0; }
 .a-table tbody tr:hover { background: #fafafa; }
+/* Checkouts that were never paid: still listed, but quieter than real orders. */
+.a-table tbody tr.a-row-unpaid td { color: var(--a-muted); }
+.a-table tbody tr.a-row-unpaid td a { color: inherit; }
 .a-table .num { text-align: right; white-space: nowrap; }
 .a-table a.row-link { text-decoration: none; font-weight: 500; }
 .a-table a.row-link:hover { text-decoration: underline; }

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { countNewMessages, LOW_STOCK, overview, type SalesTotals, regionMismatch } from '@/lib/admin/data';
 import type { Currency } from '@/lib/checkout/shared';
-import { money, StatusBadge, when } from './ui';
+import { money, rowClass, StatusBadge, when } from './ui';
 import { requireAdmin } from '@/lib/admin/auth';
 import { requestOrigin } from '@/lib/account/session';
 import { recheckRecentPayments } from '@/lib/onepay/recheck';
@@ -55,8 +55,8 @@ export default async function OverviewPage() {
           <div className="a-stat-value">{data.toShip}<small>Open the list →</small></div>
         </Link>
         <Link className="a-stat" href="/admin/orders?status=pending">
-          <div className="a-stat-label">Unpaid checkouts (last 2 days)</div>
-          <div className="a-stat-value">{data.awaiting}<small>Left at OnePay or not paid. Not orders.</small></div>
+          <div className="a-stat-label">Checkouts in progress</div>
+          <div className="a-stat-value">{data.awaiting}<small>Went to OnePay, not paid yet. Closed as Abandoned after 2 hours.</small></div>
         </Link>
         <Link className="a-stat" href="/admin/messages?show=new">
           <div className="a-stat-label">New messages</div>
@@ -78,10 +78,10 @@ export default async function OverviewPage() {
                 <thead><tr><th>Order</th><th>Customer</th><th>Payment</th><th className="num">Total</th></tr></thead>
                 <tbody>
                   {data.recent.map((o) => (
-                    <tr key={o.number}>
+                    <tr key={o.number} className={rowClass(o.status, o.paid_at)}>
                       <td><Link className="row-link" href={`/admin/orders/${o.number}`}>{o.number}</Link><div className="a-small a-muted">{when(o.created_at)}</div></td>
                       <td>{o.first_name} {o.last_name}</td>
-                      <td><StatusBadge status={o.status} />{regionMismatch(o) && <span className="a-badge check" title={regionMismatch(o) ?? ''} style={{ marginLeft: 6 }}>Check</span>}</td>
+                      <td><StatusBadge status={o.status} paidAt={o.paid_at} />{regionMismatch(o) && <span className="a-badge check" title={regionMismatch(o) ?? ''} style={{ marginLeft: 6 }}>Check</span>}</td>
                       <td className="num">{money(o.total_minor, o.currency)}</td>
                     </tr>
                   ))}

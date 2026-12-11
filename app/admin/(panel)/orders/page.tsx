@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { listOrders, ORDERS_PER_PAGE, regionMismatch } from '@/lib/admin/data';
-import { money, StatusBadge, when } from '../ui';
+import { money, rowClass, StatusBadge, when } from '../ui';
 import { requireAdmin } from '@/lib/admin/auth';
 import { requestOrigin } from '@/lib/account/session';
 import { recheckRecentPayments } from '@/lib/onepay/recheck';
@@ -12,7 +12,8 @@ const TABS = [
   { value: '', label: 'All orders' },
   { value: 'to-ship', label: 'To ship' },
   { value: 'paid', label: 'Paid' },
-  { value: 'pending', label: 'Unpaid checkouts' },
+  { value: 'pending', label: 'Checkout started' },
+  { value: 'abandoned', label: 'Abandoned' },
   { value: 'failed', label: 'Payment failed' },
   { value: 'cancelled', label: 'Cancelled' },
   { value: 'refunded', label: 'Refunded' },
@@ -72,13 +73,13 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             </thead>
             <tbody>
               {rows.map((o) => (
-                <tr key={o.number}>
+                <tr key={o.number} className={rowClass(o.status, o.paid_at)}>
                   <td><Link className="row-link" href={`/admin/orders/${o.number}`}>{o.number}</Link></td>
                   <td className="a-muted" style={{ whiteSpace: 'nowrap' }}>{when(o.created_at)}</td>
                   <td>{o.first_name} {o.last_name}<div className="a-small a-muted">{o.email}</div></td>
                   <td className="a-hide-sm">{o.city}</td>
                   <td className="num">{o.order_items.reduce((n, i) => n + i.quantity, 0)}</td>
-                  <td><StatusBadge status={o.status} />{regionMismatch(o) && <span className="a-badge check" title={regionMismatch(o) ?? ''} style={{ marginLeft: 6 }}>Check</span>}</td>
+                  <td><StatusBadge status={o.status} paidAt={o.paid_at} />{regionMismatch(o) && <span className="a-badge check" title={regionMismatch(o) ?? ''} style={{ marginLeft: 6 }}>Check</span>}</td>
                   <td>{o.status === 'paid' || o.status === 'fulfilled' ? <StatusBadge status={o.fulfillment_status} /> : <span className="a-muted">—</span>}</td>
                   <td className="num">{money(o.total_minor, o.currency)}</td>
                 </tr>

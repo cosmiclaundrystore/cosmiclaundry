@@ -96,11 +96,11 @@ export function FulfillmentForm(props: {
 const CHANGES: Record<string, { change: string; label: string; confirm: string; danger?: boolean }[]> = {
   pending: [
     { change: 'mark-paid', label: 'Mark as paid', confirm: 'Mark this order as paid? Only do this if you received the money another way (e.g. bank transfer).' },
-    { change: 'cancel', label: 'Cancel order', confirm: 'Cancel this order?', danger: true },
+    { change: 'cancel', label: 'Close checkout', confirm: 'Close this unpaid checkout? It will show as Abandoned. A reward it was holding goes back to the customer.', danger: true },
   ],
   failed: [
     { change: 'mark-paid', label: 'Mark as paid', confirm: 'Mark this order as paid? Only do this if you received the money another way (e.g. bank transfer).' },
-    { change: 'cancel', label: 'Cancel order', confirm: 'Cancel this order?', danger: true },
+    { change: 'cancel', label: 'Close checkout', confirm: 'Close this unpaid checkout? It will show as Abandoned. A reward it was holding goes back to the customer.', danger: true },
   ],
 };
 
@@ -108,11 +108,12 @@ const CHANGES: Record<string, { change: string; label: string; confirm: string; 
  * Payment buttons for an unpaid order, in one row. "Check with OnePay" asks OnePay whether the customer paid after all
  * (e.g. they closed OnePay before coming back); the others change the status by hand.
  */
-export function PaymentActions({ number, status }: { number: string; status: string }) {
+export function PaymentActions({ number, status, paidAt }: { number: string; status: string; paidAt: string | null }) {
   const [state, action, pending] = useActionState(changePaymentStatus, null);
   const [checkState, checkAction, checking] = useActionState(checkWithOnepay, null);
   const options = CHANGES[status] ?? [];
-  const canCheck = status === 'pending';
+  // Open checkouts, and abandoned ones (closed without a payment) in case the customer paid late.
+  const canCheck = status === 'pending' || (status === 'cancelled' && !paidAt);
   if (options.length === 0 && !canCheck && !state && !checkState) return null;
   const busy = pending || checking;
   return (

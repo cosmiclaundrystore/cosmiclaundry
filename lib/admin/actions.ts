@@ -48,7 +48,7 @@ export async function signOut(): Promise<void> {
 /** Payment status changes the admin may make, and which statuses each one may start from. */
 const PAYMENT_CHANGES: Record<string, { to: PaymentStatus; from: PaymentStatus[]; done: string }> = {
   'mark-paid': { to: 'paid', from: ['pending', 'failed'], done: 'Marked as paid. Stock was updated.' },
-  cancel: { to: 'cancelled', from: ['pending', 'failed'], done: 'Order cancelled.' },
+  cancel: { to: 'cancelled', from: ['pending', 'failed'], done: 'Checkout closed. It now shows as Abandoned.' },
 };
 
 export async function changePaymentStatus(_: FormState, fd: FormData): Promise<FormState> {
