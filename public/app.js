@@ -48,7 +48,6 @@
   'rick-and-morty': { color: '#53854d', speed: 17 },
   'spongebob': { color: '#527e94', speed: 36 },
   'popeye': { color: '#506f8b', speed: 42 },
-  'bad-influence': { color: '#7e6052', speed: 23 },
   'jujutsu-kaisen': { color: '#715b91', speed: 27 },
   'attack-on-titan': { color: '#79764a', speed: 46 },
   'bleach': { color: '#546b83', speed: 19 },

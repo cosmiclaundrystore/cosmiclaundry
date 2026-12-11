@@ -10,7 +10,7 @@ export const catalogSnapshot: CatalogData = {
       "name": "Mona Lisa’s Laundry",
       "short": "Mona Lisa",
       "tagline": "Classic art. Different attitude.",
-      "description": "Tren Lisa, Mona Lifta and Mona Splita. Three familiar faces with a little extra attitude.",
+      "description": "Tren Lisa and Mona Lifta. Two familiar faces with a little extra attitude.",
       "featured": "tren-lisa",
       "tint": "#132b47",
       "accent": "#d1c5ad",
@@ -61,17 +61,6 @@ export const catalogSnapshot: CatalogData = {
       "theme": "popeye"
     },
     {
-      "id": "bad-influence",
-      "name": "Bad Influence Laundry",
-      "short": "Bad Influence",
-      "tagline": "A little less well behaved.",
-      "description": "Big graphics. A sense of humor. A BUM leads this Laundry.",
-      "featured": "a-bum",
-      "tint": "#202c49",
-      "accent": "#c8c0e7",
-      "theme": "bad"
-    },
-    {
       "id": "jujutsu-kaisen",
       "name": "Jujutsu Kaisen Laundry",
       "short": "Jujutsu Kaisen",
@@ -98,14 +87,6 @@ export const catalogSnapshot: CatalogData = {
       "collection": "mona-lisa",
       "defaultColor": "black",
       "description": "Mona Lisa, with a little extra strength. The Mona Lifta design on an oversized tee.",
-      "price": 3500
-    },
-    {
-      "id": "mona-splita",
-      "name": "Mona Splita",
-      "collection": "mona-lisa",
-      "defaultColor": "black",
-      "description": "The Mona Splita design on an oversized tee.",
       "price": 3500
     },
     {
@@ -178,14 +159,6 @@ export const catalogSnapshot: CatalogData = {
       "collection": "popeye",
       "defaultColor": "white",
       "description": "The Popeye arm-day artwork on an oversized tee.",
-      "price": 3500
-    },
-    {
-      "id": "a-bum",
-      "name": "A BUM",
-      "collection": "bad-influence",
-      "defaultColor": "white",
-      "description": "Will flex for protein. The A BUM design on an oversized tee.",
       "price": 3500
     },
     {
