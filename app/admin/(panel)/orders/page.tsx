@@ -6,11 +6,11 @@ import { money, StatusBadge, when } from '../ui';
 export const metadata: Metadata = { title: 'Orders' };
 
 const TABS = [
-  { value: '', label: 'All' },
+  { value: '', label: 'All orders' },
   { value: 'to-ship', label: 'To ship' },
   { value: 'paid', label: 'Paid' },
-  { value: 'pending', label: 'Awaiting payment' },
-  { value: 'failed', label: 'Failed' },
+  { value: 'pending', label: 'Unpaid checkouts' },
+  { value: 'failed', label: 'Payment failed' },
   { value: 'cancelled', label: 'Cancelled' },
   { value: 'refunded', label: 'Refunded' },
 ];

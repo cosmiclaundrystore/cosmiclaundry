@@ -44,8 +44,8 @@ export default async function OverviewPage() {
           <div className="a-stat-value">{data.toShip}<small>Open the list →</small></div>
         </Link>
         <Link className="a-stat" href="/admin/orders?status=pending">
-          <div className="a-stat-label">Awaiting payment (last 2 days)</div>
-          <div className="a-stat-value">{data.awaiting}<small>Started checkout, not paid</small></div>
+          <div className="a-stat-label">Unpaid checkouts (last 2 days)</div>
+          <div className="a-stat-value">{data.awaiting}<small>Left at OnePay or not paid. Not orders.</small></div>
         </Link>
         <Link className="a-stat" href="/admin/messages?show=new">
           <div className="a-stat-label">New messages</div>

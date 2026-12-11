@@ -40,7 +40,8 @@ async function accountOrders(target: NonNullable<ReturnType<typeof adminSupabase
   const query = (extra: string) =>
     `orders?select=number,status,fulfillment_status,currency,subtotal_minor,shipping_minor,discount_minor,total_minor,created_at,paid_at,courier,tracking_number,reward_id,${extra}` +
     `order_items(product_id,product_name,color,size,quantity,design_path,products(collection_id,image_base)),credit_ledger(delta,reason)` +
-    `&user_id=eq.${id}&order=created_at.desc&limit=20`;
+    // Only orders that were paid at some point: a checkout the customer left or that failed at OnePay never became an order.
+    `&user_id=eq.${id}&paid_at=not.is.null&order=created_at.desc&limit=20`;
   try {
     return await restGet<AccountOrder>(target, query('refunded_at,'));
   } catch (error) {
