@@ -9,6 +9,7 @@ export type MockTransaction = {
   body: Record<string, unknown>;
   outcome: 'open' | 'paid' | 'declined' | 'cancelled';
   paidOn: string | null;
+  refundId?: number;
 };
 
 export function mockTransactions(): Map<string, MockTransaction> {

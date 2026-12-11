@@ -76,6 +76,17 @@
 .ac-order-item img { width: 40px; height: 50px; object-fit: contain; background: #f2f1ed; border-radius: 3px; }
 .ac-order-item small { display: block; color: #8b8b85; text-transform: capitalize; font-size: 11px; }
 .ac-order-credits { font-size: 12px; color: #1d6b3a; font-weight: 500; }
+/* Cancel order: the button on the order, and the popup (built on .ac-dialog) that confirms it. */
+.ac-cancel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font-size: 13px; }
+.ac-cancel-btn { font: inherit; font-size: 13px; padding: 7px 14px; border: 1px solid #a02b2b55; border-radius: 99px; background: transparent; color: #a02b2b; cursor: pointer; }
+.ac-cancel-btn:hover { background: #fbeaea; }
+.ac-cancel-body { display: grid; gap: 14px; }
+.ac-cancel-body p { margin: 0; font-size: 14px; line-height: 1.6; }
+.ac-cancel-points { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; color: #686863; line-height: 1.5; }
+.ac-cancel-actions { display: grid; gap: 10px; margin-top: 4px; }
+.ac-cancel-confirm { font: inherit; font-size: 14px; min-height: 44px; border: 1px solid #a02b2b55; border-radius: 99px; background: transparent; color: #a02b2b; cursor: pointer; }
+.ac-cancel-confirm:hover:not(:disabled) { background: #fbeaea; }
+.ac-cancel-confirm:disabled { opacity: .5; cursor: default; }
 .ac-tracking { margin: 0; font-size: 13px; color: #686863; }
 
 .ac-name-form { margin-bottom: 14px; }
@@ -131,3 +142,43 @@
 .ac-dialog-head h2 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -.03em; }
 .ac-dialog-close { border: 0; background: none; font-size: 26px; line-height: 1; padding: 4px 8px; cursor: pointer; color: #20201e; }
 .ac-dialog .ac-email { margin-bottom: 0; }
+
+/* Desktop dashboard: the greeting across the top, credits in a side column that stays in view, orders beside it. */
+@media (min-width: 1024px) {
+  .account-body main.account-page:has(> .ac-dashboard) { max-width: 1220px; padding: 48px 48px 80px; }
+  .ac-dashboard { grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .ac-dashboard > .ac-head, .ac-dashboard > .ac-ok { grid-column: 1 / -1; }
+  .ac-dashboard > .ac-head { padding-bottom: 26px; border-bottom: 1px solid #20201e1a; }
+  .ac-dashboard > .ac-credits { position: sticky; top: 24px; }
+  .ac-how ul { padding-left: 16px; }
+}
+
+/* Wide screens: header, page and footer share one column, so their edges line up. */
+@media (min-width: 1024px) {
+  .account-body .site-header, .account-body .site-footer .footer-bottom {
+    box-sizing: border-box; padding-inline: max(48px, calc((100% - 1220px) / 2 + 48px));
+  }
+  .account-body .site-footer.co-footer { padding-inline: 0; }
+  .account-page .ac-card { padding: 28px; }
+
+  /* Orders: tees in even columns, between a header line and a total line. */
+  .ac-dashboard .ac-order { padding: 0 20px; gap: 0; }
+  .ac-dashboard .ac-order > * { padding-block: 14px; }
+  .ac-dashboard .ac-order-top { border-bottom: 1px solid #20201e12; }
+  .ac-dashboard .ac-order-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px 20px; }
+  .ac-dashboard .ac-order-item { min-width: 0; line-height: 1.35; }
+  .ac-dashboard .ac-order-item img { width: 56px; height: 70px; flex: none; }
+  .ac-dashboard .ac-order-bottom { border-top: 1px solid #20201e12; }
+  .ac-dashboard .ac-tracking { border-top: 1px solid #20201e12; }
+}
+
+/* "Sign out" never wraps; a long name or email gives way instead. */
+.ac-head > div { min-width: 0; overflow-wrap: anywhere; }
+.ac-signout { flex: none; white-space: nowrap; }
+/* Phones: the button sits beside "Your account", so the name and email get the full width. */
+@media (max-width: 650px) {
+  .ac-head { position: relative; padding-top: 16px; }
+  .ac-head > div { flex: 1; }
+  .ac-head > form { position: absolute; top: 16px; right: 0; }
+  .ac-head .co-kicker { display: flex; align-items: center; min-height: 40px; margin-top: 0; }
+}

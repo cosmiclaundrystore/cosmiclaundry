@@ -6,11 +6,15 @@ import { authClient, isAdminEmail, requireAdmin } from './auth';
 import {
   createLaundry, getLaundry, LaundryExistsError, nextLaundrySortOrder, uniqueId, updateLaundry, type LaundryInput,
   FULFILLMENT_STATUSES, getOrder, getProduct, listCollections, ProductSaveError, REGIONS, saveProduct, setPaymentStatus,
-  STOCK_COLORS, STOCK_SIZES, updateFulfillment, REQUEST_STATUSES, updateServiceRequest, type RequestStatus, INQUIRY_STATUSES, updateInquiry, type InquiryStatus, type FulfillmentStatus, type PaymentStatus, type SaveProductInput,
+  STOCK_COLORS, STOCK_SIZES, updateFulfillment, recordRefund, REQUEST_STATUSES, updateServiceRequest, type RequestStatus, INQUIRY_STATUSES, updateInquiry, type InquiryStatus, type FulfillmentStatus, type PaymentStatus, type SaveProductInput,
 } from './data';
 import { ImageError, uploadTeePhotos } from './images';
 import { CHECKOUT_REGIONS } from '@/lib/checkout/shared';
 import { slugify } from './slug';
+import { onepayConfig } from '@/lib/onepay/config';
+import { onepayMessage, OnepayRequestError, refundOnepayTransaction } from '@/lib/onepay/client';
+import { requestOrigin } from '@/lib/account/session';
+import { notifyFulfillment, notifyOrderPaid, notifyOrderRefunded } from '@/lib/email/notify';
 
 export type FormState = { ok?: string; error?: string; fieldErrors?: Record<string, string> } | null;
 
@@ -44,7 +48,6 @@ export async function signOut(): Promise<void> {
 const PAYMENT_CHANGES: Record<string, { to: PaymentStatus; from: PaymentStatus[]; done: string }> = {
   'mark-paid': { to: 'paid', from: ['pending', 'failed'], done: 'Marked as paid. Stock was updated.' },
   cancel: { to: 'cancelled', from: ['pending', 'failed'], done: 'Order cancelled.' },
-  refund: { to: 'refunded', from: ['paid', 'fulfilled'], done: 'Marked as refunded. Remember to refund the payment in the OnePay portal.' },
 };
 
 export async function changePaymentStatus(_: FormState, fd: FormData): Promise<FormState> {
@@ -54,31 +57,96 @@ export async function changePaymentStatus(_: FormState, fd: FormData): Promise<F
   if (!change) return { error: 'Unknown change.' };
   const ok = await setPaymentStatus(number, change.to, change.from);
   revalidatePath(`/admin/orders/${number}`);
+  if (ok && change.to === 'paid') notifyOrderPaid(number);
   return ok ? { ok: change.done } : { error: 'The order changed in the meantime. Reload and try again.' };
+}
+
+/**
+ * Refunds an order's payment through OnePay's refund API, or records a refund that was made another way.
+ * - A cancelled order that was paid keeps its status; the refund is recorded beside it.
+ * - A paid order that is refunded becomes 'refunded'.
+ * OnePay returns the money to the original card or wallet; our record is made only once OnePay accepts the request.
+ */
+export async function refundOrder(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const number = text(fd, 'number', 40);
+  const manual = text(fd, 'method', 10) === 'manual';
+  const order = await getOrder(number);
+  if (!order) return { error: 'Order not found.' };
+  if (order.refunded_at) return { error: 'This order has already been refunded.' };
+  const cancelledAfterPaying = order.status === 'cancelled' && !!order.paid_at;
+  if (!cancelledAfterPaying && !['paid', 'fulfilled'].includes(order.status)) return { error: 'Only paid orders can be refunded.' };
+  const to = cancelledAfterPaying ? undefined : 'refunded';
+  const from: PaymentStatus[] = [order.status];
+
+  let refundId: string | null = null;
+  let done = 'Marked as refunded.';
+  if (!manual) {
+    const paid = order.payment_attempts.find((a) => a.status === 'paid' && a.payable_transaction_id);
+    if (!paid?.payable_transaction_id) {
+      return { error: 'There is no OnePay payment on this order (it may have been marked paid by hand). Refund it another way, then use “I refunded it another way”.' };
+    }
+    try {
+      const refund = await refundOnepayTransaction(onepayConfig(await requestOrigin()), {
+        transactionId: paid.payable_transaction_id,
+        reason: cancelledAfterPaying ? 'REQUESTED_BY_CUSTOMER' : 'OTHER',
+        note: `Order ${order.number}`,
+      });
+      refundId = refund.refundId || null;
+      done = 'Refund started with OnePay. The money returns to the customer’s card or wallet in about 3 to 5 working days (up to 10).';
+    } catch (error) {
+      const detail = error instanceof OnepayRequestError ? onepayMessage(error.body) : '';
+      console.error('[onepay] Refund failed', number, error);
+      return {
+        error: `OnePay would not refund this order${detail ? `: ${detail}` : ''}. ` +
+          'OnePay can only refund live, paid transactions through its API (not sandbox ones). You can refund it in the OnePay portal and then use “I refunded it another way”.',
+      };
+    }
+  }
+  const ok = await recordRefund(number, from, refundId, to);
+  revalidatePath(`/admin/orders/${number}`);
+  revalidatePath('/admin/orders');
+  // OnePay accepted the refund but our record failed: say so, so nobody refunds twice (OnePay would refuse a second one anyway).
+  if (!ok) return { error: 'The order changed in the meantime. Reload the page and check before trying again.' };
+  notifyOrderRefunded(number);
+  return { ok: done };
 }
 
 export async function saveFulfillment(_: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
   const number = text(fd, 'number', 40);
-  const status = text(fd, 'fulfillment_status', 20) as FulfillmentStatus;
-  if (!FULFILLMENT_STATUSES.includes(status)) return { error: 'Pick a delivery status.' };
   const order = await getOrder(number);
   if (!order) return { error: 'Order not found.' };
-  if (status !== 'unfulfilled' && !['paid', 'fulfilled'].includes(order.status)) {
-    return { error: 'Only paid orders can be packed or shipped.' };
-  }
+  if (!['paid', 'fulfilled'].includes(order.status)) return { error: 'Only paid orders can be packed or dispatched.' };
+
+  // The step buttons send the step to move to; "Save details" sends none and keeps the current step.
+  const requested = text(fd, 'fulfillment_status', 20);
+  const current = order.fulfillment_status;
+  const status = (requested || current) as FulfillmentStatus;
+  if (!FULFILLMENT_STATUSES.includes(status)) return { error: 'Pick a delivery step.' };
+  const from = FULFILLMENT_STATUSES.indexOf(current);
+  const to = FULFILLMENT_STATUSES.indexOf(status);
+  if (to > from + 1) return { error: 'Do the steps in order: Order placed, Packing, Dispatched, Delivered.' };
+  if (current === 'delivered' && to < from) return { error: 'A delivered order can’t be moved back: the customer has already earned credits for it.' };
+
   const tracking = text(fd, 'tracking_number', 80) || null;
-  if (status === 'shipped' && !tracking && !text(fd, 'courier', 60)) {
-    return { fieldErrors: { tracking_number: 'Add the courier or a tracking number when marking it shipped.' } };
+  const courier = text(fd, 'courier', 60) || null;
+  if (status === 'shipped' && !tracking) {
+    return { fieldErrors: { tracking_number: 'Paste the tracking number to dispatch the order.' } };
   }
   const ok = await updateFulfillment(
     number,
-    { fulfillment_status: status, courier: text(fd, 'courier', 60) || null, tracking_number: tracking, admin_note: text(fd, 'admin_note', 1000) || null },
-    order.fulfillment_status === 'shipped' || order.fulfillment_status === 'delivered',
+    { fulfillment_status: status, courier, tracking_number: tracking, admin_note: text(fd, 'admin_note', 1000) || null },
+    current === 'shipped' || current === 'delivered',
   );
   revalidatePath(`/admin/orders/${number}`);
-  return ok ? { ok: 'Saved.' } : { error: 'Order not found.' };
+  revalidatePath('/admin/orders');
+  if (!ok) return { error: 'Order not found.' };
+  if (current !== status && (status === 'shipped' || status === 'delivered')) notifyFulfillment(number, status);
+  return { ok: requested && requested !== current ? `Moved to ${STEP_LABELS[status]}.` : 'Saved.' };
 }
+
+const STEP_LABELS: Record<FulfillmentStatus, string> = { unfulfilled: 'Order placed', packed: 'Packing', shipped: 'Dispatched', delivered: 'Delivered' };
 
 // ---------- Service requests ----------
 

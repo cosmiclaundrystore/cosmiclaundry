@@ -9,6 +9,10 @@ export async function POST(request: Request) {
   const body = (await request.json()) as Record<string, unknown>;
   const amount = Number(body.amount).toFixed(2);
   if (body.app_id !== MOCK_ONEPAY.appId) return Response.json({ status: 400, message: 'Invalid app id' }, { status: 400 });
+  // Same rule as OnePay itself.
+  if (typeof body.reference !== 'string' || body.reference.length < 10) {
+    return Response.json({ status: 400, message: 'Invalid request body', error: 'reference: Ensure this field has at least 10 characters.' }, { status: 400 });
+  }
   if (body.hash !== onepayHash({ mode: 'mock', ...MOCK_ONEPAY, apiUrl: '' }, String(body.currency), amount)) {
     return Response.json({ status: 401, message: 'Incorrect hash' }, { status: 401 });
   }

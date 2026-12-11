@@ -5,6 +5,8 @@ import { ensureCustomer, requireCustomer } from '@/lib/account/session';
 import { signOut } from '@/lib/account/actions';
 import { formatMoney } from '@/lib/checkout/shared';
 import { DetailsDialog } from './name-form';
+import { CancelOrder } from './cancel-order';
+import { cancelDeadline, refundTimeline } from '@/lib/orders/refund-timing';
 
 export const metadata: Metadata = { title: 'Your account' };
 export const dynamic = 'force-dynamic';
@@ -14,13 +16,16 @@ const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', 
 /** One plain status per order, from its payment and delivery state. */
 function orderStatus(o: AccountOrder): { label: string; tone: string } {
   if (o.status === 'refunded') return { label: 'Refunded', tone: 'muted' };
-  if (o.status === 'cancelled') return { label: 'Cancelled', tone: 'muted' };
+  if (o.status === 'cancelled') {
+    if (o.refunded_at) return { label: 'Cancelled · refund started', tone: 'muted' };
+    return { label: o.paid_at ? 'Cancelled · refund being arranged' : 'Cancelled', tone: 'muted' };
+  }
   if (o.status === 'failed') return { label: 'Payment failed', tone: 'bad' };
   if (o.status === 'pending') return { label: 'Awaiting payment', tone: 'warn' };
   if (o.fulfillment_status === 'delivered') return { label: 'Delivered', tone: 'good' };
-  if (o.fulfillment_status === 'shipped') return { label: 'Shipped', tone: 'info' };
-  if (o.fulfillment_status === 'packed') return { label: 'Packed', tone: 'info' };
-  return { label: 'Paid · preparing', tone: 'info' };
+  if (o.fulfillment_status === 'shipped') return { label: 'Dispatched', tone: 'info' };
+  if (o.fulfillment_status === 'packed') return { label: 'Packing', tone: 'info' };
+  return { label: 'Order placed', tone: 'info' };
 }
 
 function orderCredits(o: AccountOrder): { earned: number | null; pending: number } {
@@ -35,6 +40,7 @@ const teeImage = (i: AccountOrder['order_items'][number]) =>
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ password?: string }> }) {
   const customer = await requireCustomer('/account');
+  const now = Date.now();
   await ensureCustomer(customer);
   const [summary, sp] = await Promise.all([accountSummary(customer), searchParams]);
   const balance = Math.max(0, summary.balance);
@@ -124,6 +130,14 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                       {credits.earned ? `+${credits.earned} credits earned` : live && o.status !== 'pending' ? `${credits.pending} credits when delivered` : ''}
                     </span>
                   </div>
+                  {o.status === 'cancelled' && o.paid_at && (
+                    <p className="ac-tracking">
+                      {o.refunded_at
+                        ? (() => { const t = refundTimeline(o.refunded_at); return <>Refund of <strong>{formatMoney(o.total_minor, o.currency)}</strong> started <strong>{t.started}</strong>. Expect it by <strong>{t.usualBy}</strong>, or up to {t.slowestBy} for some banks.</>; })()
+                        : <>We’re arranging your refund of <strong>{formatMoney(o.total_minor, o.currency)}</strong>. You’ll see the date here once it starts.</>}
+                    </p>
+                  )}
+                  {o.status === 'paid' && (o.fulfillment_status === 'unfulfilled' || o.fulfillment_status === 'packed') && (cancelDeadline(o.paid_at)?.getTime() ?? 0) > now && <CancelOrder number={o.number} total={formatMoney(o.total_minor, o.currency)} until={cancelDeadline(o.paid_at)!.getTime()} />}
                   {o.tracking_number && (o.fulfillment_status === 'shipped' || o.fulfillment_status === 'delivered') && (
                     <p className="ac-tracking">Tracking: {o.courier ? `${o.courier} · ` : ''}<strong>{o.tracking_number}</strong></p>
                   )}

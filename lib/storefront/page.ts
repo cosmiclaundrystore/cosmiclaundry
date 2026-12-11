@@ -66,6 +66,16 @@ export async function laundriesPage() {
 
 export async function laundryPage(id: string) {
   const catalog = await loadCatalog();
+  const series = catalog.collections.filter((x) => x.category?.id === id);
+  if (series.length) {
+    const category = series[0].category!;
+    return storefrontResponse({
+      title: `${category.name} | Cosmic Laundry`,
+      description: `${category.name} oversized graphic tees in black and white: ${series.map((x) => x.short).join(', ')}.`,
+      path: `/laundries/${id}`,
+      image: imageFor(catalog, series[0].featured),
+    });
+  }
   const c = catalog.collections.find((x) => x.id === id);
   if (!c) return notFoundPage(`/laundries/${id}`);
   const count = catalog.products.filter((p) => p.collection === c.id).length;

@@ -112,7 +112,6 @@
   const escape = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
   const closeIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5"/></svg>';
   const arrowIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg>';
-  const whatsappIcon = '<svg class="cl-whatsapp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.1-1.3A9.9 9.9 0 1 0 12 2Zm0 18.1a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.1Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg>';
   const bagIcon = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M15 22h34l4 33H11l4-33Z" stroke="currentColor" stroke-width="1.5"/><path d="M23 25V17a9 9 0 0 1 18 0v8" stroke="currentColor" stroke-width="1.5"/></svg>';
   const state = { products: new Map(), bag: [], config: {}, current: null, color: null, view: 'front', returnFocus: null, ready: false, persist: true, announceTimer: null, removed: null };
   let productDialog, bagDialog, announcer;
@@ -511,7 +510,7 @@
       <header class="cl-bag-header"><h2 id="cl-bag-title" tabindex="-1" data-cl-heading>Laundry Basket <span>${count()}</span></h2><button type="button" class="cl-icon-button" data-cl-close aria-label="Close laundry basket">${closeIcon}</button></header>
       <p class="cl-bag-status" data-cl-bag-status role="status"></p>
       ${state.removed ? `<div class="cl-undo-row"><span>${escape(state.products.get(state.removed.id).name)} removed</span><button type="button" data-cl-undo>Undo</button></div>` : ''}
-      ${state.bag.length ? `<ul class="cl-bag-items">${items}</ul><footer class="cl-bag-footer"><div class="cl-bag-summary"><span>${count()} ${count() === 1 ? 'piece' : 'pieces'} selected</span><span>${basketTotal() === null ? 'Pricing to be confirmed' : `Total ${formatPrice(basketTotal())}`}</span></div>${checkoutUrl() && basketTotal() !== null ? `<p class="cl-checkout-note" id="cl-checkout-reason">Delivery details and secure card payment on the next step.</p><a class="cl-button cl-button-primary cl-full-width" href="${escape(checkoutUrl())}" aria-describedby="cl-checkout-reason" data-cl-checkout><span>Checkout</span>${arrowIcon}</a><a class="cl-button cl-button-secondary cl-button-whatsapp cl-full-width" href="${escape(whatsappUrl())}" target="_blank" rel="noopener" data-cl-whatsapp>${whatsappIcon}<span>Order on WhatsApp instead</span></a>` : `<p class="cl-checkout-note" id="cl-checkout-reason">Send your laundry basket to us on WhatsApp. We’ll confirm price, size and delivery with you there.</p><a class="cl-button cl-button-primary cl-button-whatsapp cl-full-width" href="${escape(whatsappUrl())}" target="_blank" rel="noopener" aria-describedby="cl-checkout-reason" data-cl-whatsapp>${whatsappIcon}<span>Get Your Laundry</span>${arrowIcon}</a>`}<button type="button" class="cl-button cl-button-secondary cl-full-width" data-cl-close>Keep exploring</button><p class="cl-storage-note">${state.persist ? 'Your laundry basket is saved on this device.' : 'Your browser could not save this laundry basket. Keep this tab open.'}</p></footer>` : `<div class="cl-empty-bag">${bagIcon}<h3>Room for a new favorite.</h3><p>Explore the Laundries and save your favourite designs here.</p><button type="button" class="cl-button cl-button-primary" data-cl-close>Explore the Laundries ${arrowIcon}</button></div>`}
+      ${state.bag.length ? `<ul class="cl-bag-items">${items}</ul><footer class="cl-bag-footer"><div class="cl-bag-summary"><span>${count()} ${count() === 1 ? 'piece' : 'pieces'} selected</span><span>${basketTotal() === null ? 'Pricing to be confirmed' : `Total ${formatPrice(basketTotal())}`}</span></div>${basketTotal() !== null ? `<p class="cl-checkout-note" id="cl-checkout-reason">Delivery details and secure card payment on the next step.</p><a class="cl-button cl-button-primary cl-full-width" href="${escape(checkoutUrl())}" aria-describedby="cl-checkout-reason" data-cl-checkout><span>Checkout</span>${arrowIcon}</a>` : `<p class="cl-checkout-note" id="cl-checkout-reason">Checkout opens once pricing is confirmed for your region.</p>`}<button type="button" class="cl-button cl-button-secondary cl-full-width" data-cl-close>Keep exploring</button><p class="cl-storage-note">${state.persist ? 'Your laundry basket is saved on this device.' : 'Your browser could not save this laundry basket. Keep this tab open.'}</p></footer>` : `<div class="cl-empty-bag">${bagIcon}<h3>Room for a new favorite.</h3><p>Explore the Laundries and save your favourite designs here.</p><button type="button" class="cl-button cl-button-primary" data-cl-close>Explore the Laundries ${arrowIcon}</button></div>`}
       <div class="cl-sr-only" data-cl-live aria-live="polite" aria-atomic="true"></div>`;
     renderBagMockups();
   }
@@ -532,24 +531,8 @@
     showDialog(bagDialog, trigger);
   }
 
-  // Set by the server in /catalog.js when CHECKOUT_ENABLED=true; null keeps WhatsApp-only ordering.
-  function checkoutUrl() { const url = window.CosmicCatalog?.commerce?.checkoutUrl; return typeof url === 'string' && url.startsWith('/') ? url : null; }
-
-  const WHATSAPP_NUMBER = '94761318353'; // +94 76 131 8353
-  function selectionText() {
-    const lines = ['Hi Cosmic Laundry! I’d like to get my laundry:', ''];
-    state.bag.forEach((item, index) => {
-      const product = state.products.get(item.id);
-      lines.push(`${index + 1}. ${product.name} (${collectionName(product)})`, `   ${colorFor(product, item.color)} · Size ${item.size} · Qty ${item.quantity} · ${priceText(product)}`);
-      if (item.design) lines.push(`   Custom design uploaded (ref ${item.design.id.slice(0, 8)})${item.design.note ? `: ${item.design.note}` : ''}`);
-    });
-    const total = basketTotal();
-    lines.push('', `Total: ${count()} ${count() === 1 ? 'piece' : 'pieces'}${total === null ? '' : ` · ${formatPrice(total)}`}`);
-    return lines.join('\n');
-  }
-  function whatsappUrl() {
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(selectionText())}`;
-  }
+  // Orders are placed only through checkout (paid on OnePay).
+  function checkoutUrl() { const url = window.CosmicCatalog?.commerce?.checkoutUrl; return typeof url === 'string' && url.startsWith('/') ? url : '/checkout'; }
 
   async function handleBagClick(event) {
     if (event.target.closest('[data-cl-undo]') && state.removed) {

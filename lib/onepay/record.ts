@@ -2,6 +2,7 @@ import 'server-only';
 import { orderStore, type RecordOutcome } from '@/lib/orders/store';
 import { onepayTransactionStatus } from './client';
 import type { OnepayConfig } from './config';
+import { notifyOrderPaid } from '@/lib/email/notify';
 
 export type OnepayCheck = { outcome: RecordOutcome | 'pending' | 'already_settled'; orderNumber: string | null };
 
@@ -38,6 +39,7 @@ export async function checkOnepayAttempt(config: OnepayConfig, invoiceId: string
     cardNumberMasked: null,
     statusCode: success ? 'ONEPAY_PAID' : 'ONEPAY_AMOUNT_MISMATCH',
   });
+  if (success && outcome === 'applied') notifyOrderPaid(attempt.orderNumber);
   if (outcome === 'paid_again') {
     console.error('[onepay] A second payment succeeded for an order that was already paid. Refund it in the OnePay portal:', invoiceId);
   }

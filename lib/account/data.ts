@@ -18,6 +18,8 @@ export type AccountOrder = {
   courier: string | null;
   tracking_number: string | null;
   reward_id: string | null;
+  paid_at: string | null;
+  refunded_at: string | null;
   order_items: { product_id: string | null; product_name: string; color: string; size: string; quantity: number; design_path: string | null; products: { collection_id: string; image_base: string | null } | null }[];
   credit_ledger: { delta: number; reason: string }[];
 };
@@ -30,6 +32,24 @@ export type AccountSummary = {
   orders: AccountOrder[];
 };
 
+/**
+ * The customer's orders. refunded_at comes from the cancel-and-refund migration; until it is applied the
+ * query is repeated without it, so the account page keeps working.
+ */
+async function accountOrders(target: NonNullable<ReturnType<typeof adminSupabase>>, id: string): Promise<AccountOrder[]> {
+  const query = (extra: string) =>
+    `orders?select=number,status,fulfillment_status,currency,subtotal_minor,shipping_minor,discount_minor,total_minor,created_at,paid_at,courier,tracking_number,reward_id,${extra}` +
+    `order_items(product_id,product_name,color,size,quantity,design_path,products(collection_id,image_base)),credit_ledger(delta,reason)` +
+    `&user_id=eq.${id}&order=created_at.desc&limit=20`;
+  try {
+    return await restGet<AccountOrder>(target, query('refunded_at,'));
+  } catch (error) {
+    if (!String(error).includes('42703')) throw error;
+    const rows = await restGet<AccountOrder>(target, query(''));
+    return rows.map((o) => ({ ...o, refunded_at: null }));
+  }
+}
+
 export async function accountSummary(customer: Customer): Promise<AccountSummary> {
   const target = adminSupabase();
   if (!target) return { name: customer.name, balance: 0, rewardsAvailable: 0, rewardsHeld: 0, orders: [] };
@@ -38,12 +58,7 @@ export async function accountSummary(customer: Customer): Promise<AccountSummary
     restGet<{ full_name: string }>(target, `customer_profiles?select=full_name&user_id=eq.${id}`),
     restGet<{ delta: number }>(target, `credit_ledger?select=delta&user_id=eq.${id}&limit=10000`),
     restGet<{ status: string }>(target, `rewards?select=status&user_id=eq.${id}&status=in.(available,held)`),
-    restGet<AccountOrder>(
-      target,
-      `orders?select=number,status,fulfillment_status,currency,subtotal_minor,shipping_minor,discount_minor,total_minor,created_at,courier,tracking_number,reward_id,` +
-        `order_items(product_id,product_name,color,size,quantity,design_path,products(collection_id,image_base)),credit_ledger(delta,reason)` +
-        `&user_id=eq.${id}&order=created_at.desc&limit=20`,
-    ),
+    accountOrders(target, id),
   ]);
   return {
     name: profiles[0]?.full_name || customer.name,

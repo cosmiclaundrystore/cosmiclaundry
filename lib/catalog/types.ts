@@ -13,6 +13,8 @@ export type CatalogCollection = {
   theme: string;
   /** Present (false) only for Laundries kept off the home page hero and tee strip. */
   onHome?: false;
+  /** Present for Laundries grouped under a category (see categories.ts). */
+  category?: { id: string; name: string };
 };
 
 export type CatalogProduct = {

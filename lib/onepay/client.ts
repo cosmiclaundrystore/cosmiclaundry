@@ -22,6 +22,15 @@ export function onepayHash(config: OnepayConfig, currency: string, amount: strin
   return createHash('sha256').update(`${config.appId}${currency}${amount}${config.hashSalt}`, 'utf8').digest('hex');
 }
 
+/**
+ * OnePay rejects a reference shorter than 10 characters, and our invoice ids can be as short as "CL-1001-1".
+ * The prefix makes it long enough and easy to spot in the OnePay portal. Our own lookups use additionalData
+ * (the bare invoice id) and OnePay's transaction id, never this reference.
+ */
+export function onepayReference(invoiceId: string): string {
+  return `COSMIC-${invoiceId}`;
+}
+
 /** OnePay wants E.164 phone numbers. LK numbers are stored as 07XXXXXXXX; UK and US are already +44… / +1…. */
 export function toE164(phone: string): string {
   return phone.startsWith('0') ? `+94${phone.slice(1)}` : phone;
@@ -66,7 +75,7 @@ export async function createOnepayPayment(config: OnepayConfig, opts: {
     amount: Number(amount),
     currency: opts.currency,
     hash: onepayHash(config, opts.currency, amount),
-    reference: opts.reference,
+    reference: onepayReference(opts.reference),
     customer_first_name: opts.customer.firstName,
     customer_last_name: opts.customer.lastName,
     customer_phone_number: toE164(opts.customer.phone),
@@ -99,4 +108,46 @@ export async function onepayTransactionStatus(config: OnepayConfig, transactionI
     currency: typeof inner?.currency === 'string' ? inner.currency : null,
     raw: data,
   };
+}
+
+export type OnepayRefundReason = 'DUPLICATED' | 'FRAUDULENT' | 'OUT_OF_ORDER' | 'REQUESTED_BY_CUSTOMER' | 'OTHER';
+export type OnepayRefund = { refundId: string; status: string; alreadyRequested: boolean };
+
+/**
+ * Starts a full refund of a paid OnePay transaction (https://docs.onepay.lk/api-documentation/refund).
+ * OnePay only "initiates" it (status refund-initiated): its banking partner then returns the money to the original card
+ * or wallet, usually within 3 to 5 working days and up to 10. Only live, paid transactions can be refunded this way,
+ * and only one refund is allowed per transaction, so a repeat answers "Refund already requested".
+ */
+export async function refundOnepayTransaction(config: OnepayConfig, opts: {
+  transactionId: string;
+  reason: OnepayRefundReason;
+  note?: string;
+}): Promise<OnepayRefund> {
+  try {
+    const data = await call(config, '/v3/transaction/refund/', {
+      app_id: config.appId,
+      onepay_transaction_id: opts.transactionId,
+      is_partially: false,
+      refund_reason: opts.reason,
+      ...(opts.note ? { refund_note: opts.note } : {}),
+    });
+    const refundId = find(data, 'refund_id');
+    const status = find(data, 'status');
+    if (refundId === undefined || refundId === null || refundId === '') {
+      throw new OnepayRequestError('OnePay did not confirm the refund', data);
+    }
+    return { refundId: String(refundId), status: typeof status === 'string' ? status : 'refund-initiated', alreadyRequested: false };
+  } catch (error) {
+    if (error instanceof OnepayRequestError && /already requested/i.test(onepayMessage(error.body))) {
+      return { refundId: '', status: 'refund-initiated', alreadyRequested: true };
+    }
+    throw error;
+  }
+}
+
+/** OnePay's own error text from a failed response, when there is one. */
+export function onepayMessage(body: unknown): string {
+  const message = find(body, 'message') ?? find(body, 'error');
+  return typeof message === 'string' ? message : '';
 }

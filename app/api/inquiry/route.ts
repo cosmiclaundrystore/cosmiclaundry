@@ -1,4 +1,5 @@
 import { adminSupabase, restInsert, SupabaseRpcError } from '@/lib/supabase/rest';
+import { notifyStoreOfMessage } from '@/lib/email/notify';
 
 // Inquiry form on /contact: saves the message to public.inquiries (server only, secret key).
 // The team reads them in /admin/inquiries and replies by phone, WhatsApp or email.
@@ -58,6 +59,7 @@ export async function POST(request: Request) {
       order_number: order || null,
       message,
     });
+    notifyStoreOfMessage('inquiry', row.number, { name, phone: phone || null, email: email || null }, `Topic: ${topic}${order ? ` · Order ${order}` : ''}`, message);
     return Response.json({ ok: true, number: row.number }, { headers: { 'cache-control': 'no-store' } });
   } catch (e) {
     console.error('[inquiry] insert failed', e instanceof SupabaseRpcError ? e.message : e);

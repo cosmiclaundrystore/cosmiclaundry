@@ -120,6 +120,8 @@ export type OrderDetail = Omit<OrderExportRow, 'order_items'> & {
   discount_minor: number;
   reward_id: string | null;
   shipped_at: string | null;
+  refund_id: string | null;
+  refunded_at: string | null;
   updated_at: string;
   order_items: { product_id: string | null; product_name: string; color: string; size: string; quantity: number; unit_price_minor: number; line_total_minor: number; products: { id: string; image_base: string | null; default_color: string } | null; design_path: string | null; design_note: string | null }[];
   payment_attempts: { invoice_id: string; status: string; payment_method: string | null; card_number_masked: string | null; payable_transaction_id: string | null; created_at: string; webhook_received_at: string | null }[];
@@ -140,6 +142,14 @@ export async function setPaymentStatus(number: string, to: PaymentStatus, from: 
   const values: Record<string, unknown> = { status: to };
   if (to === 'paid') values.paid_at = new Date().toISOString();
   const rows = await restPatch(await db(), `orders?number=eq.${enc(number)}&status=in.(${from.join(',')})`, values);
+  return rows.length === 1;
+}
+
+/** Records that a refund was started for a cancelled or paid order, once only. `to` also changes the status (paid orders become refunded). */
+export async function recordRefund(number: string, from: PaymentStatus[], refundId: string | null, to?: PaymentStatus): Promise<boolean> {
+  const values: Record<string, unknown> = { refund_id: refundId, refunded_at: new Date().toISOString() };
+  if (to) values.status = to;
+  const rows = await restPatch(await db(), `orders?number=eq.${enc(number)}&status=in.(${from.join(',')})&refunded_at=is.null`, values);
   return rows.length === 1;
 }
 

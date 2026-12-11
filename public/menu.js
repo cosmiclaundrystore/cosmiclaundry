@@ -8,9 +8,16 @@
   // Collection links under "Laundries", built from the catalog so they stay in sync with catalog.js.
   const list = menu.querySelector('[data-menu-laundries]');
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  if (list) list.innerHTML = (window.CosmicCatalog?.collections || []).map((c, i) =>
-    `<li style="--i:${i}"><a href="/laundries/${esc(c.id)}" data-menu-link>${esc(c.name)}</a></li>`).join('');
-
+  // Laundries in a category (e.g. Anime) are listed together on their own row, after the category's link.
+  if (list) {
+    const all = window.CosmicCatalog?.collections || [];
+    const link = (href, label) => `<a href="/laundries/${esc(href)}" data-menu-link>${esc(label)}</a>`;
+    const categories = new Map(all.filter(c => c.category).map(c => [c.category.id, c.category.name]));
+    let i = 0;
+    list.innerHTML = all.filter(c => !c.category).map(c => `<li style="--i:${i++}">${link(c.id, c.name)}</li>`).join('')
+      + [...categories].map(([id, name]) => `<li class="menu-category" style="--i:${i++}">${link(id, name)}<ul aria-label="${esc(name)} series">`
+        + all.filter(c => c.category?.id === id).map(c => `<li>${link(c.id, c.short)}</li>`).join('') + '</ul></li>').join('');
+  }
 
   // The panel grows out of the ☰ button as a circle: menu.css reads its centre from --ox / --oy.
   function setOrigin() {

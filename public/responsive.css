@@ -121,10 +121,6 @@ body > main > section.route-page { flex-grow: 1; align-content: center; }
   .cl-product-stage .cl-product-picture { height: clamp(320px, calc(min(820px, 100dvh - 64px) - 150px), 640px); max-height: none; }
 }
 
-/* Laundry Basket: WhatsApp checkout button */
-.cl-button-whatsapp { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; font-weight: 600; }
-.cl-button-whatsapp > span { flex: 1 1 auto; text-align: left; }
-.cl-button-whatsapp .cl-whatsapp-icon { width: 20px; height: 20px; flex: 0 0 auto; }
 
 /* Hero tee name: never split a word (e.g. BOBLIFTSCRAZY); hero-fit.js shrinks the font to fit one line instead. */
 .hero .feature-info h2 { overflow-wrap: normal; word-break: normal; hyphens: manual; min-width: 0; max-width: 100%; }

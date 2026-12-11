@@ -81,7 +81,7 @@ insert into public.admin_users (email) values ('you@example.com');
   everyone else → US) and saves it in the `cl_region` cookie. The LK / UK / US switcher (header, phone menu, footer)
   changes the cookie and reloads.
 - Pages are the same for everyone; `/catalog.js` is rewritten to `/catalog/<region>` (cached per region), so prices,
-  the basket and the WhatsApp message use 3,499 LKR, £19.99 or $24.99.
+  the basket and checkout use 3,499 LKR, £19.99 or $24.99.
 - Checkout charges in the region's currency through OnePay, delivers to that country and checks the phone in that
   country's format (`lib/region.ts`, `lib/checkout/shared.ts`).
 - Prices per tee and region: admin → Products, or `product_prices`. UK/US delivery fees: `shipping_rates`

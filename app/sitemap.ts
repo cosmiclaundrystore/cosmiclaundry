@@ -16,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/returns`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${base}/terms`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${base}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
+    ...[...new Set(collections.flatMap((c) => c.category?.id ?? []))].map((id) => ({ url: `${base}/laundries/${id}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     ...collections.map((c) => ({ url: `${base}/laundries/${c.id}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     ...products.map((p) => ({ url: `${base}/tees/${p.id}`, changeFrequency: 'monthly' as const, priority: 0.6 })),
   ];

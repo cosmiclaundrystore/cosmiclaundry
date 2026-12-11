@@ -121,7 +121,9 @@ body:is(.is-catalog, .is-collection) > .site-footer { background: #f1efe9; borde
 
 /* One shop page: the same search box and Laundry chips on top of All tees and of every Laundry. */
 .laundry-page .shop-top { padding: 46px clamp(24px, 4vw, 72px) 0; }
+.shop-top .collection-filter-links + .collection-filter-links { margin-top: 0; }
 .laundry-page .shop-top .collection-filter-links { margin-bottom: 0; }
+.laundry-page .shop-top .collection-filter-links + .collection-filter-links { margin-top: 10px; }
 .laundry-page .laundry-intro { padding-top: 56px; }
 @media (max-width: 650px) {
   .laundry-page .shop-top { padding: 24px 22px 0; }

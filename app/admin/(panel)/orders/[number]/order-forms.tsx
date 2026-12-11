@@ -1,51 +1,94 @@
 'use client';
 
-import { useActionState } from 'react';
-import { changePaymentStatus, saveFulfillment } from '@/lib/admin/actions';
+import { useActionState, useState } from 'react';
+import { changePaymentStatus, refundOrder, saveFulfillment } from '@/lib/admin/actions';
 
 const STEPS = [
-  { value: 'unfulfilled', label: 'Not packed' },
-  { value: 'packed', label: 'Packed' },
-  { value: 'shipped', label: 'Shipped' },
+  { value: 'unfulfilled', label: 'Order placed' },
+  { value: 'packed', label: 'Packing' },
+  { value: 'shipped', label: 'Dispatched' },
   { value: 'delivered', label: 'Delivered' },
 ];
+
+const NEXT_LABEL: Record<string, string> = {
+  packed: 'Start packing',
+  shipped: 'Mark as dispatched',
+  delivered: 'Mark as delivered',
+};
+
+// What to tell the admin at each step.
+const GUIDE: Record<string, string> = {
+  unfulfilled: 'Next: pack the order.',
+  packed: 'Packed? Add the courier or tracking number, then mark it as dispatched.',
+  shipped: 'On its way. Mark it as delivered once the customer has it: that is when they earn their credits.',
+  delivered: 'Delivered. Nothing more to do.',
+};
 
 export function FulfillmentForm(props: {
   number: string; status: string; courier: string | null; tracking: string | null; note: string | null; shippedAt: string | null;
 }) {
   const [state, action, pending] = useActionState(saveFulfillment, null);
+  const [courier, setCourier] = useState(props.courier ?? '');
+  const [tracking, setTracking] = useState(props.tracking ?? '');
+  const [note, setNote] = useState(props.note ?? '');
   const fe = state?.fieldErrors ?? {};
+  const index = Math.max(0, STEPS.findIndex((s) => s.value === props.status));
+  const next = STEPS[index + 1];
+  const back = index > 0 && props.status !== 'delivered' ? STEPS[index - 1] : null;
+  const done = props.status === 'delivered';
+  // Courier and tracking are asked for once packing has started, so they can be pasted when it is dispatched.
+  const showTracking = index >= 1;
+  // Everything typed here is saved by the step button too. "Save changes" only appears for edits on their own.
+  const edited = courier !== (props.courier ?? '') || tracking !== (props.tracking ?? '') || note !== (props.note ?? '');
   return (
     <form action={action} className="a-form">
       <input type="hidden" name="number" value={props.number} />
-      <div className="a-row">
-        <label className="a-field">
-          <span>Status</span>
-          <select name="fulfillment_status" defaultValue={props.status}>
-            {STEPS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
-        </label>
-        <label className="a-field">
-          <span>Courier</span>
-          <input name="courier" defaultValue={props.courier ?? ''} placeholder="e.g. Pronto, Koombiyo" />
-        </label>
-        <label className={`a-field${fe.tracking_number ? ' invalid' : ''}`}>
-          <span>Tracking number</span>
-          <input name="tracking_number" defaultValue={props.tracking ?? ''} aria-invalid={!!fe.tracking_number} />
-          {fe.tracking_number && <span className="a-error-text">{fe.tracking_number}</span>}
-        </label>
-      </div>
-      <label className="a-field">
-        <span>Private note (only admins see this)</span>
-        <textarea name="admin_note" defaultValue={props.note ?? ''} rows={2} />
-      </label>
-      {props.shippedAt && <p className="a-hint" style={{ margin: 0 }}>Shipped {props.shippedAt}</p>}
+      <ol className="a-hint" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', listStyle: 'none', padding: 0, margin: 0 }} aria-label="Delivery progress">
+        {STEPS.map((s, i) => (
+          <li key={s.value} aria-current={i === index ? 'step' : undefined} style={{ fontWeight: i === index ? 700 : 400, opacity: i <= index ? 1 : 0.5 }}>
+            {i <= index ? '✓ ' : ''}{s.label}{i < STEPS.length - 1 ? ' →' : ''}
+          </li>
+        ))}
+      </ol>
+      <p style={{ margin: 0, fontWeight: 500 }}>{GUIDE[props.status]}</p>
+      {showTracking && (
+        <div className="a-row">
+          <label className="a-field">
+            <span>Courier</span>
+            <input name="courier" value={courier} onChange={(e) => setCourier(e.target.value)} placeholder="e.g. Pronto, Koombiyo" />
+          </label>
+          <label className={`a-field${fe.tracking_number ? ' invalid' : ''}`}>
+            <span>Tracking number</span>
+            <input name="tracking_number" value={tracking} onChange={(e) => setTracking(e.target.value)} aria-invalid={!!fe.tracking_number} />
+            {fe.tracking_number && <span className="a-error-text">{fe.tracking_number}</span>}
+          </label>
+        </div>
+      )}
+      <details open={!!props.note}>
+        <summary className="a-small a-muted" style={{ cursor: 'pointer' }}>Private note (only admins see it)</summary>
+        <textarea name="admin_note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} style={{ marginTop: 8, width: '100%' }} />
+      </details>
+      {props.shippedAt && <p className="a-hint" style={{ margin: 0 }}>Dispatched {props.shippedAt}</p>}
       {state?.error && <p className="a-notice error" role="alert">{state.error}</p>}
-      {state?.ok && <p className="a-notice ok" role="status">{state.ok}</p>}
+      {state?.ok && !edited && <p className="a-notice ok" role="status">{state.ok}</p>}
       <div className="a-actions">
-        <button className="a-btn" type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save delivery'}</button>
-        <span className="a-hint">The customer isn’t emailed yet. Send them the tracking number yourself for now.</span>
+        {next && (
+          <button className="a-btn" type="submit" name="fulfillment_status" value={next.value} disabled={pending}>
+            {pending ? 'Saving…' : NEXT_LABEL[next.value]}
+          </button>
+        )}
+        {edited && (
+          <button className="a-btn ghost" type="submit" name="fulfillment_status" value={props.status} disabled={pending}>
+            {done ? 'Save note' : 'Save changes without moving on'}
+          </button>
+        )}
+        {back && (
+          <button className="a-btn ghost" type="submit" name="fulfillment_status" value={back.value} disabled={pending}>
+            Undo: back to {back.label}
+          </button>
+        )}
       </div>
+      <p className="a-hint" style={{ margin: 0 }}>The customer isn’t emailed yet. Send them the tracking number yourself for now.</p>
     </form>
   );
 }
@@ -59,8 +102,6 @@ const CHANGES: Record<string, { change: string; label: string; confirm: string; 
     { change: 'mark-paid', label: 'Mark as paid', confirm: 'Mark this order as paid? Only do this if you received the money another way (e.g. bank transfer).' },
     { change: 'cancel', label: 'Cancel order', confirm: 'Cancel this order?', danger: true },
   ],
-  paid: [{ change: 'refund', label: 'Mark as refunded', confirm: 'Mark this order as refunded? This only records it here: do the actual refund in the OnePay portal.', danger: true }],
-  fulfilled: [{ change: 'refund', label: 'Mark as refunded', confirm: 'Mark this order as refunded? This only records it here: do the actual refund in the OnePay portal.', danger: true }],
 };
 
 export function PaymentActions({ number, status }: { number: string; status: string }) {
@@ -87,6 +128,56 @@ export function PaymentActions({ number, status }: { number: string; status: str
           </button>
         ))}
       </div>
+    </form>
+  );
+}
+
+/**
+ * The quick refund. For an order that was paid and then cancelled (or any paid order), "Refund via OnePay" asks OnePay to
+ * return the full payment to the customer's card or wallet. "I refunded it another way" only records a refund made outside OnePay.
+ */
+export function RefundActions({ number, total, refundedAt, refundId, onepayPaid, expectedBy }: {
+  number: string; total: string; refundedAt: string | null; refundId: string | null; onepayPaid: boolean; expectedBy: string | null;
+}) {
+  const [state, action, pending] = useActionState(refundOrder, null);
+  if (refundedAt) {
+    return (
+      <p className="a-notice ok" role="status">
+        Refunded {refundedAt}{refundId ? ` · OnePay refund ${refundId}` : ' (outside OnePay)'}. {refundId && expectedBy ? `OnePay usually returns it in 3 to 5 working days: expect it by ${expectedBy} (up to 10 working days for some banks).` : ''}
+      </p>
+    );
+  }
+  return (
+    <form action={action} className="a-form" style={{ gap: 12 }}>
+      <input type="hidden" name="number" value={number} />
+      {state?.error && <p className="a-notice error" role="alert">{state.error}</p>}
+      {state?.ok && <p className="a-notice ok" role="status">{state.ok}</p>}
+      {!state?.ok && (
+        <div className="a-actions">
+          {onepayPaid && (
+            <button
+              className="a-btn danger"
+              type="submit"
+              name="method"
+              value="onepay"
+              disabled={pending}
+              onClick={(e) => { if (!window.confirm(`Refund ${total} to the customer through OnePay? This can’t be undone.`)) e.preventDefault(); }}
+            >
+              {pending ? 'Refunding…' : `Refund ${total} via OnePay`}
+            </button>
+          )}
+          <button
+            className="a-btn ghost"
+            type="submit"
+            name="method"
+            value="manual"
+            disabled={pending}
+            onClick={(e) => { if (!window.confirm('Only record that this order was refunded? Nothing is sent to OnePay.')) e.preventDefault(); }}
+          >
+            I refunded it another way
+          </button>
+        </div>
+      )}
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import { adminSupabase, restInsert, SupabaseRpcError } from '@/lib/supabase/rest';
+import { notifyStoreOfMessage } from '@/lib/email/notify';
 
 // Service Request Form on /returns: saves a return or exchange request to public.service_requests
 // (server only, secret key). The team reviews them in /admin/requests and contacts the customer.
@@ -69,6 +70,8 @@ export async function POST(request: Request) {
       exchange_for: type === 'exchange' ? exchangeFor : null,
       reason,
     });
+    notifyStoreOfMessage('service_request', row.number, { name, phone, email: email || null },
+      `${type === 'exchange' ? 'Exchange' : 'Refund'} for order ${order} · Items: ${items}${type === 'exchange' ? ` · Wants: ${exchangeFor}` : ''}`, reason);
     return Response.json({ ok: true, number: row.number }, { headers: { 'cache-control': 'no-store' } });
   } catch (e) {
     console.error('[service-request] insert failed', e instanceof SupabaseRpcError ? e.message : e);

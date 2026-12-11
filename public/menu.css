@@ -246,6 +246,10 @@ html.menu-open { overflow: hidden; }
   transition: color .25s ease;
 }
 .mobile-menu-laundries a:hover, .mobile-menu-laundries a[aria-current="page"] { color: var(--menu-ink); }
+/* A category (Anime): its link, then its series indented underneath. */
+.mobile-menu-laundries .menu-category { flex-basis: 100%; }
+.menu-category ul { display: flex; flex-wrap: wrap; gap: 0 18px; list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 1px solid currentColor; border-color: var(--menu-muted); }
+.menu-category ul a { font-weight: 500; text-transform: none; letter-spacing: .04em; }
 
 /* ---------- Bottom line ---------- */
 .menu-foot {

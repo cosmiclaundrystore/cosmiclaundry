@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { designLinks, getOrder, productImage, regionMismatch } from '@/lib/admin/data';
 import { money, StatusBadge, when } from '../../ui';
-import { FulfillmentForm, PaymentActions } from './order-forms';
+import { refundTimeline } from '@/lib/orders/refund-timing';
+import { FulfillmentForm, PaymentActions, RefundActions } from './order-forms';
 
 type Params = { number: string };
 
@@ -16,6 +17,10 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
   const order = await getOrder(decodeURIComponent(number));
   if (!order) notFound();
   const paid = order.status === 'paid' || order.status === 'fulfilled';
+  const onepayPaid = order.payment_attempts.some((a) => a.status === 'paid' && !!a.payable_transaction_id);
+  // A paid order that was cancelled (by the customer or here) is waiting for its money to go back.
+  const needsRefund = order.status === 'cancelled' && !!order.paid_at && !order.refunded_at;
+  const canRefund = paid || needsRefund || !!order.refunded_at;
   const mismatch = regionMismatch(order);
   const designs = await designLinks(order.order_items.map((i) => i.design_path));
   const pieces = order.order_items.reduce((n, i) => n + i.quantity, 0);
@@ -34,6 +39,11 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
         </div>
       </div>
 
+      {needsRefund && (
+        <p className="a-notice warn" style={{ marginBottom: 18 }}>
+          <strong>Cancelled and paid: refund due.</strong> Use “Refund via OnePay” in the Payment box to return {money(order.total_minor, order.currency)} to the customer.
+        </p>
+      )}
       {mismatch && (
         <p className="a-notice warn" style={{ marginBottom: 18 }}>
           <strong>Check before shipping.</strong> {mismatch} The delivery address must be in {order.country_code}. If it isn’t, refund the
@@ -95,7 +105,7 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
                 shippedAt={order.shipped_at ? when(order.shipped_at, true) : null}
               />
             ) : (
-              <p className="a-notice info">Packing and shipping open once the order is paid.</p>
+              <p className="a-notice info">{order.status === 'cancelled' ? 'This order was cancelled, so nothing needs packing.' : 'Packing and shipping open once the order is paid.'}</p>
             )}
           </section>
 
@@ -122,6 +132,16 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
               </div>
             )}
             <PaymentActions number={order.number} status={order.status} />
+            {canRefund && (
+              <RefundActions
+                number={order.number}
+                total={money(order.total_minor, order.currency)}
+                refundedAt={order.refunded_at ? when(order.refunded_at, true) : null}
+                refundId={order.refund_id}
+                onepayPaid={onepayPaid}
+                expectedBy={order.refunded_at ? refundTimeline(order.refunded_at).usualBy : null}
+              />
+            )}
           </section>
         </div>
 

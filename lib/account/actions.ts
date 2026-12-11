@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { authClient } from '@/lib/admin/auth';
 import { adminSupabase, restPatch } from '@/lib/supabase/rest';
+import { CANCEL_WINDOW_MS } from '@/lib/orders/refund-timing';
+import { notifyOrderCancelled } from '@/lib/email/notify';
 import { ensureCustomer, getCustomer, requestOrigin, safeNext } from './session';
 
 export type AuthState = { error?: string; ok?: string; fieldErrors?: Record<string, string> } | null;
@@ -130,4 +132,26 @@ export async function signOut(): Promise<void> {
   const supabase = await authClient();
   await supabase.auth.signOut();
   redirect('/');
+}
+
+/**
+ * A signed-in customer cancels their own paid order, within 5 minutes of paying and before it is dispatched. The change is a single
+ * conditional update, so it can't race with the admin marking the order dispatched. The database then returns any reward
+ * and the stock; the admin refunds the payment from the order page.
+ * The page isn't revalidated here: the popup shows its confirmation first and refreshes the page when it closes.
+ */
+export async function cancelOrder(_: AuthState, fd: FormData): Promise<AuthState> {
+  const customer = await getCustomer();
+  if (!customer) redirect('/account/login');
+  const target = adminSupabase();
+  if (!target) return { error: 'Accounts aren’t set up yet.' };
+  const number = text(fd, 'number', 40);
+  const rows = await restPatch<{ number: string }>(
+    target,
+    `orders?number=eq.${encodeURIComponent(number)}&user_id=eq.${customer.id}&status=eq.paid&fulfillment_status=in.(unfulfilled,packed)&paid_at=gte.${encodeURIComponent(new Date(Date.now() - CANCEL_WINDOW_MS).toISOString())}&select=number`,
+    { status: 'cancelled' },
+  );
+  if (rows.length === 0) return { error: 'Orders can only be cancelled within 5 minutes of paying, and before they are dispatched. Contact us if you need help.' };
+  notifyOrderCancelled(rows[0].number);
+  return { ok: 'Cancelled.' };
 }

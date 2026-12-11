@@ -1,4 +1,5 @@
 import 'server-only';
+import { categoryOf } from './categories';
 import { catalogSnapshot } from './seed-data';
 import type { CatalogCollection, CatalogData, CatalogProduct } from './types';
 
@@ -9,15 +10,14 @@ import { DEFAULT_REGION, REGION_CURRENCY, type RegionCode } from '@/lib/checkout
 const MINOR_UNITS_PER_MAJOR = 100;
 export const CATALOG_REVALIDATE_SECONDS = 60;
 
-/** Shows the basket's Checkout button when CHECKOUT_ENABLED=true. Otherwise the basket keeps WhatsApp ordering only. */
+/** Orders are placed only through checkout (paid on OnePay). */
 function commerceSettings(region: RegionCode): CatalogData['commerce'] {
-  const enabled = process.env.CHECKOUT_ENABLED === 'true';
   return {
     ...catalogSnapshot.commerce,
-    mode: enabled ? 'checkout' : catalogSnapshot.commerce.mode,
+    mode: 'checkout',
     currency: REGION_CURRENCY[region],
     region,
-    checkoutUrl: enabled ? '/checkout' : null,
+    checkoutUrl: '/checkout',
   };
 }
 
@@ -69,6 +69,11 @@ async function fetchProductRows(url: string, key: string, region: RegionCode): P
   }
 }
 
+function withCategory(c: CatalogCollection): CatalogCollection {
+  const category = categoryOf(c.id);
+  return category ? { ...c, category: { id: category.id, name: category.name } } : c;
+}
+
 /** Loads the catalog from Supabase, or the bundled snapshot when Supabase is not configured (local development). */
 export async function loadCatalog(region: RegionCode = DEFAULT_REGION): Promise<CatalogData> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -77,7 +82,7 @@ export async function loadCatalog(region: RegionCode = DEFAULT_REGION): Promise<
     console.warn('[catalog] NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY are not set; using the bundled catalog snapshot.');
     // The bundled snapshot only has LKR prices.
     const products = region === 'LK' ? catalogSnapshot.products : catalogSnapshot.products.map((p) => ({ ...p, price: null }));
-    return { ...catalogSnapshot, products, commerce: commerceSettings(region) };
+    return { ...catalogSnapshot, collections: catalogSnapshot.collections.map(withCategory), products, commerce: commerceSettings(region) };
   }
 
   const [collectionRows, productRows] = await Promise.all([
@@ -120,7 +125,7 @@ export async function loadCatalog(region: RegionCode = DEFAULT_REGION): Promise<
   }));
 
   return {
-    collections,
+    collections: collections.map(withCategory),
     products,
     commerce: commerceSettings(region),
     featuredLabel: catalogSnapshot.featuredLabel,

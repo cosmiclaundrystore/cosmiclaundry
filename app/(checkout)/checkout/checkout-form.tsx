@@ -264,6 +264,21 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
                 <label htmlFor="co-notes">Delivery notes <span>(optional)</span></label>
                 <textarea id="co-notes" name="notes" rows={3} maxLength={300} value={form.notes} onChange={(e) => update('notes', e.target.value)} />
               </div>
+              <div className="co-field co-span">
+                <span className="co-label" id="co-shipping-label">Shipping method</span>
+                <label className="co-ship" aria-labelledby="co-shipping-label">
+                  <input type="radio" name="shipping" value="standard" checked readOnly />
+                  <span className="co-ship-text">
+                    <strong>Shipping</strong>
+                    <span>Tracking Number Provided</span>
+                  </span>
+                  <span className="co-ship-price">
+                    {quote.rewardApplied && quote.shippingMinor > 0
+                      ? <><s>{formatMoney(quote.shippingMinor, quote.currency)}</s> Free</>
+                      : formatMoney(quote.shippingMinor, quote.currency)}
+                  </span>
+                </label>
+              </div>
             </div>
           </fieldset>
 
@@ -280,7 +295,6 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
             <span>{submitting ? 'Taking you to OnePay…' : `Pay ${formatMoney(quote.totalMinor, quote.currency)} via OnePay`}</span>
             {arrowIcon}
           </button>
-          <p className="co-hint co-after-pay">Order on WhatsApp instead? <a href="/">Open your laundry basket</a> and choose WhatsApp.</p>
         </form>
       </div>
 

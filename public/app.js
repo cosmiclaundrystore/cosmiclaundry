@@ -184,14 +184,23 @@
  const uploadIcon='<svg class="upload-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>';
  function customInfo(p){return '<span class="featured-mark">Made to order</span><h2>'+esc(p.name)+'</h2><p class="feature-price">'+price(p)+'</p><p>Upload your PNG and tell us how you want it, then check out as usual.</p><button class="primary-link upload-design" type="button" data-product-id="'+p.id+'">'+uploadIcon+' Upload your design</button>';}
  function categoryInfo(c,p){if(c.id==='custom')return customInfo(p);return '<span class="featured-mark">Featured design</span><h2>'+esc(p.name)+'</h2><p>'+p.color+' / Oversized tee</p><button class="primary-link" type="button" data-product-id="'+p.id+'">Explore tee '+arrow()+'</button>';}
- // One shop page: the same search box and Laundry chips sit on top of "All tees" (/laundries) and of each
- // Laundry (/laundries/<id>, which adds its hero with the rotating tees). Choosing a chip switches in place.
+ // Categories (e.g. Anime) group several Laundries: one chip and one page, with the series in a second row.
+ const categoryItems=id=>collections.filter(c=>c.category?.id===id);
+ const categoryName=id=>categoryItems(id)[0]?.category.name;
+ const isCatalog=page=>page==='/laundries'||Boolean(page?.startsWith('/laundries/')&&categoryName(page.slice(11)));
+ // One shop page: the same search box and Laundry chips sit on top of "All tees" (/laundries), of each category
+ // and of each Laundry (/laundries/<id>, which adds its hero with the rotating tees). Choosing a chip switches in place.
  function shopTop(selected){
-  // A–Z, with the made-to-order Custom Laundry always last.
-  const sortedCollections = [...collections].sort((a, b) => (a.id === 'custom') - (b.id === 'custom') || a.short.localeCompare(b.short, 'en'));
+  const group=categoryName(selected)?selected:collections.find(c=>c.id===selected)?.category?.id;
+  const chip=(id,label,on)=>'<button type="button" data-filter="'+id+'" aria-pressed="'+on+'">'+esc(label)+'</button>';
+  const row=(label,chips)=>'<div class="collection-filter-links" role="group" aria-label="'+esc(label)+'">'+chips+'</div>';
+  // A–Z, with the made-to-order Custom Laundry always last. A category takes one chip in place of its Laundries.
+  const top=[...new Map(collections.map(c=>c.category?[c.category.id,{id:c.category.id,short:c.category.name}]:[c.id,c])).values()]
+   .sort((a,b)=>(a.id==='custom')-(b.id==='custom')||a.short.localeCompare(b.short,'en'));
+  const series=group?categoryItems(group).sort((a,b)=>a.short.localeCompare(b.short,'en')):[];
   return '<div class="shop-top"><label class="shop-search" for="product-search"><span>Search designs</span><input id="product-search" type="search" value="'+esc(searchTerm)+'" placeholder="Find a design or character" autocomplete="off"></label>'+
-   '<div class="collection-filter-links" role="group" aria-label="Choose a Laundry"><button type="button" data-filter="all" aria-pressed="'+(selected==='all')+'">All tees</button>'+
-   sortedCollections.map(c=>'<button type="button" data-filter="'+c.id+'" aria-pressed="'+(selected===c.id)+'">'+esc(c.short)+'</button>').join('')+'</div></div>';
+   row('Choose a Laundry',chip('all','All tees',selected==='all')+top.map(c=>chip(c.id,c.short,selected===c.id||group===c.id)).join(''))+
+   (group?row(categoryName(group)+' series',chip(group,'All '+categoryName(group).toLowerCase(),selected===group)+series.map(c=>chip(c.id,c.short,selected===c.id)).join('')):'')+'</div>';
  }
  function revealSelectedChip(){const chip=main.querySelector('.collection-filter-links [aria-pressed="true"]');chip?.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'});}
  function renderCollection(id){
@@ -230,9 +239,9 @@
   const update=()=>{if(current!==categoryToken||!target.isConnected)return;target.querySelector('[data-float]').innerHTML=garment(p,'',true);tintHeroFromPrint();target.dataset.productId=id;target.setAttribute('aria-label','View '+p.name+' tee');};
   if(window.CosmicMotion)await window.CosmicMotion.transition({out:target,in:target,update,crossfade:true});else update();
  }
- function renderAll(){document.title='All Laundries | Cosmic Laundry';selectedFilter='all';main.innerHTML='<div class="route-page"><h1 class="cl-sr-only">All Laundries</h1>'+shopTop('all')+'<div class="shop-toolbar"><span id="product-count" role="status"></span><label class="sort-field" for="product-sort">Sort by <select id="product-sort"><option value="featured">Featured</option><option value="az">Name: A to Z</option><option value="za">Name: Z to A</option></select></label></div><section class="product-grid" id="all-products" aria-label="All graphic tees"></section></div>';document.querySelector('#product-sort').value=selectedSort;updateAllProducts();revealSelectedChip();}
+ function renderAll(filter='all'){const title=categoryName(filter)||'All Laundries';document.title=title+' | Cosmic Laundry';selectedFilter=filter;main.innerHTML='<div class="route-page"><h1 class="cl-sr-only">'+esc(title)+'</h1>'+shopTop(filter)+'<div class="shop-toolbar"><span id="product-count" role="status"></span><label class="sort-field" for="product-sort">Sort by <select id="product-sort"><option value="featured">Featured</option><option value="az">Name: A to Z</option><option value="za">Name: Z to A</option></select></label></div><section class="product-grid" id="all-products" aria-label="All graphic tees"></section></div>';document.querySelector('#product-sort').value=selectedSort;updateAllProducts();revealSelectedChip();}
  // All tees: every ready-made tee. The made-to-order Custom tee only shows under its own Custom chip.
- function updateAllProducts(){const grid=document.querySelector('#all-products');if(!grid)return;const query=searchTerm.trim().toLowerCase();const list=products.filter(p=>p.collection!=='custom'&&(selectedFilter==='all'||p.collection===selectedFilter)&&(!query||(p.name+' '+collections.find(c=>c.id===p.collection).name).toLowerCase().includes(query)));if(selectedSort==='az')list.sort((a,b)=>a.name.localeCompare(b.name));if(selectedSort==='za')list.sort((a,b)=>b.name.localeCompare(a.name));document.querySelector('#product-count').textContent=list.length+' '+(list.length===1?'design':'designs');main.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===selectedFilter)));grid.innerHTML=list.length?cards(list):'<div class="empty-results"><h2>No designs found.</h2><p>Try another name or explore all tees.</p><button type="button" data-reset-filters>Reset filters</button></div>';}
+ function updateAllProducts(){const grid=document.querySelector('#all-products');if(!grid)return;const query=searchTerm.trim().toLowerCase();const list=products.filter(p=>p.collection!=='custom'&&(selectedFilter==='all'||collections.find(c=>c.id===p.collection)?.category?.id===selectedFilter)&&(!query||(p.name+' '+collections.find(c=>c.id===p.collection).name).toLowerCase().includes(query)));if(selectedSort==='az')list.sort((a,b)=>a.name.localeCompare(b.name));if(selectedSort==='za')list.sort((a,b)=>b.name.localeCompare(a.name));document.querySelector('#product-count').textContent=list.length+' '+(list.length===1?'design':'designs');grid.innerHTML=list.length?cards(list):'<div class="empty-results"><h2>No designs found.</h2><p>Try another name or explore all tees.</p><button type="button" data-reset-filters>Reset filters</button></div>';}
 
  // Return & Exchange Policy (/returns). The wording is the shop's own policy text: keep it word for word.
  function renderReturns(){document.title='Return & Exchange Policy | Cosmic Laundry';main.innerHTML=`<article class="route-page policy-page" aria-labelledby="policy-title">
@@ -891,10 +900,11 @@
   document.title='Cosmic Laundry';
   const isHome=page==='/';
   document.body.classList.toggle('is-home',isHome);
-  document.body.classList.toggle('is-collection',page.startsWith('/laundries/'));
-  document.body.classList.toggle('is-catalog',page==='/laundries');
+  document.body.classList.toggle('is-collection',page.startsWith('/laundries/')&&!isCatalog(page));
+  document.body.classList.toggle('is-catalog',isCatalog(page));
   document.body.classList.toggle('is-about',page==='/about');
   if(isHome)renderHome();
+  else if(page!=='/laundries'&&isCatalog(page))renderAll(page.slice(11));
   else if(page.startsWith('/laundries/'))renderCollection(decodeURIComponent(page.slice(11)));
   else if(page==='/laundries')renderAll();
   else if(page==='/returns')renderReturns();
@@ -954,8 +964,8 @@
    return;
   }
   const filter=t.closest('[data-filter]');if(filter){const f=filter.dataset.filter;searchTerm='';navigate(f==='all'?'/laundries':url({id:f}));return;}
-  if(t.closest('[data-reset-filters]')){selectedFilter='all';searchTerm='';document.querySelector('#product-search').value='';updateAllProducts();document.querySelector('#product-search').focus();return;}
-  const info=t.closest('[data-info]');if(info){lastTrigger=info;const fit=info.dataset.info==='fit';document.querySelector('#info-title').textContent=fit?'Fit & sizing':'Ordering & delivery';document.querySelector('#info-content').innerHTML=fit?'<p>These designs are shown on oversized T-shirts. Save a size preference in your laundry basket.</p><p>Final garment measurements are being confirmed. When you send your laundry basket on WhatsApp, we’ll confirm your size with you.</p>':'<p>Add the tees you like to your laundry basket, then tap <strong>Get Your Laundry</strong> to send it to us on WhatsApp.</p><p>We’ll reply on WhatsApp to confirm price, availability, payment and delivery. No payment is taken on this website.</p>';document.querySelector('.info-dialog').showModal();}
+  if(t.closest('[data-reset-filters]')){searchTerm='';if(selectedFilter!=='all'){navigate('/laundries');return;}document.querySelector('#product-search').value='';updateAllProducts();document.querySelector('#product-search').focus();return;}
+  const info=t.closest('[data-info]');if(info){lastTrigger=info;const fit=info.dataset.info==='fit';document.querySelector('#info-title').textContent=fit?'Fit & sizing':'Ordering & delivery';document.querySelector('#info-content').innerHTML=fit?'<p>These designs are shown on oversized T-shirts. Save a size preference in your laundry basket.</p><p>Final garment measurements are being confirmed.</p>':'<p>Add the tees you like to your laundry basket, then tap <strong>Checkout</strong>.</p><p>Enter your delivery details and pay securely by card on OnePay. You’ll get a tracking number when your order is dispatched.</p>';document.querySelector('.info-dialog').showModal();}
   if(t.closest('.close-info'))document.querySelector('.info-dialog').close();
  });
  window.addEventListener('popstate',route);
@@ -963,7 +973,7 @@
  document.addEventListener('keydown',e=>{if(!e.target.closest('.hero-collections'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stepHero(e.key==='ArrowRight'?1:-1);requestAnimationFrame(()=>document.querySelector('[data-hero-product="'+heroProductId+'"]:not([aria-hidden])')?.focus({preventScroll:true}));}});
  document.addEventListener('input',e=>{if(e.target.id!=='product-search')return;searchTerm=e.target.value;
   // Searching from a Laundry searches every tee: switch to All tees and keep typing in the new box.
-  if(renderedPage!=='/laundries'){navigate('/laundries');const box=document.querySelector('#product-search');if(box){box.focus({preventScroll:true});box.setSelectionRange(box.value.length,box.value.length);}return;}
+  if(!isCatalog(renderedPage)){navigate('/laundries');const box=document.querySelector('#product-search');if(box){box.focus({preventScroll:true});box.setSelectionRange(box.value.length,box.value.length);}return;}
   updateAllProducts();});
  document.addEventListener('change',e=>{if(e.target.id==='product-sort'){selectedSort=e.target.value;updateAllProducts();}});
  const infoDialog=document.querySelector('.info-dialog');infoDialog.addEventListener('close',()=>lastTrigger?.focus());infoDialog.addEventListener('click',e=>{if(e.target!==infoDialog)return;const b=infoDialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)infoDialog.close();});
