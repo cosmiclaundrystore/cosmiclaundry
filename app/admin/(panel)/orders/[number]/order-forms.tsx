@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { changePaymentStatus, refundOrder, saveFulfillment } from '@/lib/admin/actions';
+import { changePaymentStatus, checkWithOnepay, refundOrder, saveFulfillment } from '@/lib/admin/actions';
 
 const STEPS = [
   { value: 'unfulfilled', label: 'Order placed' },
@@ -103,6 +103,21 @@ const CHANGES: Record<string, { change: string; label: string; confirm: string; 
     { change: 'cancel', label: 'Cancel order', confirm: 'Cancel this order?', danger: true },
   ],
 };
+
+/** Unpaid orders: asks OnePay whether the customer paid after all (e.g. they closed OnePay before coming back). */
+export function CheckOnepay({ number }: { number: string }) {
+  const [state, action, pending] = useActionState(checkWithOnepay, null);
+  return (
+    <form action={action} className="a-form" style={{ gap: 12 }}>
+      <input type="hidden" name="number" value={number} />
+      {state?.error && <p className="a-notice error" role="alert">{state.error}</p>}
+      {state?.ok && <p className="a-notice ok" role="status">{state.ok}</p>}
+      <div className="a-actions">
+        <button className="a-btn" type="submit" disabled={pending}>{pending ? 'Checking…' : 'Check with OnePay'}</button>
+      </div>
+    </form>
+  );
+}
 
 export function PaymentActions({ number, status }: { number: string; status: string }) {
   const [state, action, pending] = useActionState(changePaymentStatus, null);

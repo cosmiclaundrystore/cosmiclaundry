@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { listOrders, ORDERS_PER_PAGE, regionMismatch } from '@/lib/admin/data';
 import { money, StatusBadge, when } from '../ui';
+import { requireAdmin } from '@/lib/admin/auth';
+import { requestOrigin } from '@/lib/account/session';
+import { recheckRecentPayments } from '@/lib/onepay/recheck';
 
 export const metadata: Metadata = { title: 'Orders' };
 
@@ -25,6 +28,9 @@ function href(params: Search) {
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
+  await requireAdmin();
+  // Asks OnePay about recent unpaid checkouts first, so a payment the site missed is listed as paid.
+  const recheck = await recheckRecentPayments(await requestOrigin());
   const { rows, hasMore } = await listOrders({ status: sp.status, q: sp.q, page });
   const exportHref = `/admin/orders/export${href({ status: sp.status, q: sp.q }).replace('/admin/orders', '')}`;
 
@@ -37,6 +43,11 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </div>
         <a className="a-btn ghost" href={exportHref}>Download CSV</a>
       </div>
+      {recheck.paid.length > 0 && (
+        <p className="a-notice ok" role="status" style={{ marginBottom: 18 }}>
+          Found {recheck.paid.length === 1 ? 'a payment' : `${recheck.paid.length} payments`} the site had missed: {recheck.paid.join(', ')}. Checked with OnePay and marked paid; the order email was sent.
+        </p>
+      )}
 
       <nav className="a-tabs" aria-label="Filter by status">
         {TABS.map((t) => (

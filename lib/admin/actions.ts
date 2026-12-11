@@ -15,6 +15,7 @@ import { onepayConfig } from '@/lib/onepay/config';
 import { onepayMessage, OnepayRequestError, refundOnepayTransaction } from '@/lib/onepay/client';
 import { requestOrigin } from '@/lib/account/session';
 import { notifyFulfillment, notifyOrderPaid, notifyOrderRefunded } from '@/lib/email/notify';
+import { recheckOrderPayment } from '@/lib/onepay/recheck';
 
 export type FormState = { ok?: string; error?: string; fieldErrors?: Record<string, string> } | null;
 
@@ -59,6 +60,22 @@ export async function changePaymentStatus(_: FormState, fd: FormData): Promise<F
   revalidatePath(`/admin/orders/${number}`);
   if (ok && change.to === 'paid') notifyOrderPaid(number);
   return ok ? { ok: change.done } : { error: 'The order changed in the meantime. Reload and try again.' };
+}
+
+/** "Check with OnePay": asks OnePay whether this unpaid order was paid after all, and marks it paid if so. */
+export async function checkWithOnepay(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const number = text(fd, 'number', 40);
+  try {
+    const result = await recheckOrderPayment(await requestOrigin(), number);
+    revalidatePath(`/admin/orders/${number}`);
+    if (result.paid.length) return { ok: 'OnePay says this order was paid. It’s now marked paid and the order email was sent.' };
+    if (!result.checked) return { error: 'There’s no OnePay payment to check on this order (the customer never reached OnePay).' };
+    return { ok: 'OnePay says this order hasn’t been paid.' };
+  } catch (error) {
+    console.error('[admin] Check with OnePay failed:', error);
+    return { error: 'Couldn’t reach OnePay. Try again in a minute.' };
+  }
 }
 
 /**

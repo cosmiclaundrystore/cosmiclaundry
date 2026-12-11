@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { accountSummary, type AccountOrder } from '@/lib/account/data';
 import { CREDITS_FOR_REWARD, CREDITS_PER_CUSTOM_TEE, CREDITS_PER_TEE } from '@/lib/account/credits';
-import { ensureCustomer, requireCustomer } from '@/lib/account/session';
+import { ensureCustomer, requestOrigin, requireCustomer } from '@/lib/account/session';
+import { recheckCustomerPayments } from '@/lib/onepay/recheck';
 import { signOut } from '@/lib/account/actions';
 import { formatMoney } from '@/lib/checkout/shared';
 import { DetailsDialog } from './name-form';
@@ -42,6 +43,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const customer = await requireCustomer('/account');
   const now = Date.now();
   await ensureCustomer(customer);
+  // If they paid but closed OnePay before coming back, this finds the payment so the order shows up below.
+  await recheckCustomerPayments(await requestOrigin(), customer.id);
   const [summary, sp] = await Promise.all([accountSummary(customer), searchParams]);
   const balance = Math.max(0, summary.balance);
   const progress = Math.min(100, Math.round((balance / CREDITS_FOR_REWARD) * 100));

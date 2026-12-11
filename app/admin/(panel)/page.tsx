@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { countNewMessages, LOW_STOCK, overview, type SalesTotals, regionMismatch } from '@/lib/admin/data';
 import type { Currency } from '@/lib/checkout/shared';
 import { money, StatusBadge, when } from './ui';
+import { requireAdmin } from '@/lib/admin/auth';
+import { requestOrigin } from '@/lib/account/session';
+import { recheckRecentPayments } from '@/lib/onepay/recheck';
 
 export const metadata: Metadata = { title: 'Overview' };
 
@@ -26,6 +29,9 @@ function Sales({ label, totals }: { label: string; totals: SalesTotals }) {
 }
 
 export default async function OverviewPage() {
+  await requireAdmin();
+  // Asks OnePay about recent unpaid checkouts first, so a payment the site missed shows up as paid below.
+  const recheck = await recheckRecentPayments(await requestOrigin());
   const [data, fresh] = await Promise.all([overview(), countNewMessages()]);
   return (
     <>
@@ -36,6 +42,11 @@ export default async function OverviewPage() {
         </div>
       </div>
 
+      {recheck.paid.length > 0 && (
+        <p className="a-notice ok" role="status" style={{ marginBottom: 18 }}>
+          Found {recheck.paid.length === 1 ? 'a payment' : `${recheck.paid.length} payments`} the site had missed: {recheck.paid.join(', ')}. Checked with OnePay and marked paid; the order email was sent.
+        </p>
+      )}
       <div className="a-stats">
         <Sales label="Sales today" totals={data.today} />
         <Sales label="Sales this month" totals={data.month} />
