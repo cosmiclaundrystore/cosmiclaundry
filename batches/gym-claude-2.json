@@ -1,0 +1,128 @@
+{
+  "batch": "gym-claude-2",
+  "source": "gym.zip, Claude.zip",
+  "collections": [
+    {
+      "id": "gym",
+      "existing": true,
+      "products": [
+        {
+          "id": "mooscles",
+          "name": "Mooscles",
+          "description": "Mooscles, a Gym design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "gym/Gym-Black-Tees/Mockups/01-Mooscles-Black.png",
+            "white": "gym/Gym-White-Tees/Mockups/01-Mooscles-White.png"
+          }
+        },
+        {
+          "id": "caffeine",
+          "name": "Caffeine",
+          "description": "Caffeine, a Gym design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "gym/Gym-Black-Tees/Mockups/02-Caffeine-Black.png",
+            "white": "gym/Gym-White-Tees/Mockups/02-Caffeine-White.png"
+          }
+        },
+        {
+          "id": "lgbtq",
+          "name": "LGBTQ",
+          "description": "LGBTQ, a Gym design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "gym/Gym-Black-Tees/Mockups/04-LGBTQ-Black.png",
+            "white": "gym/Gym-White-Tees/Mockups/04-LGBTQ-White.png"
+          }
+        },
+        {
+          "id": "adhd-dumptruck",
+          "name": "ADHD Dumptruck",
+          "description": "ADHD Dumptruck, a Gym design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "gym/Gym-Black-Tees/Mockups/05-ADHD-Dumptruck-Black.png",
+            "white": "gym/Gym-White-Tees/Mockups/05-ADHD-Dumptruck-White.png"
+          }
+        },
+        {
+          "id": "cortisol-low",
+          "name": "Cortisol Low",
+          "description": "Cortisol Low, a Gym design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "gym/Gym-Black-Tees/Mockups/06-Cortisol-Low-Black.png",
+            "white": "gym/Gym-White-Tees/Mockups/06-Cortisol-Low-White.png"
+          }
+        },
+        {
+          "id": "cortisol-medium",
+          "name": "Cortisol Medium",
+          "description": "Cortisol Medium, a Gym design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "gym/Gym-Black-Tees/Mockups/07-Cortisol-Medium-Black.png",
+            "white": "gym/Gym-White-Tees/Mockups/07-Cortisol-Medium-White.png"
+          }
+        },
+        {
+          "id": "cortisol-high",
+          "name": "Cortisol High",
+          "description": "Cortisol High, a Gym design on an oversized tee.",
+          "defaultColor": "black",
+          "images": {
+            "black": "gym/Gym-Black-Tees/Mockups/08-Cortisol-High-Black.png",
+            "white": "gym/Gym-White-Tees/Mockups/08-Cortisol-High-White.png"
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "existing": true,
+      "products": [
+        {
+          "id": "claude-board-of-directors",
+          "name": "Board of Directors",
+          "description": "Board of Directors, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "images": {
+            "black": "claude/Claude/Claude Startup Black Tees/Mockup/Board of Directors.png",
+            "white": "claude/Claude/Claude Startup White Tees/Mockup/Board of Directors.png"
+          }
+        },
+        {
+          "id": "claude-max-fund",
+          "name": "Claude Max Fund",
+          "description": "Claude Max Fund, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "images": {
+            "black": "claude/Claude/Claude Startup Black Tees/Mockup/Claude Max Fund.png",
+            "white": "claude/Claude/Claude Startup White Tees/Mockup/Claude Max Fund.png"
+          }
+        },
+        {
+          "id": "claude-executive-team",
+          "name": "Executive Team",
+          "description": "Executive Team, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "images": {
+            "black": "claude/Claude/Claude Startup Black Tees/Mockup/Executive Team.png",
+            "white": "claude/Claude/Claude Startup White Tees/Mockup/Executive Team.png"
+          }
+        },
+        {
+          "id": "claude-startup-stack",
+          "name": "Startup Stack",
+          "description": "Startup Stack, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "images": {
+            "black": "claude/Claude/Claude Startup Black Tees/Mockup/Startup Stack.png",
+            "white": "claude/Claude/Claude Startup White Tees/Mockup/Startup Stack.png"
+          }
+        }
+      ]
+    }
+  ]
+}
