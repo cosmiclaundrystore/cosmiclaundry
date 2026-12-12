@@ -2,11 +2,17 @@
  'use strict';
  const {collections,products}=window.CosmicCatalog;
  const main=document.querySelector('#main');
- // Home page hero and tee strip: Laundries with a featured tee, except those switched off for the home page (onHome:false, e.g. Custom).
- const featured=collections.filter(c=>c.featured&&c.onHome!==false);
+ // Home page hero, in this order: every Gym, Seasonal and Meme tee, then only Tren Lisa (Mona Lisa's featured tee),
+ // then only the Claude featured tee, then back to the start. 'all' = every tee in the Laundry (featured first), 'featured' = that tee only.
+ const HERO_PLAN=[['gym','all'],['seasonal','all'],['memes','all'],['mona-lisa','featured'],['claude','featured']];
+ const featured=HERO_PLAN.map(([id])=>collections.find(c=>c.id===id)).filter(c=>c&&c.featured);
  let active=0, heroProductId=null, token=0, categoryToken=0, lastTrigger=null;
- // Hero arrows walk through every tee, collection by collection (featured tee first in each).
- const heroSequence=()=>featured.flatMap(c=>{const list=itemsFor(c.id);return [...list.filter(p=>p.id===c.featured),...list.filter(p=>p.id!==c.featured)];});
+ const laundryTees=c=>{const list=itemsFor(c.id);return [...list.filter(p=>p.id===c.featured),...list.filter(p=>p.id!==c.featured)];};
+ // The tees the main hero tee steps through (arrows and the 8-second auto swap).
+ let heroTeeList=null;
+ const heroTees=()=>heroTeeList??=HERO_PLAN.flatMap(([id,mode])=>{const c=featured.find(x=>x.id===id);if(!c)return [];const list=laundryTees(c);return mode==='all'?list:list.slice(0,1);});
+ // The strip under the hero lists every tee of those Laundries, in the same order.
+ const heroSequence=()=>featured.flatMap(laundryTees);
  let selectedFilter='all',searchTerm='',selectedSort='featured';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const getProduct=id=>products.find(p=>p.id===id);
@@ -25,13 +31,11 @@
   return '<a class="collection-card" href="'+url(c)+'" data-theme="'+c.theme+'" style="--card-tint:'+c.tint+';--accent:'+c.accent+'"><div class="collection-visual">'+(c.image?image(c.thumbnail,c.name+' featured tee'):missing())+'<span class="card-open" aria-hidden="true">'+arrow()+'</span></div><div class="collection-card-info"><h3>'+esc(c.name)+'</h3><span>'+(count?count+' '+(count===1?'design':'designs'):'Coming soon')+'</span></div></a>';
  }).join('');}
  function cards(list){return list.flatMap(p=>p.collection==='custom'?p.colors.map(color=>({...p,thumbnail:color.thumbnail,color:color.label,cardColor:color.id})):p).map(p=>'<button type="button" class="product-card" data-product-id="'+p.id+'"'+(p.cardColor?' data-product-color="'+esc(p.cardColor)+'"':'')+' aria-label="Explore '+esc(p.name)+(p.cardColor?' '+esc(p.color):'')+' tee in 3D"><div class="product-art">'+image(p.thumbnail,p.name+' '+(p.cardColor?p.color+' ':'')+'oversized tee')+(p.seasonal?'<span class="product-tag">Seasonal</span>':'')+'<span class="product-3d-label" aria-hidden="true">Explore in 3D</span><span class="product-open" aria-hidden="true">+</span></div><div class="product-meta"><h2>'+esc(p.name)+'</h2><p class="product-price">'+price(p)+'</p><span>'+p.color+' · Oversized tee</span></div></button>').join('');}
- function featuredInfo(c,p){const n=featured.length,i=Math.max(0,featured.findIndex(x=>x.id===c.id));return '<p class="feature-laundry">'+esc(c.name)+(n>1?'<span class="feature-count"> · '+(i+1)+' / '+n+'</span>':'')+'</p><h2>'+esc(p.name)+'</h2><p class="feature-price">'+price(p)+'</p><p class="feature-spec">'+p.color+' / Oversized tee</p>';}
- // Hero strip: every tee except the Anime ones, moving continuously. The list is rendered twice so the loop is seamless.
- const STRIP_HIDDEN_CATEGORIES=['anime'];
+ function featuredInfo(c,p){const n=heroTees().length,i=active;return '<p class="feature-laundry">'+esc(c.name)+(n>1?'<span class="feature-count"> · '+(i+1)+' / '+n+'</span>':'')+'</p><h2>'+esc(p.name)+'</h2><p class="feature-price">'+price(p)+'</p><p class="feature-spec">'+p.color+' / Oversized tee</p>';}
+ // Hero strip: every hero tee, moving continuously. The list is rendered twice so the loop is seamless.
  let stopMarquee=()=>{};
  function heroMarquee(current){
-  const hidden=new Set(featured.filter(c=>STRIP_HIDDEN_CATEGORIES.includes(c.category?.id)).map(c=>c.id));
-  const seq=heroSequence().filter(p=>!hidden.has(p.collection));
+  const seq=heroSequence();
   const item=(p,copy)=>'<button type="button" data-hero-product="'+p.id+'" aria-pressed="'+(!copy&&p.id===current.id)+'"'+(copy?' tabindex="-1" aria-hidden="true"':' aria-label="Show '+esc(p.name)+'"')+'>'+image(p.thumbnail,'')+'<span>'+esc(p.name)+'</span></button>';
   return '<div class="hero-collections hero-marquee" role="group" aria-label="Choose a tee"><div class="hero-marquee-track">'+seq.map(p=>item(p,false)).join('')+seq.map(p=>item(p,true)).join('')+'</div></div>';
  }
@@ -122,7 +126,8 @@
   if(img.complete&&img.naturalWidth)apply();else img.addEventListener('load',apply,{once:true});
  }
  function renderHome(scroll=false){
-  const c=featured[active],p=(heroProductId&&getProduct(heroProductId)?.collection===c.id)?getProduct(heroProductId):getProduct(c.featured);
+  if(!heroTees().length)return;
+  const p=(heroProductId&&getProduct(heroProductId))||heroTees()[active],c=collections.find(x=>x.id===p.collection);
   main.innerHTML='<section class="hero" data-hero style="--hero-tint:'+c.tint+';--accent:'+c.accent+'"><div class="hero-intro" data-hero-copy><h1>Made to be worn.<br><em>Hard to ignore.</em></h1><p>Oversized tees.<br>Extraordinary characters.</p></div><div class="hero-studio" data-hero-item data-depth>'+heroOrbits()+'<div class="floor-shadow" aria-hidden="true"></div><button class="hero-step previous" data-hero-step="-1" aria-label="Previous tee">'+arrow('left')+chevron('left')+'</button><button class="hero-product" data-hero-collection="'+c.id+'" aria-label="Explore '+esc(c.name)+'"><div class="hero-depth" data-depth-layer><div class="hero-float" data-float>'+garment(p,'hero-main-image',true)+'</div></div></button><button class="hero-step next" data-hero-step="1" aria-label="Next tee">'+arrow()+chevron('right')+'</button></div><div class="feature-info" aria-live="polite">'+featuredInfo(c,p)+'</div><div class="hero-controls"><div class="selection-label">Featured Collections<span>Choose your rotation</span></div>'+heroMarquee(p)+'</div></section>';
   if(scroll) requestAnimationFrame(()=>document.querySelector('#collections')?.scrollIntoView({behavior:'instant'}));
   stopMarquee=window.CosmicMarquee?.init(main.querySelector('.hero-marquee'))||(()=>{});
@@ -143,15 +148,17 @@
    scheduleHeroAuto();
   },HERO_AUTO_MS);
  }
+ // A strip tee that isn't in the hero list (e.g. Mona Lifta) is shown, and the rotation carries on from its Laundry.
+ function heroIndexFor(prod){const tees=heroTees(),i=tees.findIndex(t=>t.id===prod.id);return i>=0?i:Math.max(0,tees.findIndex(t=>t.collection===prod.collection));}
  function stepHero(dir,auto=false){
   if(!auto)scheduleHeroAuto();
-  // The main tee steps through each Laundry's featured tee only (the strip below still lists every tee).
-  if(!featured.length)return;
+  if(!heroTees().length)return;
   selectHero(active+dir);
  }
  async function selectHero(index,productId){
-  active=(index+featured.length)%featured.length;
-  const c=featured[active],chosen=productId&&getProduct(productId),p=chosen&&chosen.collection===c.id?chosen:getProduct(c.featured),target=main.querySelector('.hero-product');
+  const tees=heroTees();
+  active=(index+tees.length)%tees.length;
+  const p=(productId&&getProduct(productId))||tees[active],c=collections.find(x=>x.id===p.collection),target=main.querySelector('.hero-product');
   heroProductId=p.id;
   if(!target)return;
   const current=++token;
@@ -954,7 +961,7 @@
   const heroTee=t.closest('[data-hero-collection]');if(heroTee){navigate(url({id:heroTee.dataset.heroCollection}));return;}
   const step=t.closest('[data-hero-step]');if(step){stepHero(Number(step.dataset.heroStep));return;}
   const select=t.closest('[data-hero-select]');if(select){selectHero(Number(select.dataset.heroSelect));return;}
-   const pick=t.closest('[data-hero-product]');if(pick){const prod=getProduct(pick.dataset.heroProduct);if(prod){scheduleHeroAuto();selectHero(featured.findIndex(c=>c.id===prod.collection),prod.id);}return;}
+   const pick=t.closest('[data-hero-product]');if(pick){const prod=getProduct(pick.dataset.heroProduct);if(prod){scheduleHeroAuto();selectHero(heroIndexFor(prod),prod.id);}return;}
   const cat=t.closest('[data-category-select]');if(cat){selectCategory(cat.dataset.categorySelect);return;}
   const customColor=t.closest('[data-custom-color]');if(customColor){
    const p=getProduct(customColor.dataset.customProduct),color=p?.colors.find(c=>c.id===customColor.dataset.customColor),target=main.querySelector('.category-garment');
