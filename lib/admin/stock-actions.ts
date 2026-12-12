@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { requireAdmin } from './auth';
 import { db, STOCK_COLORS, STOCK_SIZES } from './data';
 import { rpc, SupabaseRpcError } from '@/lib/supabase/rest';
@@ -23,6 +23,8 @@ async function change(lines: Record<string, unknown>[], note: string): Promise<n
   const changed = await rpc<number>(await db(), 'admin_change_blank_stock', { p: { by: admin.email, note, lines } });
   revalidatePath('/admin/analytics/stock');
   revalidatePath('/admin');
+  // The shop greys out sold-out sizes from the catalog, so show restocks there straight away.
+  updateTag('catalog');
   return changed;
 }
 
@@ -118,6 +120,7 @@ export async function untrackBlank(input: { color: string; size: string }): Prom
   try {
     const admin = await requireAdmin();
     await rpc<null>(await db(), 'admin_untrack_blank', { p_color: input.color, p_size: input.size, p_by: admin.email });
+    updateTag('catalog');
     revalidatePath('/admin/analytics/stock');
     revalidatePath('/admin');
     return { ok: true, message: `${input.color} ${input.size} is no longer counted.` };

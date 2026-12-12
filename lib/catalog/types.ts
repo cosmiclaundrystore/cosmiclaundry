@@ -37,4 +37,6 @@ export type CatalogData = {
   /** currency and region are the visitor's shopping region (region is absent only in the old static snapshot). */
   commerce: { mode: string; currency: string; checkoutUrl: string | null; region?: 'LK' | 'UK' | 'US' };
   featuredLabel: string;
+  /** Plain-tee colours and sizes that have run out, as "black|M". The tee popup greys these out. Absent = nothing sold out. */
+  soldOut?: string[];
 };

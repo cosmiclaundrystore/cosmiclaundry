@@ -70,6 +70,18 @@ async function fetchProductRows(url: string, key: string, region: RegionCode): P
   }
 }
 
+/** Plain-tee colours and sizes with none left ("black|M"). Untracked sizes (on_hand null) never sell out. */
+async function fetchSoldOut(url: string, key: string): Promise<string[]> {
+  try {
+    const rows = await fetchRows<{ color: string; size: string; on_hand: number | null }>(url, key, 'blank_stock?select=color,size,on_hand&on_hand=eq.0');
+    return rows.map((r) => `${r.color}|${r.size}`);
+  } catch (error) {
+    // Checkout still refuses sold-out sizes, so the shop can open without this.
+    console.warn('[catalog] Could not read blank_stock; showing every size as available.', error);
+    return [];
+  }
+}
+
 function withCategory(c: CatalogCollection): CatalogCollection {
   const category = categoryOf(c.id);
   return category ? { ...c, category: { id: category.id, name: category.name } } : c;
@@ -86,13 +98,14 @@ export async function loadCatalog(region: RegionCode = DEFAULT_REGION): Promise<
     return { ...catalogSnapshot, collections: catalogSnapshot.collections.map(withCategory), products, commerce: commerceSettings(region) };
   }
 
-  const [collectionRows, productRows] = await Promise.all([
+  const [collectionRows, productRows, soldOut] = await Promise.all([
     fetchRows<CollectionRow>(
       url,
       key,
       'collections?select=id,name,short_name,tagline,description,featured_product_id,tint,accent,theme,show_on_home&order=sort_order.asc,id.asc',
     ),
     fetchProductRows(url, key, region),
+    fetchSoldOut(url, key),
   ]);
 
   const collectionIds = new Set(collectionRows.map((c) => c.id));
@@ -131,5 +144,6 @@ export async function loadCatalog(region: RegionCode = DEFAULT_REGION): Promise<
     products,
     commerce: commerceSettings(region),
     featuredLabel: catalogSnapshot.featuredLabel,
+    ...(soldOut.length ? { soldOut } : {}),
   };
 }

@@ -122,6 +122,23 @@
     return { ...product, id: String(product.id), colors, sizes, sizesConfirmed: Array.isArray(product.sizes) && product.sizes.length > 0 && product.sizesConfirmed === true };
   }
 
+  // Plain tees that have run out ("black|M"), from /catalog.js. Every design prints on the same plain tees.
+  function soldOut(color, size) { const list = window.CosmicCatalog?.soldOut; return Array.isArray(list) && list.includes(`${color}|${size}`); }
+  function colorSoldOut(product, color) { return product.sizes.every((size) => soldOut(color, size)); }
+  // After a colour change, grey out the sizes that colour has run out of (and drop a size choice that ran out).
+  function updateSizeStock() {
+    productDialog.querySelectorAll('.cl-size-option').forEach((label) => {
+      const input = label.querySelector('input');
+      const out = soldOut(state.color, input.value);
+      label.classList.toggle('is-sold-out', out);
+      input.disabled = out;
+      if (out) input.checked = false;
+      const note = label.querySelector('.cl-sr-only');
+      if (out && !note) label.querySelector('span').insertAdjacentHTML('beforeend', '<span class="cl-sr-only"> (sold out)</span>');
+      if (!out && note) note.remove();
+    });
+  }
+
   function itemKey(item) { return JSON.stringify([item.id, item.color, item.size, item.design?.id || '']); }
   function count() { return state.bag.reduce((sum, item) => sum + item.quantity, 0); }
   function imageFor(product, colorId) { return product.colors.find((color) => color.id === colorId)?.image || product.detailImage || product.image; }
@@ -246,6 +263,7 @@
         const product = state.products.get(state.current);
         setProductView(state.view);
         productDialog.querySelector('[data-cl-current-color]').textContent = colorFor(product, state.color);
+        updateSizeStock();
       }
       if (event.target.name === 'cl-size') productDialog.querySelector('[data-cl-size-error]').hidden = true;
       if (event.target.matches('[data-cl-design-file]') && event.target.files?.[0]) uploadDesign(event.target.files[0]);
@@ -334,9 +352,11 @@
     state.current = product.id;
     state.view = 'front';
     const requestedColor = selectedItem?.color || trigger?.dataset.productColor;
-    state.color = product.colors.some((color) => color.id === requestedColor) ? requestedColor : product.colors[0].id;
-    const colors = product.colors.map((color) => `<label class="cl-color-option"><input type="radio" name="cl-color" value="${escape(color.id)}" ${color.id === state.color ? 'checked' : ''}><span>${escape(color.label)}</span></label>`).join('');
-    const sizes = product.sizes.map((size) => `<label class="cl-size-option"><input type="radio" name="cl-size" value="${escape(size)}" ${selectedItem?.size === size ? 'checked' : ''}><span>${escape(size)}</span></label>`).join('');
+    const firstInStock = product.colors.find((color) => !colorSoldOut(product, color.id)) || product.colors[0];
+    state.color = product.colors.some((color) => color.id === requestedColor) && !colorSoldOut(product, requestedColor) ? requestedColor : firstInStock.id;
+    const allSoldOut = product.colors.every((color) => colorSoldOut(product, color.id));
+    const colors = product.colors.map((color) => { const out = colorSoldOut(product, color.id); return `<label class="cl-color-option${out ? ' is-sold-out' : ''}"><input type="radio" name="cl-color" value="${escape(color.id)}" ${color.id === state.color ? 'checked' : ''} ${out ? 'disabled' : ''}><span>${escape(color.label)}${out ? '<span class="cl-sr-only"> (sold out)</span>' : ''}</span></label>`; }).join('');
+    const sizes = product.sizes.map((size) => { const out = soldOut(state.color, size); return `<label class="cl-size-option${out ? ' is-sold-out' : ''}"><input type="radio" name="cl-size" value="${escape(size)}" ${selectedItem?.size === size && !out ? 'checked' : ''} ${out ? 'disabled' : ''}><span>${escape(size)}${out ? '<span class="cl-sr-only"> (sold out)</span>' : ''}</span></label>`; }).join('');
     productDialog.querySelector('.cl-product-shell').innerHTML = `
       <button type="button" class="cl-icon-button cl-product-close" data-cl-close aria-label="Close product">${closeIcon}</button>
       <div class="cl-product-stage">
@@ -354,9 +374,9 @@
         <p class="cl-description">${escape(product.description || 'A familiar character. A completely different attitude. Make this oversized tee part of your rotation.')}</p>
         <form class="cl-product-form" novalidate>
           <fieldset class="cl-fieldset"><legend>Pictured color <span class="cl-selected-color" data-cl-current-color>${escape(colorFor(product, state.color))}</span></legend><div class="cl-color-options">${colors}</div></fieldset>
-          <fieldset class="cl-fieldset" aria-describedby="cl-size-note cl-size-error"><legend>${product.sizesConfirmed ? 'Size' : 'Preferred size'}</legend><div class="cl-size-options">${sizes}</div><p id="cl-size-error" class="cl-form-error" data-cl-size-error hidden>Please choose your preferred size.</p><p id="cl-size-note" class="cl-field-note">${product.sizesConfirmed ? 'Choose a size for your selection.' : 'Preference only. Available sizes and garment measurements are not confirmed.'}</p><details class="cl-size-guidance"><summary>Fit &amp; Size Guidance</summary><img class="cl-size-chart" src="/assets/size-chart.png" alt="Oversized T-shirt size chart in inches. S: chest width 23.5, length 26. M: chest width 25, length 27. L: chest width 26.5, length 28. XL: chest width 28, length 29. Chest width is measured flat, armpit to armpit." width="1122" height="1402" loading="lazy" decoding="async"></details><details class="cl-size-guidance cl-care"><summary>Washing Instructions</summary><ul class="cl-care-list"><li>Hand wash only. Turn your T-shirt inside out and wash gently in cold water (30°C or below) with a mild detergent. Machine washing can stretch the fabric and cause the print to crack.</li><li>Wash dark colours separately. Avoid bleach, and don’t scrub the print or wring the shirt.</li><li>Lay flat to dry in the shade. Do not tumble dry or dry clean.</li><li>Iron inside out on low heat. Never iron directly over the print.</li></ul></details></fieldset>
+          <fieldset class="cl-fieldset" aria-describedby="cl-size-note cl-size-error"><legend>${product.sizesConfirmed ? 'Size' : 'Preferred size'}</legend><div class="cl-size-options">${sizes}</div><p id="cl-size-error" class="cl-form-error" data-cl-size-error hidden>Please choose your preferred size.</p><p id="cl-size-note" class="cl-field-note">${allSoldOut ? 'This tee is sold out for now. Check back soon.' : product.colors.some((color) => product.sizes.some((size) => soldOut(color.id, size))) ? 'Greyed-out options are sold out.' : product.sizesConfirmed ? 'Choose a size for your selection.' : 'Preference only. Available sizes and garment measurements are not confirmed.'}</p><details class="cl-size-guidance"><summary>Fit &amp; Size Guidance</summary><img class="cl-size-chart" src="/assets/size-chart.png" alt="Oversized T-shirt size chart in inches. S: chest width 23.5, length 26. M: chest width 25, length 27. L: chest width 26.5, length 28. XL: chest width 28, length 29. Chest width is measured flat, armpit to armpit." width="1122" height="1402" loading="lazy" decoding="async"></details><details class="cl-size-guidance cl-care"><summary>Washing Instructions</summary><ul class="cl-care-list"><li>Hand wash only. Turn your T-shirt inside out and wash gently in cold water (30°C or below) with a mild detergent. Machine washing can stretch the fabric and cause the print to crack.</li><li>Wash dark colours separately. Avoid bleach, and don’t scrub the print or wring the shirt.</li><li>Lay flat to dry in the shade. Do not tumble dry or dry clean.</li><li>Iron inside out on low heat. Never iron directly over the print.</li></ul></details></fieldset>
           ${needsDesign(product) ? designField(selectedItem) : ''}
-          <div class="cl-add-row"><div class="cl-qty-field"><span class="cl-qty-label" id="cl-qty-label">Quantity</span><div class="cl-qty" role="group" aria-labelledby="cl-qty-label"><button type="button" data-cl-qty="-1" aria-label="Decrease quantity" disabled>−</button><input type="number" name="cl-quantity" min="1" max="99" step="1" inputmode="numeric" value="1" required aria-label="Quantity"><button type="button" data-cl-qty="1" aria-label="Increase quantity">+</button></div></div><button class="cl-button cl-button-primary" type="submit">Add to laundry basket ${arrowIcon}</button></div>
+          <div class="cl-add-row"><div class="cl-qty-field"><span class="cl-qty-label" id="cl-qty-label">Quantity</span><div class="cl-qty" role="group" aria-labelledby="cl-qty-label"><button type="button" data-cl-qty="-1" aria-label="Decrease quantity" disabled>−</button><input type="number" name="cl-quantity" min="1" max="99" step="1" inputmode="numeric" value="1" required aria-label="Quantity"><button type="button" data-cl-qty="1" aria-label="Increase quantity">+</button></div></div>${allSoldOut ? '<button class="cl-button cl-button-primary" type="submit" disabled>Sold out</button>' : `<button class="cl-button cl-button-primary" type="submit">Add to laundry basket ${arrowIcon}</button>`}</div>
         </form>
         <div class="cl-sr-only" data-cl-live aria-live="polite" aria-atomic="true"></div>
       </div>`;
@@ -465,7 +485,7 @@
     if (!product) return;
     const data = new FormData(event.target);
     const size = data.get('cl-size');
-    if (!product.sizes.includes(size)) {
+    if (!product.sizes.includes(size) || soldOut(state.color, size)) {
       const error = productDialog.querySelector('[data-cl-size-error]');
       error.hidden = false;
       productDialog.querySelector('[name="cl-size"]')?.focus();

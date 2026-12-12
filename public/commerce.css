@@ -64,6 +64,11 @@
 .cl-color-option:hover span, .cl-size-option:hover span { border-color: #a6a6a6; }
 .cl-color-option input:checked + span, .cl-size-option input:checked + span { color: white; background: var(--cl-ink); border-color: var(--cl-ink); }
 .cl-color-option input:focus-visible + span, .cl-size-option input:focus-visible + span { outline: 2px solid var(--cl-accent); outline-offset: 3px; }
+/* Sold out: greyed and struck through, can't be picked. */
+.cl-color-option.is-sold-out, .cl-size-option.is-sold-out { cursor: not-allowed; }
+.cl-color-option.is-sold-out > span, .cl-size-option.is-sold-out > span { color: #9a9a9a; background: transparent; border-color: var(--cl-border); border-style: dashed; text-decoration: line-through; opacity: .55; }
+.cl-color-option.is-sold-out:hover > span, .cl-size-option.is-sold-out:hover > span { border-color: var(--cl-border); }
+.cl-button[disabled] { opacity: .45; cursor: not-allowed; }
 .cl-field-note, .cl-product-note { color: var(--cl-muted); font-size: 11px; line-height: 1.6; }
 .cl-field-note { margin-top: 10px !important; }
 .cl-size-guidance { margin-top: 8px; color: var(--cl-muted); font-size: 12px; line-height: 1.65; }
