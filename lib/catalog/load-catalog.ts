@@ -41,6 +41,7 @@ type ProductRow = {
   default_color: 'black' | 'white';
   description: string;
   image_base?: string | null;
+  is_seasonal?: boolean;
   product_prices: { amount_minor: number }[];
 };
 
@@ -62,9 +63,9 @@ const productsPath = (fields: string, region: RegionCode) =>
 /** Products with their photo location. Until the admin migration (products.image_base) is applied, reads without it. */
 async function fetchProductRows(url: string, key: string, region: RegionCode): Promise<ProductRow[]> {
   try {
-    return await fetchRows<ProductRow>(url, key, productsPath(`${PRODUCT_FIELDS},image_base`, region));
+    return await fetchRows<ProductRow>(url, key, productsPath(`${PRODUCT_FIELDS},image_base,is_seasonal`, region));
   } catch (error) {
-    if (!String(error).includes('image_base')) throw error;
+    if (!/image_base|is_seasonal/.test(String(error))) throw error;
     return fetchRows<ProductRow>(url, key, productsPath(PRODUCT_FIELDS, region));
   }
 }
@@ -105,6 +106,7 @@ export async function loadCatalog(region: RegionCode = DEFAULT_REGION): Promise<
       description: p.description,
       price: p.product_prices[0] ? p.product_prices[0].amount_minor / MINOR_UNITS_PER_MAJOR : null,
       ...(p.image_base ? { imageBase: p.image_base } : {}),
+      ...(p.is_seasonal ? { seasonal: true as const } : {}),
     }));
 
   const collections: CatalogCollection[] = collectionRows.map((c) => ({

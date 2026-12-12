@@ -348,6 +348,7 @@
       </div>
       <div class="cl-product-content">
         ${typeof state.config.onCollectionChange === 'function' ? `<button class="cl-collection-link" type="button" data-cl-collection>${escape(collectionName(product))}</button>` : `<p class="cl-collection-label">${escape(collectionName(product))}</p>`}
+        ${product.seasonal ? '<span class="cl-product-tag">Seasonal</span>' : ''}
         <h2 id="cl-product-title" tabindex="-1" data-cl-heading>${escape(product.name)}</h2>
         <p class="cl-price">${escape(priceText(product))}</p>
         <p class="cl-description">${escape(product.description || 'A familiar character. A completely different attitude. Make this oversized tee part of your rotation.')}</p>

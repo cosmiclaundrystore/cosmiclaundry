@@ -20,7 +20,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: P
         isNew
         collections={collections}
         values={{
-          id: '', name: '', description: '', collection_id: sp.collection ?? '', default_color: 'black', sort_order: 0, is_active: true,
+          id: '', name: '', description: '', collection_id: sp.collection ?? '', default_color: 'black', sort_order: 0, is_active: true, is_seasonal: false,
           prices: { LK: '3499', UK: '19.99', US: '24.99' }, stock: {}, photos: { black: null, white: null },
         }}
       />

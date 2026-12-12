@@ -12,6 +12,7 @@ export type ProductFormValues = {
   default_color: 'black' | 'white';
   sort_order: number;
   is_active: boolean;
+  is_seasonal: boolean;
   prices: Record<string, string>;
   stock: Record<string, Record<string, string>>;
   photos: { black: string | null; white: string | null };
@@ -119,6 +120,10 @@ export function ProductForm({ isNew, values, collections }: {
             <label className="a-check">
               <input type="checkbox" name="is_active" defaultChecked={values.is_active} />
               Show on the shop
+            </label>
+            <label className="a-check">
+              <input type="checkbox" name="is_seasonal" defaultChecked={values.is_seasonal} />
+              Seasonal (shows a “Seasonal” tag on the shop)
             </label>
           </section>
 

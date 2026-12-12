@@ -27,6 +27,8 @@ export type CatalogProduct = {
   price: number | null;
   /** Present only for tees whose photos were uploaded in the admin: Storage URL prefix, e.g. ".../product-images/<id>/<version>". */
   imageBase?: string;
+  /** Present (true) only for tees ticked Seasonal in the admin: the shop shows a "Seasonal" tag. */
+  seasonal?: true;
 };
 
 export type CatalogData = {

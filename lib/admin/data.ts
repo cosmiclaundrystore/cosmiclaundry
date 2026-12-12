@@ -255,13 +255,14 @@ export async function listProducts(f: { collection?: string; q?: string; show?: 
 
 export type ProductDetail = Omit<ProductListRow, 'product_colors'> & {
   description: string;
+  is_seasonal: boolean;
   product_colors: { color: string; product_variants: { size: string; stock: number | null }[] }[];
 };
 
 export async function getProduct(id: string): Promise<ProductDetail | null> {
   const rows = await restGet<ProductDetail>(
     await db(),
-    `products?select=id,name,collection_id,default_color,is_active,sort_order,image_base,description,` +
+    `products?select=id,name,collection_id,default_color,is_active,is_seasonal,sort_order,image_base,description,` +
       `product_prices(region_code,amount_minor),product_colors(color,product_variants(size,stock))&id=eq.${enc(id)}`,
   );
   return rows[0] ?? null;
@@ -276,6 +277,7 @@ export type SaveProductInput = {
   default_color: 'black' | 'white';
   sort_order: number;
   is_active: boolean;
+  is_seasonal: boolean;
   image_base?: string;
   prices: Partial<Record<RegionCode, number | null>>;
   stock: Record<string, Record<string, number | null>>;

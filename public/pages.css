@@ -420,3 +420,24 @@ a.contact-line:hover .contact-line-arrow { transform: translate(3px, -3px); colo
   .about-hero-copy > *, .about-orbits, .about-orbits span, .about-orbits span::before, .about-logo, .about-dot, .about-marquee-track, .about-sign-orbit span::before, .contact-hero > * { animation: none !important; }
   .about-label { transition: none; }
 }
+
+/* "Seasonal" tag (tees ticked Seasonal in the admin): the same ink-on-paper chip as the selected filter. */
+.product-tag,
+.cl-product-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: #20201e;
+  color: #faf9f6;
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.product-art > .product-tag { position: absolute; top: 14px; left: 14px; z-index: 2; }
+.cl-product-tag { margin-left: 10px; vertical-align: 1px; }
+@media (max-width: 650px) {
+  .product-art > .product-tag { top: 9px; left: 9px; padding: 4px 7px; font-size: 9px; }
+}

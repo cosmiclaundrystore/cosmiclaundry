@@ -264,6 +264,7 @@ export async function saveProductForm(_: FormState, fd: FormData): Promise<FormS
     await saveProduct({
       id, is_new: isNew, collection_id: collectionId, name, description: text(fd, 'description', 1000),
       default_color: defaultColor as 'black' | 'white', sort_order: sortOrder, is_active: fd.get('is_active') === 'on',
+      is_seasonal: fd.get('is_seasonal') === 'on',
       ...(imageBase ? { image_base: imageBase } : {}), prices, stock,
     });
   } catch (error) {
