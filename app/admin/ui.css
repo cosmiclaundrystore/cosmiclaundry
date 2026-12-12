@@ -1,0 +1,118 @@
+/*
+ * shadcn/ui for the admin, themed to match admin.css (black on white, thin grey lines, Space Grotesk).
+ * Loaded only by the admin's root layout, so the shop never sees it.
+ *
+ * Tailwind's preflight (its global reset) is left out on purpose: it would restyle the existing admin pages.
+ * Instead, the small reset shadcn components rely on is applied only inside `.ui` (the new pages) and to
+ * shadcn's own elements (they all carry data-slot), which covers dialogs and menus rendered outside `.ui`.
+ */
+/* Layer order first, so the scoped reset (base) sits under Tailwind's utilities. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "tw-animate-css";
+
+@source "../../components/ui";
+@source "../../components/admin";
+@source "./";
+
+:root {
+  --radius: 0.625rem;
+  --background: #fff;
+  --foreground: #000;
+  --card: #fff;
+  --card-foreground: #000;
+  --popover: #fff;
+  --popover-foreground: #000;
+  --primary: #000;
+  --primary-foreground: #fff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #000;
+  --muted: #f5f5f5;
+  --muted-foreground: #5f5f5f;
+  --accent: #f5f5f5;
+  --accent-foreground: #000;
+  --destructive: #a02b2b;
+  --border: #e3e3e3;
+  --input: #e3e3e3;
+  --ring: #000;
+  --good: #1d6b3a;
+  --good-bg: #e9f5ee;
+  --warn: #8a5a00;
+  --warn-bg: #fdf3dd;
+  --bad: #a02b2b;
+  --bad-bg: #fbeaea;
+  /* Charts: black and greys first (the brand), then two quiet accents for a third or fourth series. */
+  --chart-1: #000;
+  --chart-2: #8d8d8d;
+  --chart-3: #c9c9c9;
+  --chart-4: #1d6b3a;
+  --chart-5: #8a5a00;
+}
+
+@theme inline {
+  --font-sans: 'Space Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-good: var(--good);
+  --color-good-bg: var(--good-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+/* The parts of Tailwind's preflight that shadcn components need, scoped to the new pages and shadcn elements. */
+@layer base {
+  :where(.ui, .ui *, [data-slot], [data-slot] *),
+  :where(.ui, .ui *, [data-slot], [data-slot] *)::before,
+  :where(.ui, .ui *, [data-slot], [data-slot] *)::after {
+    box-sizing: border-box;
+    border: 0 solid var(--border);
+  }
+  :where(.ui a, a[data-slot]) { color: inherit; }
+  :where(.ui) :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) { margin: 0; }
+  :where(.ui) :where(ul, ol) { list-style: none; padding: 0; }
+  :where(.ui, [data-slot]) :where(button, input, select, textarea),
+  :where(button, input, select, textarea)[data-slot] {
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+  }
+  :where(.ui, [data-slot]) :where(button, [role="button"]), :where(button)[data-slot] { cursor: pointer; }
+  :where(.ui, [data-slot]) :where(table) { border-collapse: collapse; }
+  :where(.ui, [data-slot]) :where(svg) { display: block; vertical-align: middle; }
+  :where(.ui, [data-slot]) :where(input::placeholder) { color: var(--a-faint, #8d8d8d); }
+  :where([data-slot]) { outline-color: color-mix(in oklab, var(--ring) 50%, transparent); }
+  /* Number fields without spinners: the stock grids are typed into, not clicked. */
+  .ui input[type="number"]::-webkit-inner-spin-button, [data-slot] input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .ui input[type="number"], [data-slot] input[type="number"] { -moz-appearance: textfield; }
+}

@@ -199,9 +199,10 @@ export async function overview() {
     ),
     restGet<{ number: string }>(await db(), 'orders?select=number&status=in.(paid,fulfilled)&fulfillment_status=in.(unfulfilled,packed)&limit=1000'),
     restGet<{ number: string }>(await db(), `orders?select=number&status=eq.pending&created_at=gte.${enc(new Date(Date.now() - 2 * 864e5).toISOString())}&limit=1000`),
-    restGet<{ product_id: string; color: string; size: string; stock: number; product_colors: { products: { name: string; is_active: boolean } } }>(
-      await await db(), `product_variants?select=product_id,color,size,stock,product_colors(products(name,is_active))&stock=lte.${LOW_STOCK}&is_active=eq.true&order=stock.asc,product_id.asc&limit=100`,
-    ),
+    // Plain tees (by colour and size) at or below their alert level. Sizes without a count aren't tracked.
+    restGet<{ color: string; size: string; on_hand: number; low_level: number }>(
+      await db(), 'blank_stock?select=color,size,on_hand,low_level&on_hand=not.is.null&order=on_hand.asc,color.asc&limit=100',
+    ).then((rows) => rows.filter((r) => r.on_hand <= r.low_level)),
     listOrders({ page: 1 }).then((r) => r.rows.slice(0, 8)),
   ]);
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { countNewMessages, LOW_STOCK, overview, type SalesTotals, regionMismatch } from '@/lib/admin/data';
+import { countNewMessages, overview, type SalesTotals, regionMismatch } from '@/lib/admin/data';
 import type { Currency } from '@/lib/checkout/shared';
 import { money, rowClass, StatusBadge, when } from './ui';
 import { requireAdmin } from '@/lib/admin/auth';
@@ -92,19 +92,21 @@ export default async function OverviewPage() {
         </section>
 
         <section>
-          <h2 className="a-h2">Low stock <span className="a-muted a-small">({LOW_STOCK} or fewer left)</span></h2>
+          <div className="a-head" style={{ marginBottom: 12 }}>
+            <h2 className="a-h2" style={{ margin: 0 }}>Plain tees running low</h2>
+            <Link className="a-btn ghost small" href="/admin/analytics/stock">Stock</Link>
+          </div>
           <div className="a-table-wrap">
             {data.lowStock.length === 0 ? (
-              <p className="a-empty">Nothing is running low. Stock is only tracked for sizes where you’ve entered a number.</p>
+              <p className="a-empty">Nothing is running low. Only sizes you’ve counted on the Stock page are tracked.</p>
             ) : (
               <table className="a-table">
-                <thead><tr><th>Tee</th><th>Variant</th><th className="num">Left</th></tr></thead>
+                <thead><tr><th>Plain tee</th><th className="num">Left</th></tr></thead>
                 <tbody>
                   {data.lowStock.map((v) => (
-                    <tr key={`${v.product_id}-${v.color}-${v.size}`}>
-                      <td><Link className="row-link" href={`/admin/products/${v.product_id}`}>{v.product_colors.products.name}</Link></td>
-                      <td className="a-muted" style={{ textTransform: 'capitalize' }}>{v.color} · {v.size}</td>
-                      <td className="num"><span className={`a-badge ${v.stock === 0 ? 'out' : 'low'}`}>{v.stock === 0 ? 'Sold out' : v.stock}</span></td>
+                    <tr key={`${v.color}-${v.size}`}>
+                      <td><Link className="row-link" href="/admin/analytics/stock" style={{ textTransform: 'capitalize' }}>{v.color} · {v.size}</Link></td>
+                      <td className="num"><span className={`a-badge ${v.on_hand === 0 ? 'out' : 'low'}`}>{v.on_hand === 0 ? 'Out' : v.on_hand}</span></td>
                     </tr>
                   ))}
                 </tbody>

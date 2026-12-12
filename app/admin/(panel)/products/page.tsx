@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { listCollections, listProducts, LOW_STOCK, productImage } from '@/lib/admin/data';
+import { listCollections, listProducts, productImage } from '@/lib/admin/data';
 import { money } from '../ui';
 
 export const metadata: Metadata = { title: 'Products' };
@@ -43,28 +43,17 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         ) : (
           <table className="a-table">
             <thead>
-              <tr><th></th><th>Tee</th><th className="a-hide-sm">Laundry</th><th className="num">Price (LK)</th><th>Stock</th><th>On the shop</th></tr>
+              <tr><th></th><th>Tee</th><th className="a-hide-sm">Laundry</th><th className="num">Price (LK)</th><th>On the shop</th></tr>
             </thead>
             <tbody>
               {products.map((p) => {
                 const lk = p.product_prices.find((x) => x.region_code === 'LK');
-                const tracked = p.product_colors.flatMap((c) => c.product_variants).filter((v) => v.stock !== null) as { stock: number }[];
-                const total = tracked.reduce((n, v) => n + v.stock, 0);
-                const low = tracked.filter((v) => v.stock <= LOW_STOCK).length;
                 return (
                   <tr key={p.id}>
                     <td style={{ width: 60 }}><img className="a-thumb" src={productImage(p)} alt="" loading="lazy" /></td>
                     <td><Link className="row-link" href={`/admin/products/${p.id}`}>{p.name}</Link><div className="a-small a-muted">{p.id}</div></td>
                     <td className="a-hide-sm">{laundry.get(p.collection_id) ?? p.collection_id}</td>
                     <td className="num">{lk ? money(lk.amount_minor, 'LKR') : <span className="a-muted">Not set</span>}</td>
-                    <td>
-                      {tracked.length === 0 ? <span className="a-muted">Not tracked</span> : (
-                        <>
-                          {total} in stock
-                          {low > 0 && <> <span className="a-badge low">{low} low</span></>}
-                        </>
-                      )}
-                    </td>
                     <td><span className={`a-badge ${p.is_active ? 'live' : ''}`}>{p.is_active ? 'Live' : 'Hidden'}</span></td>
                   </tr>
                 );

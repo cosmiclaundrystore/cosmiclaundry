@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './admin.css';
+import './ui.css';
 
 export const metadata: Metadata = {
   title: { default: 'Admin · Cosmic Laundry', template: '%s · Admin · Cosmic Laundry' },

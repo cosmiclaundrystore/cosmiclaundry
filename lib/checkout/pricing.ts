@@ -77,7 +77,7 @@ async function loadEntries(ids: string[], region: RegionCode): Promise<{ entries
   }
 
   const idList = ids.map((id) => `"${id}"`).join(',');
-  const [rows, rates] = await Promise.all([
+  const [rows, rates, blanks] = await Promise.all([
     restGet<ProductRow>(
       target,
       `products?select=id,name,collection_id,product_prices(amount_minor),product_colors(color,product_variants(size,stock,is_active))&id=in.(${idList})&product_prices.region_code=eq.${region}`,
@@ -88,7 +88,13 @@ async function loadEntries(ids: string[], region: RegionCode): Promise<{ entries
       const minor = FALLBACK_SHIPPING_MINOR[region];
       return minor === undefined ? [] : [{ amount_minor: minor, label: 'Delivery' }];
     }),
+    // Plain tees left per colour and size (null = not counted, sells without limit). Every design prints on these.
+    restGet<{ color: string; size: string; on_hand: number | null }>(target, 'blank_stock?select=color,size,on_hand').catch((error) => {
+      console.warn('[checkout] Could not read blank_stock; selling without a stock limit.', error);
+      return [];
+    }),
   ]);
+  const blankLeft = new Map(blanks.map((b) => [`${b.color}|${b.size}`, b.on_hand]));
   const entries = new Map<string, CatalogEntry>();
   for (const row of rows) {
     entries.set(row.id, {
@@ -96,7 +102,7 @@ async function loadEntries(ids: string[], region: RegionCode): Promise<{ entries
       needsDesign: row.collection_id === 'custom',
       priceMinor: row.product_prices[0]?.amount_minor ?? null,
       variants: row.product_colors.flatMap((c) =>
-        c.product_variants.filter((v) => v.is_active).map(({ size, stock }) => ({ color: c.color, size, stock })),
+        c.product_variants.filter((v) => v.is_active).map(({ size }) => ({ color: c.color, size, stock: blankLeft.get(`${c.color}|${size}`) ?? null })),
       ),
     });
   }
@@ -113,13 +119,17 @@ export async function priceBasket(items: BasketItem[], region: RegionCode, optio
 
   const lines: PricedLine[] = [];
   const problems: Quote['problems'] = [];
+  // Different designs in the same colour and size share the same plain tees, so their quantities add up.
+  const taken = new Map<string, number>();
   for (const item of items) {
     const entry = entries.get(item.id);
     const variant = entry?.variants.find((v) => v.color === item.color && v.size === item.size);
     if (!entry || !variant) { problems.push({ ...pick(item), reason: 'unavailable' }); continue; }
     if (entry.priceMinor === null) { problems.push({ ...pick(item), reason: 'no_price' }); continue; }
-    if (variant.stock !== null && variant.stock < item.quantity) { problems.push({ ...pick(item), reason: 'out_of_stock' }); continue; }
+    const blankKey = `${item.color}|${item.size}`;
+    if (variant.stock !== null && variant.stock - (taken.get(blankKey) ?? 0) < item.quantity) { problems.push({ ...pick(item), reason: 'out_of_stock' }); continue; }
     if (entry.needsDesign && !item.design) { problems.push({ ...pick(item), reason: 'design_missing' }); continue; }
+    taken.set(blankKey, (taken.get(blankKey) ?? 0) + item.quantity);
     lines.push({
       id: item.id,
       name: entry.name,

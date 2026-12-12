@@ -1,6 +1,7 @@
 'use client';
 
 import { startTransition, useActionState, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { saveProductForm } from '@/lib/admin/actions';
 import { CHECKOUT_REGIONS, MULTI_REGION } from '@/lib/checkout/shared';
 
@@ -24,7 +25,6 @@ const REGIONS = [
   { code: 'UK', label: 'UK (GBP)', hint: 'e.g. 19.99' },
   { code: 'US', label: 'US (USD)', hint: 'e.g. 24.99' },
 ].filter((r) => (CHECKOUT_REGIONS as readonly string[]).includes(r.code));
-const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 const COLORS = ['black', 'white'] as const;
 
 /** Shrinks a photo in the browser (max 2000px, WebP) so uploads stay small. Keeps transparency. */
@@ -143,26 +143,9 @@ export function ProductForm({ isNew, values, collections }: {
 
           <section className="a-card a-form">
             <h2 className="a-h2" style={{ margin: 0 }}>Stock</h2>
-            <div style={{ overflowX: 'auto' }}>
-              <table className="a-stock">
-                <thead><tr><th>Colour</th>{SIZES.map((s) => <th key={s}>{s}</th>)}</tr></thead>
-                <tbody>
-                  {COLORS.map((c) => (
-                    <tr key={c}>
-                      <td>{c}</td>
-                      {SIZES.map((s) => (
-                        <td key={s}>
-                          <input name={`stock_${c}_${s}`} inputMode="numeric" defaultValue={values.stock[c]?.[s] ?? ''}
-                            aria-label={`${c} ${s} stock`} className={fe[`stock_${c}_${s}`] ? 'invalid' : ''} placeholder="—" />
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
             <p className="a-hint" style={{ margin: 0 }}>
-              Leave a box empty to not track that size. Numbers go down automatically when an order is paid.
+              Tees are printed on plain black and white tees, so stock is counted per colour and size for every design together.{' '}
+              <Link href="/admin/analytics/stock">Manage plain-tee stock →</Link>
             </p>
           </section>
         </div>

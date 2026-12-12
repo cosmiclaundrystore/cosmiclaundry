@@ -228,17 +228,9 @@ export async function saveProductForm(_: FormState, fd: FormData): Promise<FormS
   }
   if (prices.LK == null) errors.price_LK = 'Sri Lanka needs a price (the shop shows LKR).';
 
+  // Every colour and size is offered. Stock is counted on plain tees (blank_stock), not per design, so these stay untracked.
   const stock: SaveProductInput['stock'] = {};
-  for (const color of STOCK_COLORS) {
-    stock[color] = {};
-    for (const size of STOCK_SIZES) {
-      const raw = text(fd, `stock_${color}_${size}`, 6);
-      if (!raw) { stock[color][size] = null; continue; }
-      const n = Number(raw);
-      if (!Number.isInteger(n) || n < 0 || n > 99999) errors[`stock_${color}_${size}`] = 'Whole number';
-      else stock[color][size] = n;
-    }
-  }
+  for (const color of STOCK_COLORS) stock[color] = Object.fromEntries(STOCK_SIZES.map((size) => [size, null]));
 
   const black = fd.get('photo_black');
   const white = fd.get('photo_white');
