@@ -1,0 +1,485 @@
+{
+  "batch": "archive",
+  "source": "archive.zip",
+  "collections": [
+    {
+      "id": "claude",
+      "name": "Claude Laundry",
+      "short": "Claude",
+      "tagline": "Prompted. Not supervised.",
+      "description": "Business plans, therapy and 3am prompts, all handled by Claude. Eleven tees for people who are absolutely right.",
+      "featured": "claude-absolutely-right",
+      "tint": "#142d49",
+      "accent": "#6b6b6b",
+      "theme": "claude",
+      "products": [
+        {
+          "id": "claude-absolutely-right",
+          "name": "Absolutely Right",
+          "description": "Absolutely Right, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "seasonal": false,
+          "images": {
+            "black": "Claude/Black Tees/Absolutely Right.png",
+            "white": "Claude/White Tees (1)/Absolutely Right.png"
+          }
+        },
+        {
+          "id": "claude-business-plan",
+          "name": "Business Plan",
+          "description": "Business Plan, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "seasonal": false,
+          "images": {
+            "black": "Claude/Black Tees/Business Plan.png",
+            "white": "Claude/White Tees (1)/Business Plan.png"
+          }
+        },
+        {
+          "id": "claude-max",
+          "name": "Claude Max",
+          "description": "Claude Max, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "seasonal": false,
+          "images": {
+            "black": "Claude/Black Tees/Claude Max.png",
+            "white": "Claude/White Tees (1)/Claude Max.png"
+          }
+        },
+        {
+          "id": "claude-executive-roster",
+          "name": "Executive Roster",
+          "description": "Executive Roster, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "seasonal": false,
+          "images": {
+            "black": "Claude/Black Tees/Executive Roster.png",
+            "white": "Claude/White Tees (1)/Executive Roster.png"
+          }
+        },
+        {
+          "id": "claude-full-stack",
+          "name": "Full Stack",
+          "description": "Full Stack, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "seasonal": false,
+          "images": {
+            "black": "Claude/Black Tees/Full Stack.png",
+            "white": "Claude/White Tees (1)/Full Stack.png"
+          }
+        },
+        {
+          "id": "claude-i-have-claude",
+          "name": "I Have Claude",
+          "description": "I Have Claude, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "seasonal": false,
+          "images": {
+            "black": "Claude/Black Tees/I Have Claude.png",
+            "white": "Claude/White Tees (1)/I Have Claude.png"
+          }
+        },
+        {
+          "id": "claude-relationship-status",
+          "name": "Relationship Status",
+          "description": "Relationship Status, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "seasonal": false,
+          "images": {
+            "black": "Claude/Black Tees/Relationship Status.png",
+            "white": "Claude/White Tees (1)/Relationship Status.png"
+          }
+        },
+        {
+          "id": "claude-run-my-life",
+          "name": "Run My Life",
+          "description": "Run My Life, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "seasonal": false,
+          "images": {
+            "black": "Claude/Black Tees/Run My Life.png",
+            "white": "Claude/White Tees (1)/Run My Life.png"
+          }
+        },
+        {
+          "id": "claude-three-am-prompts",
+          "name": "Three AM Prompts",
+          "description": "Three AM Prompts, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "seasonal": false,
+          "images": {
+            "black": "Claude/Black Tees/Three AM Prompts.png",
+            "white": "Claude/White Tees (1)/Three AM Prompts.png"
+          }
+        },
+        {
+          "id": "claude-usage-limit",
+          "name": "Usage Limit",
+          "description": "Usage Limit, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "seasonal": false,
+          "images": {
+            "black": "Claude/Black Tees/Usage Limit.png",
+            "white": "Claude/White Tees (1)/Usage Limit.png"
+          }
+        },
+        {
+          "id": "claude-wallet-minimum",
+          "name": "Wallet Minimum",
+          "description": "Wallet Minimum, a Claude design on an oversized tee.",
+          "defaultColor": "white",
+          "seasonal": false,
+          "images": {
+            "black": "Claude/Black Tees/Wallet Minimum.png",
+            "white": "Claude/White Tees (1)/Wallet Minimum.png"
+          }
+        }
+      ]
+    },
+    {
+      "id": "memes",
+      "name": "Meme Laundry",
+      "short": "Memes",
+      "tagline": "Hard to explain. Easy to wear.",
+      "description": "Faces, numbers, cigarettes and Charlie Brown. Ten tees for the group chat.",
+      "featured": "her-bow",
+      "tint": "#142d49",
+      "accent": "#6b6b6b",
+      "theme": "memes",
+      "products": [
+        {
+          "id": "i-come-in-peace",
+          "name": "I Come in Peace",
+          "description": "I Come in Peace, a Meme design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/01-I-Come-In-Peace-Black-Tee-Mockup.png",
+            "white": "Meme/Cosmic-Laundry-Studio-White-Mockups/01-I-Come-In-Peace-White-Tee-Mockup.png"
+          }
+        },
+        {
+          "id": "im-peace",
+          "name": "I'm Peace",
+          "description": "I'm Peace, a Meme design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/02-Im-Peace-Black-Tee-Mockup.png",
+            "white": "Meme/Cosmic-Laundry-Studio-White-Mockups/02-Im-Peace-White-Tee-Mockup.png"
+          }
+        },
+        {
+          "id": "lung-term-memory",
+          "name": "Lung Term Memory",
+          "description": "Lung Term Memory, a Meme design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": false,
+          "images": {
+            "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/02-Lung-Term-Memory-Black-Tee.png",
+            "white": "Meme/Cosmic-Laundry-Studio-White-Mockups/02-Lung-Term-Memory-White-Tee.png"
+          }
+        },
+        {
+          "id": "good-grief",
+          "name": "Good Grief",
+          "description": "Good Grief, a Meme design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": false,
+          "images": {
+            "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/03-Good-Grief-Black-Tee.png",
+            "white": "Meme/Cosmic-Laundry-Studio-White-Mockups/03-Good-Grief-White-Tee.png"
+          }
+        },
+        {
+          "id": "her-bow",
+          "name": "Her Bow",
+          "description": "Her Bow, a Meme design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": false,
+          "images": {
+            "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/03-Her-Bow-Black-Tee-Mockup.png",
+            "white": "Meme/Cosmic-Laundry-Studio-White-Mockups/03-Her-Bow-White-Tee-Mockup.png"
+          }
+        },
+        {
+          "id": "his-smirk",
+          "name": "His Smirk",
+          "description": "His Smirk, a Meme design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": false,
+          "images": {
+            "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/04-His-Smirk-Black-Tee-Mockup.png",
+            "white": "Meme/Cosmic-Laundry-Studio-White-Mockups/04-His-Smirk-White-Tee-Mockup.png"
+          }
+        },
+        {
+          "id": "beer-pressure",
+          "name": "Beer Pressure",
+          "description": "Beer Pressure, a Meme design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": false,
+          "images": {
+            "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/05-Beer-Pressure-Black-Tee.png",
+            "white": "Meme/Cosmic-Laundry-Studio-White-Mockups/05-Beer-Pressure-White-Tee.png"
+          }
+        },
+        {
+          "id": "number-6",
+          "name": "Number 6",
+          "description": "Number 6, a Meme design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": false,
+          "images": {
+            "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/05-Number-6-Black-Tee-Mockup.png",
+            "white": "Meme/Cosmic-Laundry-Studio-White-Mockups/05-Number-6-White-Tee-Mockup.png"
+          }
+        },
+        {
+          "id": "number-7",
+          "name": "Number 7",
+          "description": "Number 7, a Meme design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": false,
+          "images": {
+            "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/06-Number-7-Black-Tee-Mockup.png",
+            "white": "Meme/Cosmic-Laundry-Studio-White-Mockups/06-Number-7-White-Tee-Mockup.png"
+          }
+        },
+        {
+          "id": "one-missed-puff",
+          "name": "One Missed Puff",
+          "description": "One Missed Puff, a Meme design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": false,
+          "images": {
+            "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/06-One-Missed-Puff-Black-Tee.png",
+            "white": "Meme/Cosmic-Laundry-Studio-White-Mockups/06-One-Missed-Puff-White-Tee.png"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seasonal",
+      "name": "Seasonal Laundry",
+      "short": "Seasonal",
+      "tagline": "Merry and mildly inappropriate.",
+      "description": "Santa, elves, reindeer and a goose on the loose. Nineteen Christmas tees for the office party and beyond.",
+      "featured": "santa-i-know-him",
+      "tint": "#142d49",
+      "accent": "#6b6b6b",
+      "theme": "seasonal",
+      "products": [
+        {
+          "id": "santa-i-know-him",
+          "name": "Santa! I Know Him!",
+          "description": "Santa! I Know Him!, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/01-Santa-I-Know-Him-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/01-Santa-I-Know-Him-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "thats-what-she-said",
+          "name": "That's What She Said",
+          "description": "That's What She Said, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/02-Michael-Scott-Thats-What-She-Said-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/02-Michael-Scott-Thats-What-She-Said-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "ya-filthy-animal",
+          "name": "Ya Filthy Animal",
+          "description": "Ya Filthy Animal, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/03-Ya-Filthy-Animal-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/03-Ya-Filthy-Animal-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "co-workers-fault",
+          "name": "Co-Worker's Fault",
+          "description": "Co-Worker's Fault, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/04-Co-Workers-Fault-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/04-Co-Workers-Fault-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "im-just-short",
+          "name": "I'm Just Short",
+          "description": "I'm Just Short, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/05-Im-Just-Short-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/05-Im-Just-Short-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "insufficient-evidence",
+          "name": "Insufficient Evidence",
+          "description": "Insufficient Evidence, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/06-Insufficient-Evidence-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/06-Insufficient-Evidence-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "lookin-like-a-snack",
+          "name": "Lookin' Like a Snack",
+          "description": "Lookin' Like a Snack, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/07-Lookin-Like-a-Snack-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/07-Lookin-Like-a-Snack-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "everything-is-fine",
+          "name": "Everything Is Fine",
+          "description": "Everything Is Fine, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/08-Everything-Is-Fine-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/08-Everything-Is-Fine-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "the-boss-elf",
+          "name": "The Boss Elf",
+          "description": "The Boss Elf, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/09-The-Boss-Elf-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/09-The-Boss-Elf-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "christmas-pajama-shirt",
+          "name": "Christmas Pajama Shirt",
+          "description": "Christmas Pajama Shirt, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/10-Christmas-Pajama-Shirt-Reindeer-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/10-Christmas-Pajama-Shirt-Reindeer-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "being-all-festive",
+          "name": "Being All Festive",
+          "description": "Being All Festive, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/11-Being-All-Festive-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/11-Being-All-Festive-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "six-seven",
+          "name": "Six Seven",
+          "description": "Six Seven, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/12-Six-Seven-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/12-Six-Seven-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "the-season-the-reason",
+          "name": "The Season, The Reason",
+          "description": "The Season, The Reason, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/13-The-Season-The-Reason-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/13-The-Season-The-Reason-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "skibidi-rizzmas",
+          "name": "Skibidi Rizzmas",
+          "description": "Skibidi Rizzmas, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/14-Skibidi-Rizzmas-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/14-Skibidi-Rizzmas-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "merry-christmas",
+          "name": "Merry Christmas",
+          "description": "Merry Christmas, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/15-Merry-Christmas-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/15-Merry-Christmas-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "naughty-list",
+          "name": "Naughty List",
+          "description": "Naughty List, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Earlier-16/16-Naughty-List-Reindeer-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Earlier-16/16-Naughty-List-Reindeer-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "merry-christmas-from-shirk",
+          "name": "Merry Christmas from Shirk",
+          "description": "Merry Christmas from Shirk, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Latest-4/17-Merry-Christmas-From-Shirk-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Latest-4/17-Merry-Christmas-From-Shirk-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "bronmas",
+          "name": "Bronmas",
+          "description": "Bronmas, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Latest-4/18-Bronmas-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Latest-4/18-Bronmas-White-Tee-Mockup.jpg"
+          }
+        },
+        {
+          "id": "festive-goose-on-the-loose",
+          "name": "Festive Goose on the Loose",
+          "description": "Festive Goose on the Loose, a Seasonal design on an oversized tee.",
+          "defaultColor": "black",
+          "seasonal": true,
+          "images": {
+            "black": "Seasonal/Christmas-20-Black-Tees-Centered-A3/Tee-Mockups/Latest-4/20-Festive-Goose-on-the-Loose-Black-Tee-Mockup.jpg",
+            "white": "Seasonal/Christmas-20-White-Tees-Centered-A3/Tee-Mockups/Latest-4/20-Festive-Goose-on-the-Loose-White-Tee-Mockup.jpg"
+          }
+        }
+      ]
+    }
+  ]
+}
