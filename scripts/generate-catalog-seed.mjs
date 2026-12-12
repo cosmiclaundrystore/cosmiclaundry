@@ -7,7 +7,7 @@ const target = process.argv[2];
 if (!target) throw new Error('Pass the migration file to write.');
 
 const q = (value) => (value == null ? 'null' : `'${String(value).replaceAll("'", "''")}'`);
-const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+const SIZES = ['S', 'M', 'L', 'XL'];
 const COLORS = [
   { id: 'black', label: 'Black' },
   { id: 'white', label: 'White' },

@@ -94,7 +94,7 @@ export async function teePage(id: string) {
   const c = catalog.collections.find((x) => x.id === p.collection);
   return storefrontResponse({
     title: `${p.name} | ${c?.short ?? 'Cosmic Laundry'} tee | Cosmic Laundry`,
-    description: `${p.description || `${p.name} oversized graphic tee.`} Black or white, sizes S–XXL.`,
+    description: `${p.description || `${p.name} oversized graphic tee.`} Black or white, sizes S–XL.`,
     path: `/tees/${p.id}`,
     image: imageFor(catalog, p.id),
   });

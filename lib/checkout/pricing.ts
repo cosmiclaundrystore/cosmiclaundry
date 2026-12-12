@@ -7,7 +7,7 @@ import { COLORS, REGION_CURRENCY, type BasketItem, type Currency, type RegionCod
 // The server's price check. Prices always come from the catalog here, never from the browser.
 
 const IMG_VERSION = 'final16-2'; // keep in sync with lib/catalog/catalog-script.ts
-const FALLBACK_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+const FALLBACK_SIZES = ['S', 'M', 'L', 'XL'];
 /** Used only when Supabase is not configured (local development). Matches the placeholder in the orders migration. */
 const FALLBACK_SHIPPING_MINOR: Partial<Record<RegionCode, number>> = { LK: 50000 };
 

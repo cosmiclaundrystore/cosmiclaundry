@@ -1,4 +1,5 @@
 import 'server-only';
+import { after } from 'next/server';
 import { adminSupabase, restGet, restPatch } from '@/lib/supabase/rest';
 import { onepayConfig } from './config';
 import { checkOnepayAttempt } from './record';
@@ -7,8 +8,9 @@ import { checkOnepayAttempt } from './record';
 // (or from OnePay's callback). If a customer pays and then closes the tab, neither happens and the order stays unpaid.
 // This asks OnePay about recent unpaid checkouts and marks the paid ones paid (which also sends the order emails).
 // It uses checkOnepayAttempt, so it's safe to run any number of times and never marks anything failed.
-// Runs when the admin opens the dashboard or the orders list, when a customer opens their account, from the
-// "Check with OnePay" button on an order, and from the daily cron job.
+// Runs after the admin dashboard or orders list is sent, after a customer's account page is sent, from the
+// "Check with OnePay" button on an order, and from the daily cron job. Pages never wait for OnePay: the check runs
+// once the page is on its way (next/server after()), so a payment it finds shows on the next page load.
 //
 // Abandoned checkouts: a checkout still unpaid 2 hours after its last trip to OnePay gets one last check and is then
 // closed: status 'cancelled' with no paid_at, shown as "Abandoned". Closing gives back a reward it was holding and
@@ -19,8 +21,6 @@ const HOUR = 3600_000;
 const WINDOW_MS = 48 * HOUR;
 /** At most this many OnePay calls per run, newest first. */
 const MAX_CHECKS = 25;
-/** Pages wait this long at most; checks still running after that finish in the background. */
-const PAGE_WAIT_MS = 4000;
 /** The admin pages run it at most once a minute (per server instance), so clicking around doesn't call OnePay each time. */
 const ADMIN_EVERY_MS = 60_000;
 /** An unpaid checkout is closed this long after the customer last went to OnePay. */
@@ -71,22 +71,24 @@ async function run(siteUrl: string, scope: Scope): Promise<RecheckResult> {
   return { checked: rows.length, paid };
 }
 
-/** Waits for the checks, up to PAGE_WAIT_MS, so a page can show the result without hanging if OnePay is slow. */
-async function withTimeout(work: Promise<RecheckResult>): Promise<RecheckResult> {
-  const fallback = new Promise<RecheckResult>((resolve) => setTimeout(() => resolve({ checked: 0, paid: [] }), PAGE_WAIT_MS));
-  return Promise.race([work.catch((error) => { console.error('[onepay] Re-check failed:', error); return { checked: 0, paid: [] }; }), fallback]);
+/** Runs the work after the page has been sent, logging (never throwing) a failure. */
+function inBackground(work: () => Promise<unknown>): void {
+  after(() => work().catch((error) => console.error('[onepay] Re-check failed:', error)));
 }
 
-/** Admin dashboard and orders list: every unpaid checkout from the last 48 hours. Callers must be admins. */
-export async function recheckRecentPayments(siteUrl: string): Promise<RecheckResult> {
-  if (Date.now() - lastAdminRun < ADMIN_EVERY_MS) return { checked: 0, paid: [] };
+/** Admin dashboard and orders list: every unpaid checkout from the last 48 hours, after the page is sent. Callers must be admins. */
+export function recheckRecentPaymentsLater(siteUrl: string): void {
+  if (Date.now() - lastAdminRun < ADMIN_EVERY_MS) return;
   lastAdminRun = Date.now();
-  return withTimeout(run(siteUrl, {}).then(async (result) => ({ ...result, closed: await closeAbandonedCheckouts(siteUrl) })));
+  inBackground(async () => {
+    await run(siteUrl, {});
+    await closeAbandonedCheckouts(siteUrl);
+  });
 }
 
-/** A customer's account page: only their own unpaid checkouts. */
-export async function recheckCustomerPayments(siteUrl: string, userId: string): Promise<RecheckResult> {
-  return withTimeout(run(siteUrl, { userId }));
+/** A customer's account page: only their own unpaid checkouts, after the page is sent. */
+export function recheckCustomerPaymentsLater(siteUrl: string, userId: string): void {
+  inBackground(() => run(siteUrl, { userId }));
 }
 
 /** The "Check with OnePay" button: one order, however old. Callers must be admins. */

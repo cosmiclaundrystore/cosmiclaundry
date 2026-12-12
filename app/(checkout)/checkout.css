@@ -164,3 +164,9 @@
 .checkout-body .co-mobile-summary .co-aside-policy { margin: 0; padding: 0 18px 16px; }
 .checkout-body .co-aside-policy { margin: 14px 0 0; font-size: 12px; line-height: 1.6; color: #5e5e5e; }
 .checkout-body .co-aside-policy a { color: var(--ink, #000); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #8d8d8d; }
+
+/* Terms tick, just above the Pay button. */
+.checkout-body .co-terms { margin: 0 0 16px; color: #292929; }
+.checkout-body .co-terms label { cursor: pointer; }
+.checkout-body .co-terms a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.checkout-body .co-terms-error { margin: -8px 0 16px; }

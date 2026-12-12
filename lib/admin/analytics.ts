@@ -309,7 +309,7 @@ export type ProductsData = {
   prevUnits: number;
 };
 
-const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+const SIZE_ORDER = ['S', 'M', 'L', 'XL'];
 
 export async function productsData(f: Filters): Promise<ProductsData> {
   const [orders, collections] = await Promise.all([paidOrders(f.prevFrom, f.to, f.region), listCollections()]);

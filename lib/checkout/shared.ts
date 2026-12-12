@@ -41,7 +41,9 @@ export const REGION_COUNTRY: Record<RegionCode, { code: string; name: string }> 
 
 export const BASKET_STORAGE_KEY = 'cosmic-laundry:bag:v1';
 export const COLORS = { black: 'Black', white: 'White' } as const;
-export const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'] as const;
+export const SIZES = ['S', 'M', 'L', 'XL'] as const;
+/** The Terms & Conditions shoppers agree to at checkout, by effective date. Change it when the Terms change. */
+export const TERMS_VERSION = '2026-12-03';
 export const MAX_QUANTITY = 99;
 export const MAX_LINES = 50;
 const PRODUCT_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;

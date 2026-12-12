@@ -26,10 +26,12 @@
  }).join('');}
  function cards(list){return list.flatMap(p=>p.collection==='custom'?p.colors.map(color=>({...p,thumbnail:color.thumbnail,color:color.label,cardColor:color.id})):p).map(p=>'<button type="button" class="product-card" data-product-id="'+p.id+'"'+(p.cardColor?' data-product-color="'+esc(p.cardColor)+'"':'')+' aria-label="Explore '+esc(p.name)+(p.cardColor?' '+esc(p.color):'')+' tee in 3D"><div class="product-art">'+image(p.thumbnail,p.name+' '+(p.cardColor?p.color+' ':'')+'oversized tee')+(p.seasonal?'<span class="product-tag">Seasonal</span>':'')+'<span class="product-3d-label" aria-hidden="true">Explore in 3D</span><span class="product-open" aria-hidden="true">+</span></div><div class="product-meta"><h2>'+esc(p.name)+'</h2><p class="product-price">'+price(p)+'</p><span>'+p.color+' · Oversized tee</span></div></button>').join('');}
  function featuredInfo(c,p){const n=featured.length,i=Math.max(0,featured.findIndex(x=>x.id===c.id));return '<p class="feature-laundry">'+esc(c.name)+(n>1?'<span class="feature-count"> · '+(i+1)+' / '+n+'</span>':'')+'</p><h2>'+esc(p.name)+'</h2><p class="feature-price">'+price(p)+'</p><p class="feature-spec">'+p.color+' / Oversized tee</p>';}
- // Hero strip: every tee, moving continuously. The list is rendered twice so the loop is seamless.
+ // Hero strip: every tee except the Anime ones, moving continuously. The list is rendered twice so the loop is seamless.
+ const STRIP_HIDDEN_CATEGORIES=['anime'];
  let stopMarquee=()=>{};
  function heroMarquee(current){
-  const seq=heroSequence();
+  const hidden=new Set(featured.filter(c=>STRIP_HIDDEN_CATEGORIES.includes(c.category?.id)).map(c=>c.id));
+  const seq=heroSequence().filter(p=>!hidden.has(p.collection));
   const item=(p,copy)=>'<button type="button" data-hero-product="'+p.id+'" aria-pressed="'+(!copy&&p.id===current.id)+'"'+(copy?' tabindex="-1" aria-hidden="true"':' aria-label="Show '+esc(p.name)+'"')+'>'+image(p.thumbnail,'')+'<span>'+esc(p.name)+'</span></button>';
   return '<div class="hero-collections hero-marquee" role="group" aria-label="Choose a tee"><div class="hero-marquee-track">'+seq.map(p=>item(p,false)).join('')+seq.map(p=>item(p,true)).join('')+'</div></div>';
  }
@@ -826,7 +828,7 @@
      <span class="contact-icon">${PIN_ICON}</span>
      <span class="contact-line-text"><span class="contact-label">Address</span><strong>No:26/7 3/3, De Saram Road, Mount Lavinia.</strong><span class="contact-note">We deliver island-wide</span></span>
     </div>
-    <p class="contact-returns">Need to swap a size or return an order? Use the <a href="/returns#service-request">service request form</a>.</p>
+    <p class="contact-returns">Need to return an order? Use the <a href="/returns#service-request">service request form</a>.</p>
    </aside>
    <section class="contact-form-card" aria-labelledby="inquiry-title">
     <h2 id="inquiry-title">Send us a message</h2>

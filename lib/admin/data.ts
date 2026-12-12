@@ -16,7 +16,7 @@ export const REGIONS = [
   { code: 'US', currency: 'USD' },
 ] as const;
 export type RegionCode = (typeof REGIONS)[number]['code'];
-export const STOCK_SIZES = ['S', 'M', 'L', 'XL', 'XXL'] as const;
+export const STOCK_SIZES = ['S', 'M', 'L', 'XL'] as const;
 export const STOCK_COLORS = ['black', 'white'] as const;
 export const LOW_STOCK = 3;
 /** Sales count once an order is paid. "fulfilled" is the older word for a paid order that went out. */

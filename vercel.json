@@ -2,5 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "outputDirectory": ".next",
+  "regions": ["dub1"],
   "crons": [{ "path": "/api/cron/clean-designs", "schedule": "0 3 * * *" }]
 }

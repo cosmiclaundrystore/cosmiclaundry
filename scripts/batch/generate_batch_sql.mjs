@@ -2,7 +2,7 @@
 // Usage: node scripts/batch/generate_batch_sql.mjs batches/<batch>.json > /tmp/<batch>.sql
 //
 // - New Laundries and tees are added after the existing ones (sort order continues from the current maximum).
-// - Every tee gets black and white, sizes S–XXL (stock not tracked) and the batch price for each region listed.
+// - Every tee gets black and white, sizes S–XL (stock not tracked) and the batch price for each region listed.
 // - A tee or Laundry id that already exists makes the whole thing fail, so nothing is half-added or overwritten.
 // - "showOnHome": false on a new Laundry keeps its tees out of the home page hero and tee strip.
 // - A product may also go into an existing Laundry: list that Laundry with "existing": true and only its products.
@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 
 const manifest = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const q = (v) => (v == null ? 'null' : `'${String(v).replaceAll("'", "''")}'`);
-const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+const SIZES = ['S', 'M', 'L', 'XL'];
 const MINOR_UNITS = { LK: 100, UK: 100, US: 100 };
 
 const newCollections = manifest.collections.filter((c) => !c.existing);

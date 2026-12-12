@@ -37,7 +37,7 @@ my batch.zip
   `Price: 3900 LKR`, `Featured in One Piece: Gear Five`, `Default colour for Bleach: white`,
   `Tagline for One Piece: Set sail.`
 
-Defaults when nothing is said: 3,499 LKR / £19.99 / $24.99, black shown first, sizes S–XXL, first design is the Laundry's featured tee.
+Defaults when nothing is said: 3,499 LKR / £19.99 / $24.99, black shown first, sizes S–XL, first design is the Laundry's featured tee.
 
 ## Doing it yourself
 

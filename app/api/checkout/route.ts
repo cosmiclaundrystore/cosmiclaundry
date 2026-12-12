@@ -23,6 +23,10 @@ export async function POST(request: Request) {
   if (body?.region !== region) {
     return json({ error: 'region_changed', message: 'Your shopping region changed while you were checking out, so your basket has been re-priced. Please check the new total and pay again.' }, 409);
   }
+  // The shopper must tick "I agree to the Terms & Conditions" before paying.
+  if (body?.acceptedTerms !== true) {
+    return json({ error: 'terms_required', message: 'Please agree to the Terms & Conditions to continue.' }, 422);
+  }
   const { errors, value: details } = validateCustomer((body?.customer ?? {}) as Record<string, unknown>, region);
   if (!details) return json({ error: 'invalid_details', fieldErrors: errors }, 422);
 

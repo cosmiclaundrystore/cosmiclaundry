@@ -13,7 +13,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: P
       <div className="a-head">
         <div>
           <h1>Add a tee</h1>
-          <p>It comes in black and white, sizes S–XXL. For a whole batch at once, send Claude a zip instead.</p>
+          <p>It comes in black and white, sizes S–XL. For a whole batch at once, send Claude a zip instead.</p>
         </div>
       </div>
       <ProductForm

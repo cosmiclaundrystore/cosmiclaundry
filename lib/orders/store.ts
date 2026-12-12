@@ -2,6 +2,7 @@ import 'server-only';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { CustomerInput, Currency, RegionCode } from '@/lib/checkout/shared';
 import type { Quote } from '@/lib/checkout/pricing';
+import { TERMS_VERSION } from '@/lib/checkout/shared';
 import { adminSupabase, restGet, restPatch, rpc, SupabaseRpcError, type SupabaseTarget } from '@/lib/supabase/rest';
 import { designPath } from '@/lib/custom/designs';
 
@@ -99,6 +100,8 @@ function orderPayload(quote: Quote, customer: CustomerInput, countryCode: string
     notes: customer.notes,
     access_token_hash: tokenHash,
     visitor_country: visitorCountry,
+    // Orders are only created after the shopper ticks the Terms box (checked in /api/checkout).
+    terms_version: TERMS_VERSION,
     items: quote.lines.map((line) => ({
       product_id: line.id,
       product_name: line.name,

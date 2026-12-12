@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmic Laundry admin guide</title>
+<meta name="claude:search" content="A step-by-step guide to running a tee shop's admin panel, with screenshots of every screen. It covers the daily routine, packing and dispatching orders, refunds, customer messages, editing tees and collections, sales analytics and plain-tee stock. Black and white, set like a printed handbook with a sticky section menu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f5f5f5,#171717);--acc:#ff4f1f;--warn:light-dark(#fdf3e1,#2b2112);--inv:light-dark(#111,#f2f2f2);--invink:light-dark(#fff,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:inherit}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:14px}
+h3{font-size:21px;margin:34px 0 8px;letter-spacing:-.01em}
+p{margin:0 0 14px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+.hero{background:var(--inv);color:var(--invink);padding:56px 0 48px}
+.hero h1{font-size:clamp(40px,7vw,68px);max-width:12ch}
+.hero .lede{font-size:19px;max-width:58ch;margin:18px 0 34px;opacity:.85}
+.day{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;counter-reset:d}
+.day div{background:color-mix(in srgb,var(--invink) 9%,transparent);padding:16px 16px 18px;border-radius:4px}
+.day b{display:block;font-size:17px;margin-bottom:4px}
+.day b::before{counter-increment:d;content:counter(d);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;margin-right:8px;vertical-align:2px}
+.day span{font-size:14px;opacity:.75;line-height:1.45;display:block}
+@media(max-width:820px){.day{grid-template-columns:minmax(0,1fr)}}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:4px;padding:10px 20px;max-width:1140px;margin:0 auto;white-space:nowrap}
+nav.toc a{padding:8px 12px;border-radius:999px;text-decoration:none;font-size:15px;color:var(--mute)}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--soft);color:var(--ink);outline:none}
+@media(max-width:900px){nav.toc{position:static}}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+section{padding:64px 0 24px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.intro{font-size:19px;color:var(--mute);max-width:62ch;margin-bottom:28px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0 0 28px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(0,0,0,.35)}
+figcaption{font-size:14px;color:var(--mute);margin-top:9px}
+ol.steps,ul.list{margin:0 0 16px;padding-left:22px}
+ol.steps li,ul.list li{margin-bottom:8px}
+b.ui{font-weight:500;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap}
+.note{border-left:3px solid var(--acc);background:var(--soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 18px;font-size:15.5px}
+.note.warn{background:var(--warn)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}
+.flow span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.flow span.now{background:var(--inv);color:var(--invink);border-color:var(--inv)}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13.5px}
+td:first-child{font-weight:500;white-space:nowrap}
+footer{padding:40px 0 60px;color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Running the shop from the admin panel</h1>
+    <p class="lede">Everything happens at <b>/admin</b>: orders come in paid, you pack and dispatch them, and the Stock page keeps count of the plain tees you print on. Here is the day, then every screen in detail.</p>
+    <div class="day">
+      <div><b>Check Overview</b><span>New paid orders, messages and plain tees running low.</span></div>
+      <div><b>Pack</b><span>Open each order under <i>To ship</i>, press Start packing.</span></div>
+      <div><b>Dispatch</b><span>Add courier and tracking, mark as dispatched, send the customer the number.</span></div>
+      <div><b>Deliver</b><span>Mark as delivered when it arrives. Signed-in customers earn credits then.</span></div>
+      <div><b>Restock</b><span>When blanks arrive, add them on the Stock page in one go.</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="scroll">
+    <a href="#signin">Signing in</a>
+    <a href="#overview">Overview</a>
+    <a href="#orders">Orders</a>
+    <a href="#refunds">Payments and refunds</a>
+    <a href="#messages">Messages</a>
+    <a href="#products">Products</a>
+    <a href="#laundries">Laundries</a>
+    <a href="#analytics">Sales and products</a>
+    <a href="#stock">Plain-tee stock</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="signin">
+  <h2>Signing in</h2>
+  <p class="intro">Go to the shop's address followed by <b>/admin</b> and sign in with the admin email and password. The menu on the left takes you to every section; <b class="ui">View shop ↗</b> opens the live store and <b class="ui">Sign out</b> sits at the bottom.</p>
+  <div class="note">Every time and date in the admin is Sri Lanka time. Changes you save go live on the shop straight away: there is no separate publish step.</div>
+</section>
+
+<section id="overview">
+  <h2>Overview: what needs you today</h2>
+  <div class="two">
+    <figure><img src="img/overview.jpg" alt="Overview page with sales today, sales this month, paid orders waiting to ship, checkouts in progress, new messages, latest orders and plain tees running low" loading="lazy"><figcaption>The Overview with three orders in it.</figcaption></figure>
+    <div>
+      <ul class="list">
+        <li><b>Sales today / this month</b>: counted when an order is paid, not when the checkout starts.</li>
+        <li><b>Paid, waiting to ship</b>: your packing list. Click <i>Open the list</i> to jump to those orders.</li>
+        <li><b>Checkouts in progress</b>: people who went to OnePay but haven't paid. If they don't pay within 2 hours the order closes itself as <i>Abandoned</i>.</li>
+        <li><b>New messages</b>: contact form and exchange/refund requests not yet answered.</li>
+        <li><b>Plain tees running low</b>: sizes at or below their alert level. Only sizes you've counted on the Stock page show here. <b class="ui">Stock</b> takes you there.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="orders">
+  <h2>Orders: pack, dispatch, deliver</h2>
+  <p class="intro">Newest first. The chips filter the list; the search box finds an order by number, name, email or phone; <b class="ui">Download CSV</b> exports what you're looking at.</p>
+  <figure><img src="img/orders.jpg" alt="Orders list with filter chips, search and a table of three orders" loading="lazy"><figcaption>Payment and Delivery columns show where each order is.</figcaption></figure>
+
+  <table class="stack">
+    <thead><tr><th>Filter</th><th>What's in it</th></tr></thead>
+    <tbody>
+      <tr><td>To ship</td><td>Paid and not yet dispatched. Start here every day.</td></tr>
+      <tr><td>Paid</td><td>Every paid order, shipped or not.</td></tr>
+      <tr><td>Checkout started</td><td>Went to OnePay, not paid yet.</td></tr>
+      <tr><td>Abandoned</td><td>Never paid; closed after 2 hours or by you.</td></tr>
+      <tr><td>Payment failed</td><td>OnePay declined the payment.</td></tr>
+      <tr><td>Cancelled / Refunded</td><td>Cancelled orders, and ones where the money went back.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Moving an order along</h3>
+  <p>Open an order and use the <b>Delivery</b> box. It always says what to do next, with one button for the next step.</p>
+  <div class="flow"><span class="now">Order placed</span><span>Packing</span><span>Dispatched</span><span>Delivered</span></div>
+  <div class="two">
+    <figure><img src="img/order-new.jpg" alt="A paid order showing two tees, the customer, the address and a Start packing button" loading="lazy"><figcaption>A new paid order: tees to print with colour and size, customer, address.</figcaption></figure>
+    <figure><img src="img/order-packing.jpg" alt="An order in Packing with courier and tracking number filled in and a Mark as dispatched button" loading="lazy"><figcaption>Packing: fill in courier and tracking, then <i>Mark as dispatched</i>.</figcaption></figure>
+  </div>
+  <ol class="steps">
+    <li><b class="ui">Start packing</b> once you begin printing and packing.</li>
+    <li>Type the <b>Courier</b> (e.g. Pronto, Koombiyo) and <b>Tracking number</b>, then <b class="ui">Mark as dispatched</b>. The details save with the button.</li>
+    <li><b>Send the customer the tracking number yourself</b> (email or WhatsApp). The shop doesn't email it for you yet.</li>
+    <li><b class="ui">Mark as delivered</b> once they have it. Customers with an account earn their credits at this point.</li>
+  </ol>
+  <ul class="list">
+    <li>Pressed a step by mistake? <b class="ui">Undo: back to …</b> moves it back one step.</li>
+    <li><b>Private note</b> is only seen by admins. Use it for anything worth remembering about the order.</li>
+    <li><b>Custom tees</b> show the customer's design with <b class="ui">Download design</b> and their note. Design files are deleted 30 days after delivery, so download them when you print.</li>
+    <li>A yellow <b>Check before shipping</b> box means the customer was connecting from a different country than the delivery country. Make sure the address is in Sri Lanka before sending.</li>
+  </ul>
+</section>
+
+<section id="refunds">
+  <h2>Payments, cancellations and refunds</h2>
+  <p class="intro">The <b>Payment</b> box on each order lists every OnePay attempt and holds the money buttons.</p>
+  <div class="two">
+    <figure><img src="img/order-payment.jpg" alt="Payment box with a paid VISA attempt and buttons to refund via OnePay or record a refund made another way" loading="lazy"><figcaption>A paid order: refund buttons sit under the payment table.</figcaption></figure>
+    <figure><img src="img/order-refund.jpg" alt="A cancelled order with a yellow banner saying it was cancelled and paid so a refund is due" loading="lazy"><figcaption>Cancelled after paying: the banner tells you a refund is due.</figcaption></figure>
+  </div>
+  <table class="stack">
+    <thead><tr><th>Button</th><th>When to use it</th></tr></thead>
+    <tbody>
+      <tr><td>Refund Rs … via OnePay</td><td>Sends the full amount back to the customer's card or wallet. <b>It can't be undone.</b> OnePay usually returns it in 3 to 5 working days, up to 10 for some banks; the order shows the expected date.</td></tr>
+      <tr><td>I refunded it another way</td><td>Only records that you paid them back yourself (e.g. bank transfer). Nothing is sent to OnePay.</td></tr>
+      <tr><td>Check with OnePay</td><td>On an unpaid order: asks OnePay whether the customer did pay (for example they closed the page before coming back).</td></tr>
+      <tr><td>Mark as paid</td><td>Only if you received the money some other way.</td></tr>
+      <tr><td>Close checkout</td><td>Closes an unpaid checkout as Abandoned and returns any reward it was holding to the customer.</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Cancelling or refunding a paid order puts its plain tees back into stock automatically.</div>
+</section>
+
+<section id="messages">
+  <h2>Messages</h2>
+  <div class="two">
+    <figure><img src="img/messages.jpg" alt="Messages page with filters for contact form and service request form" loading="lazy"><figcaption>Both website forms land here, newest first.</figcaption></figure>
+    <div>
+      <p><b>Contact form</b> (Contact page): questions, sizing, custom designs, collabs. Status: <i>New → Replied → Closed</i>.</p>
+      <p><b>Service request form</b> (Returns page): an exchange or refund for an order. Status: <i>New → In review → Approved or Rejected → Completed</i>.</p>
+      <ol class="steps">
+        <li>Reply to the customer by email yourself.</li>
+        <li>Change the status on the card and add a private note if useful.</li>
+        <li>Use <b class="ui">New only</b> to see what's still waiting.</li>
+      </ol>
+      <p>An approved refund is done from the order itself (see Payments and refunds).</p>
+    </div>
+  </div>
+</section>
+
+<section id="products">
+  <h2>Products: the tees</h2>
+  <p class="intro">Search by name, filter by Laundry or live/hidden, and open a tee to edit it. <b class="ui">Add a tee</b> makes a new one. Saving changes the shop straight away.</p>
+  <div class="two">
+    <figure><img src="img/products.jpg" alt="Products list with search, Laundry filter and a table of tees with price and live status" loading="lazy"><figcaption>All tees with their Laundry, price and whether they're live.</figcaption></figure>
+    <figure><img src="img/product-edit.jpg" alt="Product edit form with name, description, Laundry, shown first, order, show on shop and seasonal checkboxes, price and photos" loading="lazy"><figcaption>Editing a tee.</figcaption></figure>
+  </div>
+  <ul class="list">
+    <li><b>Laundry</b> is the collection it belongs to; <b>Order in Laundry</b> sets its position there (lower comes first).</li>
+    <li><b>Shown first</b> picks which colour the shop shows by default.</li>
+    <li><b>Show on the shop</b> unticked hides the tee without deleting it. <b>Seasonal</b> adds a "Seasonal" tag.</li>
+    <li><b>Photos</b>: upload the black and white tee together. Transparent PNGs work best; plain white backgrounds are removed automatically.</li>
+    <li><b>Price</b> is in rupees.</li>
+  </ul>
+  <div class="note">Stock is no longer set per design. Every design prints on the same plain tees, so stock lives on the Stock page by colour and size.</div>
+</section>
+
+<section id="laundries">
+  <h2>Laundries: the collections</h2>
+  <div class="two">
+    <figure><img src="img/laundries.jpg" alt="Laundries list with position, number of tees, home strip and live status" loading="lazy"><figcaption>Laundries in menu order.</figcaption></figure>
+    <div>
+      <p>Open a Laundry to change:</p>
+      <ul class="list">
+        <li><b>Name</b>, <b>short name</b> (used in menus and filters), <b>tagline</b> and <b>description</b>.</li>
+        <li><b>Show this Laundry on the shop</b>: untick to hide the whole collection.</li>
+        <li><b>Include its tees in the home page strip</b>.</li>
+        <li><b>Featured tee</b>: the one shown for this Laundry on the home page.</li>
+        <li><b>Position in the menu</b>: lower numbers come first.</li>
+      </ul>
+      <p><b class="ui">Add a tee</b> on a row starts a new tee already in that Laundry. <b class="ui">New Laundry</b> creates a collection.</p>
+    </div>
+  </div>
+</section>
+
+<section id="analytics">
+  <h2>Analytics: what's selling</h2>
+  <p class="intro">Analytics has three tabs: Sales, Products and Stock. Pick a period (7 days to this year, or Custom dates) and optionally one Laundry. Each figure compares with the period before it. Only paid orders that weren't cancelled count as sales.</p>
+  <figure><img src="img/sales.jpg" alt="Sales tab with revenue, paid orders, tees sold, average order, checkouts that paid, cancelled after paying and a sales over time chart" loading="lazy"><figcaption>Sales tab (test orders).</figcaption></figure>
+  <table class="stack">
+    <thead><tr><th>Figure</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Revenue</td><td>Money from paid orders in the period, delivery included.</td></tr>
+      <tr><td>Tees sold</td><td>Number of tees, with the average per order.</td></tr>
+      <tr><td>Checkouts that paid</td><td>Of the people who went to OnePay, how many paid.</td></tr>
+      <tr><td>Cancelled after paying</td><td>Paid orders later cancelled or refunded.</td></tr>
+      <tr><td>Sales over time</td><td>Switch between Revenue, Orders and Tees; hover a point for the day.</td></tr>
+      <tr><td>Profit after plain-tee cost</td><td>Appears once you enter what a plain tee costs (Stock → Costs and alerts). Tee sales minus blank cost; printing isn't included.</td></tr>
+    </tbody>
+  </table>
+  <p>Further down the Sales tab: the checkout funnel, top cities and how long orders take to dispatch.</p>
+
+  <h3>Products tab: sizes and colours</h3>
+  <figure><img src="img/analytics-products.jpg" alt="Products tab with tees sold, best-selling size, black versus white, custom share, a sizes bar chart and a size and colour grid" loading="lazy"><figcaption>Which sizes and colours sell. The darker the square, the more sold.</figcaption></figure>
+  <p>The <b>Size and colour</b> grid is your buying guide: it shows exactly which blanks get used. Below it are the <b>Top tees</b> (with their most-bought size) and sales per <b>Laundry</b>.</p>
+</section>
+
+<section id="stock">
+  <h2>Plain-tee stock</h2>
+  <p class="intro">You keep plain black and white tees and print on demand, so stock is counted per colour and size, shared by every design.</p>
+  <div class="note warn"><b>How selling stops.</b> A size you haven't counted sells without limit. Once you count it, every paid order takes tees off automatically, and when it reaches 0 the shop stops selling that colour and size in every design. Cancelled or refunded orders put the tees back.</div>
+  <figure><img src="img/stock.jpg" alt="Stock tab with Restock, Stock take and Costs and alerts buttons, summary tiles and black and white size tables" loading="lazy"><figcaption>Stock tab before anything is counted. "To print" shows paid tees not yet printed.</figcaption></figure>
+
+  <table class="stack">
+    <thead><tr><th>Column</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Free to sell</td><td>Blanks on hand not already promised to an order.</td></tr>
+      <tr><td>To print</td><td>Tees in paid orders not dispatched yet. They are already taken off.</td></tr>
+      <tr><td>Sold 30d</td><td>Sold in the last 30 days.</td></tr>
+      <tr><td>Days left</td><td>How long the stock lasts at the recent pace.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>First time: count the shelf</h3>
+  <div class="two">
+    <figure><img src="img/stocktake.jpg" alt="Stock take dialog with a grid of black and white sizes" loading="lazy"><figcaption>Stock take: type what's physically on the shelf.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li>Press <b class="ui">Stock take</b>.</li>
+        <li>Count the plain tees on the shelf and type each number. Leave a box empty to skip that size.</li>
+        <li><b class="ui">Save counts</b>. Tees for paid orders you haven't printed yet are taken off automatically, so count only what's on the shelf.</li>
+      </ol>
+      <p>Do a stock take any time the numbers drift, for example once a month. Greyed numbers in the boxes show what should be on the shelf.</p>
+    </div>
+  </div>
+
+  <h3>When a delivery of blanks arrives</h3>
+  <div class="two">
+    <figure><img src="img/restock.jpg" alt="Restock dialog with a grid for black and white sizes, optional cost per tee and a note" loading="lazy"><figcaption>Restock adds to what's already there.</figcaption></figure>
+    <div>
+      <ol class="steps">
+        <li>Press <b class="ui">Restock</b> (or <b class="ui">+ Add black</b> / <b class="ui">+ Add white</b> on a colour).</li>
+        <li>Type how many came in per size. The bottom line shows the total as you type.</li>
+        <li>Optionally type the cost of one tee for each colour, and a note such as the supplier or invoice number.</li>
+        <li><b class="ui">Add to stock</b>.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>Costs and low-stock alerts</h3>
+  <div class="two">
+    <figure><img src="img/costs.jpg" alt="Costs and alerts dialog with cost per plain tee grid and low-stock alert grid" loading="lazy"><figcaption>Set a cost once per colour with Fill.</figcaption></figure>
+    <div>
+      <ul class="list">
+        <li><b>Cost per plain tee</b>: type a price in <i>All black</i> or <i>All white</i> and press <b class="ui">Fill</b>, or set sizes one by one (e.g. XL costs more). This turns on Profit and Stock value. Each sale remembers the cost on the day it was paid.</li>
+        <li><b>Low-stock alert at</b>: when a size has this many or fewer left it shows <i>Low</i> here and in <i>Plain tees running low</i> on the Overview. Default 5.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Misprints and corrections</h3>
+  <p>Once a size is counted, its row gets an adjust button. Choose <b>Take away</b> or <b>Add</b>, the amount and a reason (<i>misprint, damaged, correction, other</i>) so the history stays honest. <b>Stop counting this size</b> makes it sell without limit again.</p>
+
+  <h3>What to reorder</h3>
+  <div class="two">
+    <figure><img src="img/stock-reorder.jpg" alt="What to reorder card with an enough-for days box, Copy and CSV buttons and suggested amounts per size, next to the stock history" loading="lazy"><figcaption>The suggestion uses the last 30 days of sales.</figcaption></figure>
+    <div>
+      <p>Set <b>Enough for</b> to how many days of stock you want to buy (30 by default). It suggests an amount per colour and size, adding each size's alert level as a cushion. Sizes you haven't counted are treated as empty.</p>
+      <p><b class="ui">Copy</b> puts the list on your clipboard to paste to the supplier; <b class="ui">CSV</b> downloads it.</p>
+      <p><b>Stock history</b> lists every change, newest first: restocks, counts, sales, cancellations and adjustments, with who made them and the note.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Screenshots were taken with sample orders that have since been removed. Last updated December 2026.</div>
+</footer>
+
+</body>
+</html>

@@ -66,6 +66,8 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
   const [notice, setNotice] = useState<string | null>(cancelledOrder ? 'Payment cancelled. Your laundry basket is still here whenever you are ready.' : null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [termsError, setTermsError] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const country = REGION_COUNTRY[region];
 
@@ -131,10 +133,11 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
     setSubmitError(null);
     const { errors: fieldErrors, value } = validateCustomer(form, region);
     if (!value) { setErrors(fieldErrors); focusFirstError(fieldErrors); return; }
+    if (!acceptedTerms) { setTermsError(true); formRef.current?.querySelector<HTMLElement>('#co-terms')?.focus(); return; }
 
     setSubmitting(true);
     try {
-      const response = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: basket, customer: value, region, useReward, expectedTotalMinor: status.quote.totalMinor, expectedCurrency: status.quote.currency }) });
+      const response = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: basket, customer: value, region, useReward, acceptedTerms, expectedTotalMinor: status.quote.totalMinor, expectedCurrency: status.quote.currency }) });
       const data = await response.json();
       if (response.ok && typeof data.redirectUrl === 'string') {
         window.location.assign(data.redirectUrl);
@@ -142,6 +145,7 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
       }
       if (data.error === 'region_changed') { restartForNewRegion(data.message); return; }
       if (data.error === 'reward_unavailable' && data.quote) { setUseReward(false); applyQuote(data.quote as Quote, basket); setSubmitError(data.message); }
+      else if (data.error === 'terms_required') { setAcceptedTerms(false); setTermsError(true); }
       else if (data.error === 'invalid_details') { setErrors(data.fieldErrors ?? {}); focusFirstError(data.fieldErrors ?? {}); }
       else if (data.error === 'basket_changed' && data.quote) { applyQuote(data.quote as Quote, basket); setSubmitError(data.message); }
       else setSubmitError(data.message || 'We could not start your payment. Please try again.');
@@ -270,6 +274,7 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
                   <input type="radio" name="shipping" value="standard" checked readOnly />
                   <span className="co-ship-text">
                     <strong>Shipping</strong>
+                    <span>Delivery within 3–5 business days</span>
                     <span>Tracking Number Provided</span>
                   </span>
                   <span className="co-ship-price">
@@ -289,6 +294,23 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
               Your card details never touch our site.
             </p>
           </fieldset>
+
+          <div className={`co-terms co-check${termsError ? ' has-error' : ''}`}>
+            <input
+              id="co-terms"
+              type="checkbox"
+              checked={acceptedTerms}
+              onChange={(e) => { setAcceptedTerms(e.target.checked); if (e.target.checked) setTermsError(false); }}
+              aria-invalid={termsError ? true : undefined}
+              aria-describedby={termsError ? 'co-terms-error' : undefined}
+              required
+            />
+            <label htmlFor="co-terms">
+              I have read and agree to the <a href="/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a> and the{' '}
+              <a href="/returns" target="_blank" rel="noopener">Return &amp; Exchange Policy</a>.
+            </label>
+          </div>
+          {termsError ? <p id="co-terms-error" className="cl-form-error co-terms-error" role="alert">Please tick the box to agree to the Terms &amp; Conditions before you pay.</p> : null}
 
           {submitError ? <p className="co-submit-error" role="alert">{submitError}</p> : null}
           <button type="submit" className="cl-button cl-button-primary co-pay" disabled={submitting} aria-busy={submitting}>
