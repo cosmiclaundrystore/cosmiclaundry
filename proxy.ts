@@ -3,8 +3,6 @@ import { createServerClient } from '@supabase/ssr';
 import { parseRegion, regionForCountry, REGION_COOKIE } from '@/lib/checkout/shared';
 
 // Runs before every page request (static files and /_next are skipped by the matcher).
-// - Launch lock: until STORE_OPEN=true, / shows the coming-soon page and every other public page redirects to /.
-//   Admin, the signup API, the payment webhook and the cron job keep working.
 // - Shopping region: the visitor's LK / UK / US choice (cookie), or on the first visit their country from Vercel's
 //   geo header. /catalog.js is served from /catalog/<region> so each region's prices are cached separately.
 // - Sign-in: keeps the Supabase session fresh for the admin, customer accounts and checkout. This is not the access
@@ -12,8 +10,6 @@ import { parseRegion, regionForCountry, REGION_COOKIE } from '@/lib/checkout/sha
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname.startsWith('/admin')) return refreshSession(request);
-  if (process.env.STORE_OPEN !== 'true') return launchLock(request);
-  if (pathname === '/comingsoon') return NextResponse.redirect(new URL('/', request.url));
   if (/^\/(account|auth)(\/|$)/.test(pathname)) return refreshSession(request);
   if (!REGION_PATHS.test(pathname)) return NextResponse.next();
 
@@ -35,19 +31,6 @@ export async function proxy(request: NextRequest) {
 
 // Pages that need the shopping region (the shop, catalog and checkout).
 const REGION_PATHS = /^\/($|laundries(\/|$)|tees\/|catalog\.js$|checkout(\/|$)|api\/checkout(\/|$))/;
-
-// Paths that stay reachable while the store is locked.
-const OPEN_WHILE_LOCKED = ['/api/notify', '/api/onepay/callback', '/api/cron/', '/robots.txt', '/favicon.ico'];
-
-function launchLock(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  if (pathname === '/') return NextResponse.rewrite(new URL('/comingsoon', request.url));
-  if (OPEN_WHILE_LOCKED.some((p) => pathname === p || (p.endsWith('/') && pathname.startsWith(p)))) return NextResponse.next();
-  if (pathname.startsWith('/api/') || pathname === '/catalog.js' || pathname === '/sitemap.xml') {
-    return new NextResponse('Not found', { status: 404 });
-  }
-  return NextResponse.redirect(new URL('/', request.url), 307);
-}
 
 async function refreshSession(request: NextRequest) {
   let response = NextResponse.next({ request });
