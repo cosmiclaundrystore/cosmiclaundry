@@ -185,14 +185,14 @@
  const isCatalog=page=>page==='/laundries'||Boolean(page?.startsWith('/laundries/')&&categoryName(page.slice(11)));
  // One shop page: the same search box and Laundry chips sit on top of "All tees" (/laundries), of each category
  // and of each Laundry (/laundries/<id>, which adds its hero with the rotating tees). Choosing a chip switches in place.
- const CHIPS_FIRST=['gym','claude','anime'];
+ const CHIPS_FIRST=['gym','claude'], CHIPS_LAST=['anime','custom'];
  function shopTop(selected){
   const group=categoryName(selected)?selected:collections.find(c=>c.id===selected)?.category?.id;
   const chip=(id,label,on)=>'<button type="button" data-filter="'+id+'" aria-pressed="'+on+'">'+esc(label)+'</button>';
   const row=(label,chips)=>'<div class="collection-filter-links" role="group" aria-label="'+esc(label)+'">'+chips+'</div>';
-  // Gym, Claude and Anime first, then the rest A–Z, with the made-to-order Custom Laundry always last.
+  // Gym and Claude first, then the rest A–Z, then Anime, with the made-to-order Custom Laundry always last.
   // A category takes one chip in place of its Laundries.
-  const rank=id=>{const i=CHIPS_FIRST.indexOf(id);return id==='custom'?CHIPS_FIRST.length+1:i<0?CHIPS_FIRST.length:i;};
+  const rank=id=>{const f=CHIPS_FIRST.indexOf(id),l=CHIPS_LAST.indexOf(id);return f>=0?f:l>=0?CHIPS_FIRST.length+1+l:CHIPS_FIRST.length;};
   const top=[...new Map(collections.map(c=>c.category?[c.category.id,{id:c.category.id,short:c.category.name}]:[c.id,c])).values()]
    .sort((a,b)=>rank(a.id)-rank(b.id)||a.short.localeCompare(b.short,'en'));
   const series=group?categoryItems(group).sort((a,b)=>a.short.localeCompare(b.short,'en')):[];
