@@ -17,17 +17,6 @@ export const catalogSnapshot: CatalogData = {
       "theme": "mona"
     },
     {
-      "id": "family-guy",
-      "name": "Family Guy’s Laundry",
-      "short": "Family Guy",
-      "tagline": "Straight out of Quahog.",
-      "description": "A little deadpan. A lot of character. Megatron Griffin and a Stewie who doesn’t need it to make sense.",
-      "featured": "megatron",
-      "tint": "#132e4c",
-      "accent": "#adcfff",
-      "theme": "family"
-    },
-    {
       "id": "jujutsu-kaisen",
       "name": "Jujutsu Kaisen Laundry",
       "short": "Jujutsu Kaisen",
@@ -54,22 +43,6 @@ export const catalogSnapshot: CatalogData = {
       "collection": "mona-lisa",
       "defaultColor": "black",
       "description": "Mona Lisa, with a little extra strength. The Mona Lifta design on an oversized tee.",
-      "price": 3500
-    },
-    {
-      "id": "megatron",
-      "name": "Megatron Griffin",
-      "collection": "family-guy",
-      "defaultColor": "white",
-      "description": "Megatron Griffin artwork on an oversized tee.",
-      "price": 3500
-    },
-    {
-      "id": "stewie",
-      "name": "It Doesn’t Have to Make Sense",
-      "collection": "family-guy",
-      "defaultColor": "black",
-      "description": "Stewie, flexing. It doesn’t have to make sense when you look like this.",
       "price": 3500
     },
     {

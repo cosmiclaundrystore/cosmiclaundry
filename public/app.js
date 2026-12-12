@@ -44,7 +44,6 @@
  // Each Laundry's orbit colour and speed (the ring shapes are the shared ORBIT_PLANES).
  const laundryOrbits = {
   'mona-lisa': { color: '#8e6840', speed: 40 },
-  'family-guy': { color: '#697b68', speed: 31 },
   'jujutsu-kaisen': { color: '#715b91', speed: 27 },
   'attack-on-titan': { color: '#79764a', speed: 46 },
   'bleach': { color: '#546b83', speed: 19 },
