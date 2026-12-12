@@ -49,7 +49,9 @@ export async function rpc<T>(target: SupabaseTarget, fn: string, args: Record<st
     cache: 'no-store',
   });
   if (!response.ok) throw new SupabaseRpcError(fn, response.status, await response.text());
-  return response.json() as Promise<T>;
+  // Functions that return void answer 204 with an empty body; response.json() would throw on it.
+  const body = await response.text();
+  return (body ? JSON.parse(body) : null) as T;
 }
 
 /** PATCH rows matching `path`'s filters and return the updated rows (empty when nothing matched). */
