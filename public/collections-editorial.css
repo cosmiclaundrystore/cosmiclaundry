@@ -64,13 +64,13 @@ body:is(.is-catalog, .is-collection) > .site-footer { background: #f1efe9; borde
 }
 .laundry-page .orbit-dense .orbit-plane:not(:nth-child(24n + 1))::before,
 .laundry-page .orbit-dense .orbit-plane::after { content: none; }
-/* Give each ring in these two collections one clear satellite, including dense tracks. */
-.laundry-page:is([data-theme="custom"], [data-theme="pink-panther"]) .orbital-track .orbit-plane::before {
+/* Give each ring in these collections one clear satellite, including dense tracks (Gym and Seasonal have over 12 tees). */
+.laundry-page:is([data-theme="custom"], [data-theme="pink-panther"], [data-theme="gym"], [data-theme="seasonal"]) .orbital-track .orbit-plane::before {
   content: '';
   width: 7px;
   height: 7px;
 }
-.laundry-page:is([data-theme="custom"], [data-theme="pink-panther"]) .orbital-track .orbit-plane::after { content: none; }
+.laundry-page:is([data-theme="custom"], [data-theme="pink-panther"], [data-theme="gym"], [data-theme="seasonal"]) .orbital-track .orbit-plane::after { content: none; }
 .laundry-page .laundry-copy { padding: 0; }
 .laundry-page .laundry-copy h1 {
   font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
