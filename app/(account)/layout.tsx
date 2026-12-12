@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import '../(checkout)/checkout.css';
 import './account.css';
 
@@ -35,6 +36,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
             <span>Earn credits on every order. 1,000 credits = 20% off + free delivery.</span>
           </div>
         </footer>
+        <Analytics />
       </body>
     </html>
   );

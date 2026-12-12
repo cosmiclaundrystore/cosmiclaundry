@@ -166,3 +166,7 @@
   .cl-dialog[open] { animation: none; }
   .cl-dialog *, .cl-dialog *::before, .cl-dialog *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; }
 }
+/* Washing Instructions: same dropdown as Fit & Size Guidance, under it. */
+.cl-care { margin-top: 0; }
+.cl-care-list { margin: 0; padding: 0 0 10px 18px; list-style: disc; display: grid; gap: 8px; }
+.cl-care-list li { padding-left: 2px; }

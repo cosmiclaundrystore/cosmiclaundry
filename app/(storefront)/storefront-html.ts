@@ -35,6 +35,9 @@ export const storefrontHtml = String.raw`
   <script defer src="/hero-marquee.js"></script>
   <script defer src="/app.js?v=garment3d"></script>
   <script defer src="/menu.js"></script>
+  <!-- Vercel Web Analytics (the shop is plain HTML, so it uses the script rather than the React component). -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>

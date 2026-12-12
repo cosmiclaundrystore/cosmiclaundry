@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import './checkout.css';
 
 // Checkout pages are React, but wear the storefront's own stylesheets, header and footer so they look like the same site.
@@ -37,6 +38,7 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
             <span>Payments are processed securely by OnePay.</span>
           </div>
         </footer>
+        <Analytics />
       </body>
     </html>
   );
