@@ -173,7 +173,7 @@
           "id": "lung-term-memory",
           "name": "Lung Term Memory",
           "description": "Lung Term Memory, a Meme design on an oversized tee.",
-          "defaultColor": "black",
+          "defaultColor": "white",
           "seasonal": false,
           "images": {
             "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/02-Lung-Term-Memory-Black-Tee.png",
@@ -195,7 +195,7 @@
           "id": "her-bow",
           "name": "Her Bow",
           "description": "Her Bow, a Meme design on an oversized tee.",
-          "defaultColor": "black",
+          "defaultColor": "white",
           "seasonal": false,
           "images": {
             "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/03-Her-Bow-Black-Tee-Mockup.png",
@@ -206,7 +206,7 @@
           "id": "his-smirk",
           "name": "His Smirk",
           "description": "His Smirk, a Meme design on an oversized tee.",
-          "defaultColor": "black",
+          "defaultColor": "white",
           "seasonal": false,
           "images": {
             "black": "Meme/Cosmic-Laundry-Studio-Black-Mockups/04-His-Smirk-Black-Tee-Mockup.png",
