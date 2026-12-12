@@ -25,7 +25,7 @@
   return '<a class="collection-card" href="'+url(c)+'" data-theme="'+c.theme+'" style="--card-tint:'+c.tint+';--accent:'+c.accent+'"><div class="collection-visual">'+(c.image?image(c.thumbnail,c.name+' featured tee'):missing())+'<span class="card-open" aria-hidden="true">'+arrow()+'</span></div><div class="collection-card-info"><h3>'+esc(c.name)+'</h3><span>'+(count?count+' '+(count===1?'design':'designs'):'Coming soon')+'</span></div></a>';
  }).join('');}
  function cards(list){return list.flatMap(p=>p.collection==='custom'?p.colors.map(color=>({...p,thumbnail:color.thumbnail,color:color.label,cardColor:color.id})):p).map(p=>'<button type="button" class="product-card" data-product-id="'+p.id+'"'+(p.cardColor?' data-product-color="'+esc(p.cardColor)+'"':'')+' aria-label="Explore '+esc(p.name)+(p.cardColor?' '+esc(p.color):'')+' tee in 3D"><div class="product-art">'+image(p.thumbnail,p.name+' '+(p.cardColor?p.color+' ':'')+'oversized tee')+(p.seasonal?'<span class="product-tag">Seasonal</span>':'')+'<span class="product-3d-label" aria-hidden="true">Explore in 3D</span><span class="product-open" aria-hidden="true">+</span></div><div class="product-meta"><h2>'+esc(p.name)+'</h2><p class="product-price">'+price(p)+'</p><span>'+p.color+' · Oversized tee</span></div></button>').join('');}
- function featuredInfo(c,p){const list=itemsFor(c.id),n=list.length,i=Math.max(0,[...list.filter(x=>x.id===c.featured),...list.filter(x=>x.id!==c.featured)].findIndex(x=>x.id===p.id));return '<p class="feature-laundry">'+esc(c.name)+(n>1?'<span class="feature-count"> · '+(i+1)+' / '+n+'</span>':'')+'</p><h2>'+esc(p.name)+'</h2><p class="feature-price">'+price(p)+'</p><p class="feature-spec">'+p.color+' / Oversized tee</p>';}
+ function featuredInfo(c,p){const n=featured.length,i=Math.max(0,featured.findIndex(x=>x.id===c.id));return '<p class="feature-laundry">'+esc(c.name)+(n>1?'<span class="feature-count"> · '+(i+1)+' / '+n+'</span>':'')+'</p><h2>'+esc(p.name)+'</h2><p class="feature-price">'+price(p)+'</p><p class="feature-spec">'+p.color+' / Oversized tee</p>';}
  // Hero strip: every tee, moving continuously. The list is rendered twice so the loop is seamless.
  let stopMarquee=()=>{};
  function heroMarquee(current){
@@ -143,11 +143,9 @@
  }
  function stepHero(dir,auto=false){
   if(!auto)scheduleHeroAuto();
-  const seq=heroSequence();if(!seq.length)return;
-  const current=heroProductId||featured[active].featured;
-  const i=Math.max(0,seq.findIndex(p=>p.id===current));
-  const next=seq[(i+dir+seq.length)%seq.length];
-  selectHero(featured.findIndex(c=>c.id===next.collection),next.id);
+  // The main tee steps through each Laundry's featured tee only (the strip below still lists every tee).
+  if(!featured.length)return;
+  selectHero(active+dir);
  }
  async function selectHero(index,productId){
   active=(index+featured.length)%featured.length;
