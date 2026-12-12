@@ -45,9 +45,6 @@
  const laundryOrbits = {
   'mona-lisa': { color: '#8e6840', speed: 40 },
   'family-guy': { color: '#697b68', speed: 31 },
-  'rick-and-morty': { color: '#53854d', speed: 17 },
-  'spongebob': { color: '#527e94', speed: 36 },
-  'popeye': { color: '#506f8b', speed: 42 },
   'jujutsu-kaisen': { color: '#715b91', speed: 27 },
   'attack-on-titan': { color: '#79764a', speed: 46 },
   'bleach': { color: '#546b83', speed: 19 },

@@ -28,39 +28,6 @@ export const catalogSnapshot: CatalogData = {
       "theme": "family"
     },
     {
-      "id": "rick-and-morty",
-      "name": "Rick and Morty’s Laundry",
-      "short": "Rick & Morty",
-      "tagline": "A different dimension.",
-      "description": "Get Schwifty. A familiar duo, a portal, and a very different state of mind.",
-      "featured": "rick-and-morty",
-      "tint": "#102d40",
-      "accent": "#a4d5c3",
-      "theme": "rick"
-    },
-    {
-      "id": "spongebob",
-      "name": "SpongeBob’s Laundry",
-      "short": "SpongeBob",
-      "tagline": "Below the surface.",
-      "description": "Bikini Bottom, but make it a lifestyle. SpongeBob, Plankton, Larry, Mr. Krabs and a goofy goober or two.",
-      "featured": "spongebob",
-      "tint": "#12334b",
-      "accent": "#a2d9eb",
-      "theme": "sponge"
-    },
-    {
-      "id": "popeye",
-      "name": "Popeye’s Laundry",
-      "short": "Popeye",
-      "tagline": "Every day is arm day.",
-      "description": "A sailor with a strong point of view. Classic Popeye, in your rotation.",
-      "featured": "popeye",
-      "tint": "#102a48",
-      "accent": "#b8ccec",
-      "theme": "popeye"
-    },
-    {
       "id": "jujutsu-kaisen",
       "name": "Jujutsu Kaisen Laundry",
       "short": "Jujutsu Kaisen",
@@ -103,62 +70,6 @@ export const catalogSnapshot: CatalogData = {
       "collection": "family-guy",
       "defaultColor": "black",
       "description": "Stewie, flexing. It doesn’t have to make sense when you look like this.",
-      "price": 3500
-    },
-    {
-      "id": "rick-and-morty",
-      "name": "Get Schwifty",
-      "collection": "rick-and-morty",
-      "defaultColor": "black",
-      "description": "Rick and Morty surrounded by the colorful portal print.",
-      "price": 3500
-    },
-    {
-      "id": "spongebob",
-      "name": "BOBLIFTSCRAZY",
-      "collection": "spongebob",
-      "defaultColor": "white",
-      "description": "The Bikini Bottom Fitness artwork on an oversized tee.",
-      "price": 3500
-    },
-    {
-      "id": "i-went-to-college",
-      "name": "I Went to College",
-      "collection": "spongebob",
-      "defaultColor": "black",
-      "description": "Plankton, graduate. A tee for anyone who did the reading.",
-      "price": 3500
-    },
-    {
-      "id": "livin-like-larry",
-      "name": "Livin’ Like Larry",
-      "collection": "spongebob",
-      "defaultColor": "black",
-      "description": "Larry the Lobster, sun, surf and very big arms.",
-      "price": 3500
-    },
-    {
-      "id": "i-like-money",
-      "name": "I Like Money",
-      "collection": "spongebob",
-      "defaultColor": "white",
-      "description": "Mr. Krabs says it best. I like money.",
-      "price": 3500
-    },
-    {
-      "id": "goofy-goober",
-      "name": "I’m a Goofy Goober",
-      "collection": "spongebob",
-      "defaultColor": "black",
-      "description": "SpongeBob on guitar, full Goofy Goober rock mode.",
-      "price": 3500
-    },
-    {
-      "id": "popeye",
-      "name": "Everyday’s Arm Day",
-      "collection": "popeye",
-      "defaultColor": "white",
-      "description": "The Popeye arm-day artwork on an oversized tee.",
       "price": 3500
     },
     {

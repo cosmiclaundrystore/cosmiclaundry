@@ -153,9 +153,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .theme-environment { opacity: .28; }
 .laundry-page[data-theme=mona] .theme-environment { border-color: #4a4a4a; outline-color: #4a4a4a; }
 .laundry-page[data-theme=family] .theme-environment { border-color: #414141; background: #3131310a; }
-.laundry-page[data-theme=rick] .theme-environment { border-color: #3b3b3b; }
-.laundry-page[data-theme=sponge] .theme-environment { border-color: #353535; }
-.laundry-page[data-theme=popeye] .theme-environment { border-color: #4b4b4b; }
 .laundry-page[data-theme=bad] .theme-environment { border-color: #404040; }
 .category-thumbnails { gap: 10px; }
 .category-thumbnails button {
