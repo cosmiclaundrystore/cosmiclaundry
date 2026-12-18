@@ -56,7 +56,7 @@ ${laundries}
 ${BRAND.summary} The idea is simple: comfort, character and a little humour in everyday wear, for gym sessions, beach days and everyday adventures.
 
 ### Where is Cosmic Laundry based?
-${BRAND.address.street}, ${BRAND.address.locality}, Sri Lanka.
+${BRAND.address.locality}, Sri Lanka.
 
 ### Does Cosmic Laundry deliver across Sri Lanka?
 Yes. Cosmic Laundry delivers island-wide in Sri Lanka and sends a tracking number when the order is dispatched.

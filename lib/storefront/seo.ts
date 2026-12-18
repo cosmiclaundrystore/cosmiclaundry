@@ -15,12 +15,12 @@ export const BRAND = {
   slogan: 'Made to be worn. Hard to ignore.',
   motto: 'Doing the Unusual.',
   summary:
-    'Cosmic Laundry is a Sri Lankan clothing brand from Mount Lavinia making oversized graphic tees in black and white, with anime, gym, meme, art and custom designs, delivered island-wide.',
+    'Cosmic Laundry is a Sri Lankan clothing brand from Colombo making oversized graphic tees in black and white, with anime, gym, meme, art and custom designs, delivered island-wide.',
   email: 'cosmiclaundry.store@gmail.com',
   phone: '+94 76 131 8353',
   whatsapp: 'https://wa.me/94761318353',
   instagram: 'https://www.instagram.com/cosmiclaundry.co/',
-  address: { street: 'No: 26/7 3/3, De Saram Road', locality: 'Mount Lavinia', country: 'LK' },
+  address: { locality: 'Colombo', country: 'LK' },
   logo: '/assets/products/logo-main-480.webp',
   sizes: ['S', 'M', 'L', 'XL', 'XXL'],
   colors: ['Black', 'White'],
@@ -63,7 +63,6 @@ export function jsonLdSite(origin: string): Json[] {
       telephone: BRAND.phone,
       address: {
         '@type': 'PostalAddress',
-        streetAddress: BRAND.address.street,
         addressLocality: BRAND.address.locality,
         addressCountry: BRAND.address.country,
       },
@@ -238,7 +237,7 @@ export function copyContact() {
       `<li>Instagram: <a href="${BRAND.instagram}">@cosmiclaundry.co</a></li>` +
       `<li>Phone: <a href="tel:+94761318353">076 131 8353</a></li>` +
       `<li>Email: <a href="mailto:${BRAND.email}">${esc(BRAND.email)}</a> (orders, returns and custom work)</li>` +
-      `<li>Address: ${esc(BRAND.address.street)}, ${esc(BRAND.address.locality)}, Sri Lanka. We deliver island-wide.</li></ul>`,
+      `<li>Address: ${esc(BRAND.address.locality)}, Sri Lanka. We deliver island-wide.</li></ul>`,
   );
 }
 
