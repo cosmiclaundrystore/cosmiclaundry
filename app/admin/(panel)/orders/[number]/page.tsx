@@ -17,6 +17,9 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
   const order = await getOrder(decodeURIComponent(number));
   if (!order) notFound();
   const paid = order.status === 'paid' || order.status === 'fulfilled';
+  // Cash on delivery: packed and sent like a paid order, with the cash still to come.
+  const cod = order.payment_method === 'cod';
+  const cashDue = order.status === 'confirmed';
   const onepayPaid = order.payment_attempts.some((a) => a.status === 'paid' && !!a.payable_transaction_id);
   // A paid order that was cancelled (by the customer or here) is waiting for its money to go back.
   const needsRefund = order.status === 'cancelled' && !!order.paid_at && !order.refunded_at;
@@ -34,8 +37,8 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
           <p>Placed {when(order.created_at, true)}{order.paid_at ? ` · paid ${when(order.paid_at, true)}` : ''}</p>
         </div>
         <div className="a-actions">
-          <StatusBadge status={order.status} paidAt={order.paid_at} />
-          {paid && <StatusBadge status={order.fulfillment_status} />}
+          <StatusBadge status={order.status} paidAt={order.paid_at} method={order.payment_method} />
+          {(paid || cashDue) && <StatusBadge status={order.fulfillment_status} />}
         </div>
       </div>
 
@@ -88,20 +91,21 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
             <div className="a-totals">
               <div><span className="a-muted">Subtotal</span><span>{money(order.subtotal_minor, order.currency)}</span></div>
               <div><span className="a-muted">Delivery</span><span>{money(order.shipping_minor, order.currency)}</span></div>
-              {order.discount_minor > 0 && <div><span className="a-muted">Reward (20% off + free delivery)</span><span>−{money(order.discount_minor, order.currency)}</span></div>}
+              {order.discount_minor > 0 && <div><span className="a-muted">{order.reward_id ? 'Reward (20% off + free delivery)' : 'Big-order discount'}</span><span>−{money(order.discount_minor, order.currency)}</span></div>}
               <div className="grand"><span>Total</span><span>{money(order.total_minor, order.currency)}</span></div>
             </div>
           </section>
 
           <section className="a-card">
             <h2 className="a-h2">Delivery</h2>
-            {paid ? (
+            {paid || cashDue ? (
               <FulfillmentForm
                 number={order.number}
                 status={order.fulfillment_status}
                 courier={order.courier}
                 tracking={order.tracking_number}
                 note={order.admin_note}
+                cashDue={cashDue ? money(order.total_minor, order.currency) : null}
                 shippedAt={order.shipped_at ? when(order.shipped_at, true) : null}
               />
             ) : (
@@ -111,7 +115,9 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
 
           <section className="a-card">
             <h2 className="a-h2">Payment</h2>
-            {order.payment_attempts.length === 0 ? (
+            {cod ? (
+              <p className="a-muted">Cash on delivery{cashDue ? <>: <strong>{money(order.total_minor, order.currency)}</strong> still to collect.</> : order.paid_at ? `: cash recorded ${when(order.paid_at, true)}.` : '. No money was collected.'}</p>
+            ) : order.payment_attempts.length === 0 ? (
               <p className="a-muted">No payment attempts yet.</p>
             ) : (
               <div className="a-table-wrap" style={{ marginBottom: 16 }}>
@@ -131,7 +137,7 @@ export default async function OrderPage({ params }: { params: Promise<Params> })
                 </table>
               </div>
             )}
-            <PaymentActions number={order.number} status={order.status} paidAt={order.paid_at} />
+            <PaymentActions number={order.number} status={order.status} paidAt={order.paid_at} cod={cod} fulfillment={order.fulfillment_status} total={money(order.total_minor, order.currency)} />
             {canRefund && (
               <RefundActions
                 number={order.number}

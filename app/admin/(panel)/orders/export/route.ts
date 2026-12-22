@@ -17,10 +17,10 @@ export async function GET(request: Request) {
   const sp = new URL(request.url).searchParams;
   const rows = await exportOrders({ status: sp.get('status') ?? undefined, q: sp.get('q') ?? undefined });
 
-  const header = ['Order', 'Placed', 'Paid', 'Payment', 'Delivery', 'Currency', 'Subtotal', 'Delivery fee', 'Total', 'Items',
+  const header = ['Order', 'Placed', 'Paid', 'Payment', 'Pay method', 'Delivery', 'Currency', 'Subtotal', 'Delivery fee', 'Discount', 'Total', 'Items',
     'First name', 'Last name', 'Email', 'Phone', 'Address 1', 'Address 2', 'City', 'Postcode', 'Country', 'Customer note', 'Courier', 'Tracking'];
   const lines = rows.map((o) => [
-    o.number, o.created_at, o.paid_at, o.status, o.fulfillment_status, o.currency, major(o.subtotal_minor), major(o.shipping_minor), major(o.total_minor),
+    o.number, o.created_at, o.paid_at, o.status, o.payment_method === 'cod' ? 'Cash on delivery' : 'Online', o.fulfillment_status, o.currency, major(o.subtotal_minor), major(o.shipping_minor), major(o.discount_minor), major(o.total_minor),
     o.order_items.map((i) => `${i.quantity}x ${i.product_name} (${i.color}, ${i.size})`).join('; '),
     o.first_name, o.last_name, o.email, o.phone, o.address_line1, o.address_line2, o.city, o.postcode, o.country_code, o.notes, o.courier, o.tracking_number,
   ].map(cell).join(','));

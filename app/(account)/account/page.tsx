@@ -107,6 +107,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               const status = orderStatus(o);
               const credits = orderCredits(o);
               const pieces = o.order_items.reduce((n, i) => n + i.quantity, 0);
+              const cash = o.status === 'confirmed'; // cash on delivery, not paid yet
+              const cancelBy = (o.status === 'paid' || cash) && (o.fulfillment_status === 'unfulfilled' || o.fulfillment_status === 'packed')
+                ? cancelDeadline(cash ? o.created_at : o.paid_at)?.getTime() ?? 0 : 0;
               const live = !['cancelled', 'refunded', 'failed'].includes(o.status);
               return (
                 <li key={o.number} className="ac-order">
@@ -128,7 +131,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                   <div className="ac-order-bottom">
                     <span>
                       {formatMoney(o.total_minor, o.currency)}
-                      {o.discount_minor > 0 && <span className="ac-muted"> · reward used (−{formatMoney(o.discount_minor, o.currency)})</span>}
+                      {o.discount_minor > 0 && <span className="ac-muted"> · {o.reward_id ? 'reward used' : 'order discount'} (−{formatMoney(o.discount_minor, o.currency)})</span>}
                     </span>
                     <span className="ac-order-credits">
                       {credits.earned ? `+${credits.earned} credits earned` : live && o.status !== 'pending' ? `${credits.pending} credits when delivered` : ''}
@@ -141,7 +144,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                         : <>We’re arranging your refund of <strong>{formatMoney(o.total_minor, o.currency)}</strong>. You’ll see the date here once it starts.</>}
                     </p>
                   )}
-                  {o.status === 'paid' && (o.fulfillment_status === 'unfulfilled' || o.fulfillment_status === 'packed') && (cancelDeadline(o.paid_at)?.getTime() ?? 0) > now && <CancelOrder number={o.number} total={formatMoney(o.total_minor, o.currency)} until={cancelDeadline(o.paid_at)!.getTime()} />}
+                  {cash && o.fulfillment_status !== 'delivered' && <p className="ac-tracking">Cash on delivery: please have <strong>{formatMoney(o.total_minor, o.currency)}</strong> ready for the courier.</p>}
+                  {cancelBy > now && <CancelOrder number={o.number} total={formatMoney(o.total_minor, o.currency)} until={cancelBy} cash={cash} />}
                   {o.tracking_number && (o.fulfillment_status === 'shipped' || o.fulfillment_status === 'delivered') && (
                     <p className="ac-tracking">Tracking: {o.courier ? `${o.courier} · ` : ''}<strong>{o.tracking_number}</strong></p>
                   )}

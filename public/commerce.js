@@ -113,7 +113,7 @@
   const closeIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5"/></svg>';
   const arrowIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg>';
   const bagIcon = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M15 22h34l4 33H11l4-33Z" stroke="currentColor" stroke-width="1.5"/><path d="M23 25V17a9 9 0 0 1 18 0v8" stroke="currentColor" stroke-width="1.5"/></svg>';
-  const state = { products: new Map(), bag: [], config: {}, current: null, color: null, view: 'front', returnFocus: null, ready: false, persist: true, announceTimer: null, removed: null };
+  const state = { products: new Map(), bag: [], config: {}, current: null, color: null, view: 'front', returnFocus: null, ready: false, persist: true, announceTimer: null, removed: null, offerFilled: 0, justUnlocked: 0, justAdded: false };
   let productDialog, bagDialog, announcer;
 
   function normalizeProduct(product) {
@@ -168,6 +168,53 @@
     return total;
   }
 
+  /** How full the big-order discount bar is, or null when there's nothing to show (no offer, empty basket, unpriced tee). */
+  function orderOffer() {
+    const offer = window.CosmicCatalog?.commerce?.orderDiscount;
+    const tees = basketTotal();
+    if (!offer || !(offer.from > 0) || !state.bag.length || tees === null) return null;
+    return { percentOff: offer.percent, filled: Math.min(100, (tees / offer.from) * 100), left: Math.max(0, offer.from - tees), unlocked: tees >= offer.from };
+  }
+  /** The final amount, worked out the same way as checkout (lib/checkout/pricing.ts), which has the last word. */
+  function basketAmounts(offer) {
+    const tees = basketTotal();
+    const delivery = window.CosmicCatalog?.commerce?.deliveryFee;
+    if (tees === null || typeof delivery !== 'number') return null;
+    const full = tees + delivery;
+    const unit = (window.CosmicCatalog.commerce.currency || 'LKR') === 'LKR' ? 1 : 100; // whole rupees, or pence / cents
+    const discount = offer?.unlocked ? Math.round((full * unit * offer.percentOff) / 100) / unit : 0;
+    return { tees, delivery, full, discount, total: full - discount };
+  }
+  function offerBar(offer, amounts) {
+    if (!offer) return '';
+    const saved = amounts?.discount ? ` You save ${escape(formatPrice(amounts.discount))}.` : '';
+    return `<div class="cl-offer${offer.unlocked ? ' is-unlocked' : ''}"><p>${offer.unlocked ? `<strong>You’ve unlocked ${offer.percentOff}% off!</strong>${saved}` : `Add <strong>${escape(formatPrice(offer.left))}</strong> more to get ${offer.percentOff}% off your order.`}</p><div class="cl-offer-track" role="progressbar" aria-label="Progress to ${offer.percentOff}% off" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(offer.filled)}"><span style="width:${state.offerFilled}%" data-cl-offer-fill></span></div></div>`;
+  }
+  function amountRows(amounts) {
+    const pieces = `${count()} ${count() === 1 ? 'piece' : 'pieces'}`;
+    const row = (label, value, extra = '') => `<div class="cl-bag-summary${extra}"><span>${label}</span><span>${value}</span></div>`;
+    if (!amounts) return row(`${pieces} selected`, basketTotal() === null ? 'Pricing to be confirmed' : `${formatPrice(basketTotal())} + delivery`);
+    return row(`Subtotal (${pieces})`, formatPrice(amounts.tees))
+      + row('Delivery', formatPrice(amounts.delivery))
+      + (amounts.discount ? row(`${window.CosmicCatalog.commerce.orderDiscount.percent}% off`, `−${formatPrice(amounts.discount)}`, ' cl-bag-discount') : '')
+      + row('Total', `${amounts.discount ? `<s>${formatPrice(amounts.full)}</s> ` : ''}${formatPrice(amounts.total)}`, ' cl-bag-total');
+  }
+  /** The basket is redrawn on every change, so the bar starts at its old width and slides to the new one. */
+  function fillOfferBar(offer) {
+    const before = state.offerFilled;
+    state.offerFilled = offer ? offer.filled : 0;
+    const unlockedNow = !!offer?.unlocked && before < 100;
+    state.justUnlocked = unlockedNow ? offer.percentOff : 0;
+    requestAnimationFrame(() => {
+      const fill = bagDialog.querySelector('[data-cl-offer-fill]');
+      if (fill) { void fill.offsetWidth; fill.style.width = `${state.offerFilled}%`; }
+    });
+    // Confetti goes off as the bar finishes filling (its slide takes .7s).
+    // Adding a tee to a basket that already has the discount celebrates too.
+    if (unlockedNow || (offer?.unlocked && state.justAdded)) setTimeout(() => { if (bagDialog.open && state.offerFilled >= 100) window.CosmicConfetti?.(bagDialog); }, 600);
+    state.justAdded = false;
+  }
+
   function cleanBag(value) {
     if (!Array.isArray(value)) return [];
     const merged = new Map();
@@ -203,15 +250,53 @@
     [announcer, ...document.querySelectorAll('[data-cl-live]')].forEach((element) => { element.textContent = ''; });
     state.announceTimer = setTimeout(() => {
       const target = (bagDialog.open ? bagDialog : productDialog.open ? productDialog : null)?.querySelector('[data-cl-live]') || announcer;
-      target.textContent = message;
+      target.textContent = state.justUnlocked ? `${message} You’ve unlocked ${state.justUnlocked}% off.` : message;
+      state.justUnlocked = 0;
     }, 40);
   }
   function syncBag() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.bag)); state.persist = true; }
     catch (_) { state.persist = false; }
     updateCounts();
+    saveRemoteSoon();
     window.dispatchEvent(new CustomEvent('cosmic:bag-change', { detail: { count: count(), items: getBag() } }));
   }
+  // ---------- Basket reminders (signed-in customers who tick the box) ----------
+  let reminder = null, saveTimer = 0;
+  const signedIn = () => /(^|;\s*)sb-/.test(document.cookie);
+  function saveRemote(choice) {
+    const items = state.bag.map(({ id, color, size, quantity }) => ({ id, color, size, quantity }));
+    return fetch('/api/basket', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items, remind: choice }), keepalive: true })
+      .then((response) => response.ok);
+  }
+  function saveRemoteSoon() {
+    clearTimeout(saveTimer);
+    if (reminder?.remind) saveTimer = setTimeout(() => saveRemote().catch(() => {}), 1500);
+  }
+  async function loadReminder(fromEmail) {
+    if (!signedIn()) return;
+    try {
+      const data = await (await fetch('/api/basket')).json();
+      if (!data.available) return;
+      reminder = { remind: data.remind === true };
+      // Arriving from a reminder on a device with an empty basket: bring the saved one back.
+      if (fromEmail && !state.bag.length && data.items?.length) { state.bag = cleanBag(data.items); syncBag(); }
+      // A basket filled before signing in. An empty one is never sent here, so it can't wipe the saved basket.
+      else if (state.bag.length) saveRemoteSoon();
+      if (bagDialog.open) renderBag();
+    } catch (_) { /* reminders are optional: the basket works without them */ }
+  }
+  function reminderBox() {
+    return reminder ? `<label class="cl-remind"><input type="checkbox" data-cl-remind${reminder.remind ? ' checked' : ''}> <span>Email me a reminder if I leave these here</span></label>` : '';
+  }
+  async function toggleReminder(box) {
+    reminder.remind = box.checked;
+    let saved = false;
+    try { saved = await saveRemote(box.checked); } catch (_) { /* reported below */ }
+    if (!saved) { reminder.remind = !box.checked; box.checked = reminder.remind; }
+    announce(!saved ? 'Could not save that. Try again.' : reminder.remind ? 'We’ll email you a reminder.' : 'Reminders are off.');
+  }
+
   function updateCounts() {
     document.querySelectorAll('[data-bag-count]').forEach((element) => { element.textContent = String(count()); });
     document.querySelectorAll('[data-open-bag]').forEach((element) => { element.setAttribute('aria-label', `Open laundry basket, ${count()} ${count() === 1 ? 'item' : 'items'}`); });
@@ -225,6 +310,8 @@
     bagDialog = fragment.children[1];
     announcer = fragment.children[2];
     document.body.append(productDialog, bagDialog, announcer);
+    // The confetti for the basket's discount bar. Loaded from here so it's there on every page that has the basket.
+    if (!window.CosmicConfetti) document.head.append(Object.assign(document.createElement('script'), { src: '/confetti.js', async: true }));
     [productDialog, bagDialog].forEach((dialog) => {
       dialog.addEventListener('click', (event) => {
         if (event.target.closest('[data-cl-close]')) { dialog.close(); return; }
@@ -243,6 +330,7 @@
       });
     });
     productDialog.addEventListener('submit', addSelection);
+    bagDialog.addEventListener('change', (event) => { if (event.target.matches('[data-cl-remind]')) toggleReminder(event.target); });
     // Custom tee: drop a design file onto the upload box.
     productDialog.addEventListener('dragover', (event) => {
       const drop = event.target.closest('[data-cl-design-drop]');
@@ -368,6 +456,7 @@
       </div>
       <div class="cl-product-content">
         ${typeof state.config.onCollectionChange === 'function' ? `<button class="cl-collection-link" type="button" data-cl-collection>${escape(collectionName(product))}</button>` : `<p class="cl-collection-label">${escape(collectionName(product))}</p>`}
+        ${product.fastSelling ? '<span class="cl-product-tag tag-fast">Fast Selling<svg class="tag-fire" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.060-1.35 3.73-3.41 3.73-2.070 0-3.63-1.670-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.420 3.58 8 8 8s8-3.580 8-8C20 8.610 17.41 3.800 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg></span>' : ''}
         ${product.seasonal ? '<span class="cl-product-tag">Seasonal</span>' : ''}
         <h2 id="cl-product-title" tabindex="-1" data-cl-heading>${escape(product.name)}</h2>
         <p class="cl-price">${escape(priceText(product))}</p>
@@ -507,6 +596,7 @@
     if (existing) existing.quantity = Math.min(99, existing.quantity + item.quantity);
     else state.bag.push(item);
     state.removed = null;
+    state.justAdded = true;
     syncBag();
     openBag();
     const note = bagDialog.querySelector('[data-cl-bag-status]');
@@ -515,6 +605,8 @@
   }
 
   function renderBag() {
+    const offer = orderOffer();
+    const amounts = basketAmounts(offer);
     const items = state.bag.map((item) => {
       const product = state.products.get(item.id);
       const key = escape(itemKey(item));
@@ -531,8 +623,9 @@
       <header class="cl-bag-header"><h2 id="cl-bag-title" tabindex="-1" data-cl-heading>Laundry Basket <span>${count()}</span></h2><button type="button" class="cl-icon-button" data-cl-close aria-label="Close laundry basket">${closeIcon}</button></header>
       <p class="cl-bag-status" data-cl-bag-status role="status"></p>
       ${state.removed ? `<div class="cl-undo-row"><span>${escape(state.products.get(state.removed.id).name)} removed</span><button type="button" data-cl-undo>Undo</button></div>` : ''}
-      ${state.bag.length ? `<ul class="cl-bag-items">${items}</ul><footer class="cl-bag-footer"><div class="cl-bag-summary"><span>${count()} ${count() === 1 ? 'piece' : 'pieces'} selected</span><span>${basketTotal() === null ? 'Pricing to be confirmed' : `Total ${formatPrice(basketTotal())}`}</span></div>${basketTotal() !== null ? `<p class="cl-checkout-note" id="cl-checkout-reason">Delivery details and secure card payment on the next step.</p><a class="cl-button cl-button-primary cl-full-width" href="${escape(checkoutUrl())}" aria-describedby="cl-checkout-reason" data-cl-checkout><span>Checkout</span>${arrowIcon}</a>` : `<p class="cl-checkout-note" id="cl-checkout-reason">Checkout opens once pricing is confirmed for your region.</p>`}<button type="button" class="cl-button cl-button-secondary cl-full-width" data-cl-close>Keep exploring</button><p class="cl-storage-note">${state.persist ? 'Your laundry basket is saved on this device.' : 'Your browser could not save this laundry basket. Keep this tab open.'}</p></footer>` : `<div class="cl-empty-bag">${bagIcon}<h3>Room for a new favorite.</h3><p>Explore the Laundries and save your favourite designs here.</p><button type="button" class="cl-button cl-button-primary" data-cl-close>Explore the Laundries ${arrowIcon}</button></div>`}
+      ${state.bag.length ? `<ul class="cl-bag-items">${items}</ul><footer class="cl-bag-footer">${amountRows(amounts)}${basketTotal() !== null ? `<p class="cl-checkout-note" id="cl-checkout-reason">Delivery details and payment on the next step.</p>${offerBar(offer, amounts)}<a class="cl-button cl-button-primary cl-full-width" href="${escape(checkoutUrl())}" aria-describedby="cl-checkout-reason" data-cl-checkout><span>Checkout</span>${arrowIcon}</a>` : `<p class="cl-checkout-note" id="cl-checkout-reason">Checkout opens once pricing is confirmed for your region.</p>`}<button type="button" class="cl-button cl-button-secondary cl-full-width" data-cl-close>Keep exploring</button>${reminderBox()}<p class="cl-storage-note">${state.persist ? 'Your laundry basket is saved on this device.' : 'Your browser could not save this laundry basket. Keep this tab open.'}</p></footer>` : `<div class="cl-empty-bag">${bagIcon}<h3>Room for a new favorite.</h3><p>Explore the Laundries and save your favourite designs here.</p><button type="button" class="cl-button cl-button-primary" data-cl-close>Explore the Laundries ${arrowIcon}</button></div>`}
       <div class="cl-sr-only" data-cl-live aria-live="polite" aria-atomic="true"></div>`;
+    fillOfferBar(offer);
     renderBagMockups();
   }
   /** Basket: custom tees show the customer's design on the tee, like the tee window does. */
@@ -594,6 +687,14 @@
     state.products = new Map((state.config.products || []).filter((product) => product?.id && product?.name && product?.image).map((product) => { const normalized = normalizeProduct(product); return [normalized.id, normalized]; }));
     if (!state.ready) { createDialogs(); state.ready = true; }
     loadBag(); updateCounts();
+    // A reminder email's button lands on ?basket=1: show the basket.
+    const params = new URLSearchParams(location.search), fromEmail = params.get('basket') === '1';
+    if (fromEmail) {
+      params.delete('basket');
+      history.replaceState(history.state, '', location.pathname + (params.size ? `?${params}` : '') + location.hash);
+      setTimeout(() => openBag(), 0);
+    }
+    loadReminder(fromEmail);
     return api;
   }
 

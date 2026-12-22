@@ -214,7 +214,7 @@ export function copyTee(catalog: CatalogData, p: CatalogProduct, c: CatalogColle
     `<h1>${esc(p.name)}</h1>` +
       (c ? `<p>From <a href="${laundryPath(c.id)}">${esc(c.name)}</a>.</p>` : '') +
       `<p>${esc(p.description)}</p><ul><li>Price: ${esc(money(p, catalog.commerce.currency))}</li><li>Colours: Black or white</li><li>Sizes: S, M, L, XL, XXL</li><li>Fit: oversized</li></ul>` +
-      `<p>Add it to your laundry basket and check out; pay securely by card. You’ll get a tracking number when your order is dispatched. Returns and exchanges within ${BRAND.returnDays} days: see <a href="/returns">Returns &amp; exchanges</a>.</p>`,
+      `<p>Add it to your laundry basket and check out; pay securely by card or with cash on delivery. You’ll get a tracking number when your order is dispatched. Returns and exchanges within ${BRAND.returnDays} days: see <a href="/returns">Returns &amp; exchanges</a>.</p>`,
   );
 }
 

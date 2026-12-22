@@ -11,7 +11,6 @@ export type LaundryFormValues = {
   tagline: string;
   description: string;
   featured_product_id: string;
-  sort_order: string;
   is_active: boolean;
   show_on_home: boolean;
 };
@@ -83,7 +82,7 @@ export function LaundryForm({ isNew, values, tees }: {
           </label>
           <label className="a-check">
             <input type="checkbox" name="show_on_home" defaultChecked={values.show_on_home} />
-            Include its tees in the home page strip
+            Show it in the home page strip
           </label>
           <label className={`a-field${invalid('featured_product_id')}`}>
             <span>Featured tee</span>
@@ -93,12 +92,6 @@ export function LaundryForm({ isNew, values, tees }: {
             </select>
             <span className="a-hint">Shown on the Laundry’s card and at the top of its page.</span>
             {fe.featured_product_id && <span className="a-error-text">{fe.featured_product_id}</span>}
-          </label>
-          <label className={`a-field${invalid('sort_order')}`}>
-            <span>Position in the menu</span>
-            <input name="sort_order" type="number" min={0} step={1} defaultValue={values.sort_order} placeholder={isNew ? 'Last' : ''} />
-            <span className="a-hint">Lower numbers come first. The Laundries list shows the current numbers.</span>
-            {fe.sort_order && <span className="a-error-text">{fe.sort_order}</span>}
           </label>
         </section>
       </div>

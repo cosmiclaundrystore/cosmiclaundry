@@ -17,7 +17,7 @@ export default function NewLaundryPage() {
       <LaundryForm
         isNew
         tees={[]}
-        values={{ id: '', name: '', short_name: '', tagline: '', description: '', featured_product_id: '', sort_order: '', is_active: true, show_on_home: true }}
+        values={{ id: '', name: '', short_name: '', tagline: '', description: '', featured_product_id: '', is_active: true, show_on_home: true }}
       />
     </>
   );

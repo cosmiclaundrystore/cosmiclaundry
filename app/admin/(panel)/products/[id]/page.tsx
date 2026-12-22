@@ -27,6 +27,7 @@ export default async function EditProductPage({ params, searchParams }: { params
     sort_order: product.sort_order,
     is_active: product.is_active,
     is_seasonal: product.is_seasonal,
+    is_fast_selling: product.is_fast_selling,
     prices: Object.fromEntries(product.product_prices.map((p) => [p.region_code, major(p.amount_minor)])),
     stock: Object.fromEntries(product.product_colors.map((c) => [
       c.color,

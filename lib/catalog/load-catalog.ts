@@ -3,7 +3,7 @@ import { categoryOf } from './categories';
 import { catalogSnapshot } from './seed-data';
 import type { CatalogCollection, CatalogData, CatalogProduct } from './types';
 
-import { DEFAULT_REGION, REGION_CURRENCY, type RegionCode } from '@/lib/checkout/shared';
+import { DEFAULT_REGION, ORDER_DISCOUNT, REGION_CURRENCY, type RegionCode } from '@/lib/checkout/shared';
 
 // One catalog per shopping region (LK / UK / US): same tees, prices in that region's currency.
 // proxy.ts sends each visitor's /catalog.js to /catalog/<region>.js.
@@ -11,13 +11,16 @@ const MINOR_UNITS_PER_MAJOR = 100;
 export const CATALOG_REVALIDATE_SECONDS = 60;
 
 /** Orders are placed only through checkout (paid on OnePay). */
-function commerceSettings(region: RegionCode): CatalogData['commerce'] {
+function commerceSettings(region: RegionCode, deliveryFeeMinor: number | null): CatalogData['commerce'] {
+  const offer = ORDER_DISCOUNT[region];
   return {
     ...catalogSnapshot.commerce,
     mode: 'checkout',
     currency: REGION_CURRENCY[region],
     region,
     checkoutUrl: '/checkout',
+    orderDiscount: offer ? { from: offer.fromMinor / MINOR_UNITS_PER_MAJOR, percent: offer.percent } : null,
+    deliveryFee: deliveryFeeMinor === null ? null : deliveryFeeMinor / MINOR_UNITS_PER_MAJOR,
   };
 }
 
@@ -42,6 +45,7 @@ type ProductRow = {
   description: string;
   image_base?: string | null;
   is_seasonal?: boolean;
+  is_fast_selling?: boolean;
   product_prices: { amount_minor: number }[];
 };
 
@@ -62,8 +66,15 @@ const productsPath = (fields: string, region: RegionCode) =>
 
 /** Products with their photo location. Until the admin migration (products.image_base) is applied, reads without it. */
 async function fetchProductRows(url: string, key: string, region: RegionCode): Promise<ProductRow[]> {
+  const withTags = `${PRODUCT_FIELDS},image_base,is_seasonal`;
   try {
-    return await fetchRows<ProductRow>(url, key, productsPath(`${PRODUCT_FIELDS},image_base,is_seasonal`, region));
+    try {
+      return await fetchRows<ProductRow>(url, key, productsPath(`${withTags},is_fast_selling`, region));
+    } catch (error) {
+      // Until the Fast Selling migration is applied, the shop reads everything else as before.
+      if (!/is_fast_selling/.test(String(error))) throw error;
+      return await fetchRows<ProductRow>(url, key, productsPath(withTags, region));
+    }
   } catch (error) {
     if (!/image_base|is_seasonal/.test(String(error))) throw error;
     return fetchRows<ProductRow>(url, key, productsPath(PRODUCT_FIELDS, region));
@@ -82,6 +93,17 @@ async function fetchSoldOut(url: string, key: string): Promise<string[]> {
   }
 }
 
+/** The region's delivery fee in minor units, shown in the basket's total. Checkout reads the fee again itself. */
+async function fetchDeliveryFee(url: string, key: string, region: RegionCode): Promise<number | null> {
+  try {
+    const rows = await fetchRows<{ amount_minor: number }>(url, key, `shipping_rates?select=amount_minor&region_code=eq.${region}`);
+    return rows[0]?.amount_minor ?? null;
+  } catch (error) {
+    console.warn('[catalog] Could not read shipping_rates; the basket shows its total without delivery.', error);
+    return null;
+  }
+}
+
 function withCategory(c: CatalogCollection): CatalogCollection {
   const category = categoryOf(c.id);
   return category ? { ...c, category: { id: category.id, name: category.name } } : c;
@@ -95,10 +117,10 @@ export async function loadCatalog(region: RegionCode = DEFAULT_REGION): Promise<
     console.warn('[catalog] NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY are not set; using the bundled catalog snapshot.');
     // The bundled snapshot only has LKR prices.
     const products = region === 'LK' ? catalogSnapshot.products : catalogSnapshot.products.map((p) => ({ ...p, price: null }));
-    return { ...catalogSnapshot, collections: catalogSnapshot.collections.map(withCategory), products, commerce: commerceSettings(region) };
+    return { ...catalogSnapshot, collections: catalogSnapshot.collections.map(withCategory), products, commerce: commerceSettings(region, region === 'LK' ? 50000 : null) };
   }
 
-  const [collectionRows, productRows, soldOut] = await Promise.all([
+  const [collectionRows, productRows, soldOut, deliveryFee] = await Promise.all([
     fetchRows<CollectionRow>(
       url,
       key,
@@ -106,6 +128,7 @@ export async function loadCatalog(region: RegionCode = DEFAULT_REGION): Promise<
     ),
     fetchProductRows(url, key, region),
     fetchSoldOut(url, key),
+    fetchDeliveryFee(url, key, region),
   ]);
 
   const collectionIds = new Set(collectionRows.map((c) => c.id));
@@ -120,6 +143,7 @@ export async function loadCatalog(region: RegionCode = DEFAULT_REGION): Promise<
       price: p.product_prices[0] ? p.product_prices[0].amount_minor / MINOR_UNITS_PER_MAJOR : null,
       ...(p.image_base ? { imageBase: p.image_base } : {}),
       ...(p.is_seasonal ? { seasonal: true as const } : {}),
+      ...(p.is_fast_selling ? { fastSelling: true as const } : {}),
     }));
 
   const collections: CatalogCollection[] = collectionRows.map((c) => ({
@@ -142,7 +166,7 @@ export async function loadCatalog(region: RegionCode = DEFAULT_REGION): Promise<
   return {
     collections: collections.map(withCategory),
     products,
-    commerce: commerceSettings(region),
+    commerce: commerceSettings(region, deliveryFee),
     featuredLabel: catalogSnapshot.featuredLabel,
     ...(soldOut.length ? { soldOut } : {}),
   };

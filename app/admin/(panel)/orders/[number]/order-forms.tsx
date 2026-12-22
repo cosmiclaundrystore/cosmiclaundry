@@ -24,8 +24,17 @@ const GUIDE: Record<string, string> = {
   delivered: 'Delivered. Nothing more to do.',
 };
 
+// Cash on delivery orders whose cash is still to come.
+const CASH_GUIDE: Record<string, (amount: string) => string> = {
+  packed: (amount) => `Packed? Tell the courier to collect ${amount}. Add the courier or tracking number, then mark it as dispatched.`,
+  shipped: (amount) => `On its way, with ${amount} to collect. Mark it as delivered once the customer has it.`,
+  delivered: () => 'Delivered. Record the cash in the Payment box once the courier has paid you: that is when the sale counts and the customer earns their credits.',
+};
+
 export function FulfillmentForm(props: {
   number: string; status: string; courier: string | null; tracking: string | null; note: string | null; shippedAt: string | null;
+  /** The cash still to collect on a cash on delivery order, or null. */
+  cashDue: string | null;
 }) {
   const [state, action, pending] = useActionState(saveFulfillment, null);
   const [courier, setCourier] = useState(props.courier ?? '');
@@ -50,7 +59,7 @@ export function FulfillmentForm(props: {
           </li>
         ))}
       </ol>
-      <p style={{ margin: 0, fontWeight: 500 }}>{GUIDE[props.status]}</p>
+      <p style={{ margin: 0, fontWeight: 500 }}>{props.cashDue && CASH_GUIDE[props.status] ? CASH_GUIDE[props.status](props.cashDue) : GUIDE[props.status]}</p>
       {showTracking && (
         <div className="a-row">
           <label className="a-field">
@@ -93,7 +102,9 @@ export function FulfillmentForm(props: {
   );
 }
 
-const CHANGES: Record<string, { change: string; label: string; confirm: string; danger?: boolean }[]> = {
+type Change = { change: string; label: string; confirm: string; danger?: boolean };
+
+const CHANGES: Record<string, Change[]> = {
   pending: [
     { change: 'mark-paid', label: 'Mark as paid', confirm: 'Mark this order as paid? Only do this if you received the money another way (e.g. bank transfer).' },
     { change: 'cancel', label: 'Close checkout', confirm: 'Close this unpaid checkout? It will show as Abandoned. A reward it was holding goes back to the customer.', danger: true },
@@ -104,16 +115,31 @@ const CHANGES: Record<string, { change: string; label: string; confirm: string; 
   ],
 };
 
+/** Cash on delivery, not collected yet: record the cash once it has been sent out, or cancel it. */
+function cashChanges(fulfillment: string, total: string): Change[] {
+  const sent = fulfillment === 'shipped' || fulfillment === 'delivered';
+  const stock = fulfillment === 'unfulfilled' ? 'The plain tees go back into stock.' : 'The tees are already printed, so they don’t go back into plain-tee stock.';
+  const cancel: Change = {
+    change: 'cancel-cash',
+    label: sent ? 'Customer refused it: cancel' : 'Cancel order',
+    confirm: `Cancel this cash on delivery order? ${stock} The customer gets a cancellation email. This can’t be undone.`,
+    danger: true,
+  };
+  return sent ? [{ change: 'cash-collected', label: `Cash collected: ${total}`, confirm: `Record ${total} as collected? The order becomes paid and counts as a sale. Only do this once you have the money.` }, cancel] : [cancel];
+}
+
 /**
  * Payment buttons for an unpaid order, in one row. "Check with OnePay" asks OnePay whether the customer paid after all
  * (e.g. they closed OnePay before coming back); the others change the status by hand.
  */
-export function PaymentActions({ number, status, paidAt }: { number: string; status: string; paidAt: string | null }) {
+export function PaymentActions({ number, status, paidAt, cod, fulfillment, total }: {
+  number: string; status: string; paidAt: string | null; cod: boolean; fulfillment: string; total: string;
+}) {
   const [state, action, pending] = useActionState(changePaymentStatus, null);
   const [checkState, checkAction, checking] = useActionState(checkWithOnepay, null);
-  const options = CHANGES[status] ?? [];
+  const options = status === 'confirmed' ? cashChanges(fulfillment, total) : CHANGES[status] ?? [];
   // Open checkouts, and abandoned ones (closed without a payment) in case the customer paid late.
-  const canCheck = status === 'pending' || (status === 'cancelled' && !paidAt);
+  const canCheck = status === 'pending' || (status === 'cancelled' && !paidAt && !cod);
   if (options.length === 0 && !canCheck && !state && !checkState) return null;
   const busy = pending || checking;
   return (

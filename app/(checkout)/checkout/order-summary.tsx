@@ -8,8 +8,11 @@ export function OrderSummary(props: {
   subtotalMinor: number;
   shippingMinor: number;
   shippingLabel: string;
-  /** Reward: 20% off the tees + free delivery. */
+  /** The reward (20% off the tees + free delivery) or the big-order discount. */
   discountMinor?: number;
+  rewardApplied?: boolean;
+  /** Name of the big-order discount line, e.g. "10% off". */
+  discountLabel?: string;
   totalMinor: number;
   heading?: string;
 }) {
@@ -41,7 +44,7 @@ export function OrderSummary(props: {
           </li>
         ))}
       </ul>
-      {discount > 0 ? (
+      {discount > 0 && props.rewardApplied ? (
         <dl className="co-totals co-totals-reward">
           <div>
             <dt>Subtotal <span className="co-off-badge">20% off</span></dt>
@@ -61,7 +64,8 @@ export function OrderSummary(props: {
         <dl className="co-totals">
           <div><dt>Subtotal</dt><dd>{formatMoney(props.subtotalMinor, currency)}</dd></div>
           <div><dt>{props.shippingLabel}</dt><dd>{formatMoney(props.shippingMinor, currency)}</dd></div>
-          <div className="co-total"><dt>Total</dt><dd><small>{currency}</small> {formatMoney(props.totalMinor, currency)}</dd></div>
+          {discount > 0 ? <div className="co-discount"><dt>{props.discountLabel ?? 'Order discount'}</dt><dd>−{formatMoney(discount, currency)}</dd></div> : null}
+          <div className="co-total"><dt>Total</dt><dd>{discount > 0 ? <s className="co-was">{formatMoney(fullTotal, currency)}</s> : null} <small>{currency}</small> {formatMoney(props.totalMinor, currency)}</dd></div>
         </dl>
       )}
     </section>

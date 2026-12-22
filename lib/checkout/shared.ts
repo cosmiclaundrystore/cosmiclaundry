@@ -33,6 +33,19 @@ export function regionForCountry(countryCode: string | null | undefined): Region
     code === 'LK' ? 'LK' : code === 'GB' || code === 'UK' || code === 'IM' || code === 'JE' || code === 'GG' ? 'UK' : code ? 'US' : DEFAULT_REGION;
   return CHECKOUT_REGIONS.includes(region) ? region : DEFAULT_REGION;
 }
+
+/**
+ * The big-order discount: when the tees add up to `fromMinor` or more (minor units: 1000000 = 10,000.00 LKR),
+ * `percent` comes off the final amount, delivery included. The basket, the checkout page and the amount charged
+ * all read it from here. No entry = no offer in that region.
+ */
+export const ORDER_DISCOUNT: Partial<Record<RegionCode, { fromMinor: number; percent: number }>> = { LK: { fromMinor: 1000000, percent: 10 } };
+
+/** How a customer can pay: online on OnePay's page, or in cash to the courier. */
+export type PaymentMethod = 'onepay' | 'cod';
+/** Regions where cash on delivery is offered. Empty the list to switch it off. */
+export const COD_REGIONS: readonly RegionCode[] = ['LK'];
+
 export const REGION_COUNTRY: Record<RegionCode, { code: string; name: string }> = {
   LK: { code: 'LK', name: 'Sri Lanka' },
   UK: { code: 'GB', name: 'United Kingdom' },

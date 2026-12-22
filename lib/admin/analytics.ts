@@ -1,7 +1,8 @@
 import 'server-only';
 import { restGet } from '@/lib/supabase/rest';
+import { codReady } from '@/lib/orders/cod';
 import { MULTI_REGION, REGION_CURRENCY, type Currency, type RegionCode } from '@/lib/checkout/shared';
-import { db, listCollections, SALE_STATUSES, STOCK_COLORS, STOCK_SIZES } from './data';
+import { db, listCollections, SALE_STATUSES, SEND_STATUSES, STOCK_COLORS, STOCK_SIZES } from './data';
 
 // Numbers for the admin's Analytics pages (Sales, Products, Stock).
 // A sale is an order that was paid and not cancelled or refunded, counted on the day it was paid (Sri Lanka time).
@@ -166,7 +167,7 @@ export type SalesData = {
   previous: Kpis;
   series: SeriesPoint[];
   bucket: 'day' | 'week' | 'month';
-  checkouts: { started: number; paid: number };
+  checkouts: { started: number; ordered: number };
   funnel: { label: string; value: number }[];
   countries: { name: string; orders: number }[];
   cities: { name: string; orders: number }[];
@@ -181,16 +182,19 @@ const MONTH_LABEL = new Intl.DateTimeFormat('en-GB', { month: 'short', year: '2-
 
 export async function salesData(f: Filters): Promise<SalesData> {
   const target = await db();
+  const cod = await codReady();
   const [orders, started, waitingRows, costs] = await Promise.all([
     paidOrders(f.prevFrom, f.to, f.region),
-    restGet<{ status: string; paid_at: string | null; fulfillment_status: string; order_items: { products: { collection_id: string } | null }[] }>(
+    restGet<{ status: string; paid_at: string | null; payment_method?: string; fulfillment_status: string; order_items: { products: { collection_id: string } | null }[] }>(
       target,
-      `orders?select=status,paid_at,fulfillment_status,order_items(products(collection_id))&created_at=gte.${enc(f.from.toISOString())}&created_at=lt.${enc(f.to.toISOString())}` +
+      `orders?select=status,paid_at,${cod ? 'payment_method,' : ''}fulfillment_status,order_items(products(collection_id))&created_at=gte.${enc(f.from.toISOString())}&created_at=lt.${enc(f.to.toISOString())}` +
         `${f.region === 'all' ? '' : `&region_code=eq.${f.region}`}&limit=20000`,
     ),
-    restGet<{ paid_at: string }>(target, `orders?select=paid_at&status=in.(${SALE_STATUSES.join(',')})&fulfillment_status=in.(unfulfilled,packed)&order=paid_at.asc&limit=1000`),
+    restGet<{ paid_at: string | null; created_at: string }>(target, `orders?select=paid_at,created_at&status=in.(${SEND_STATUSES.join(',')})&fulfillment_status=in.(unfulfilled,packed)&order=created_at.asc&limit=1000`),
     saleCosts(f.from, f.to),
   ]);
+  // Waiting since it was paid, or since it was placed for cash on delivery.
+  const oldestWaiting = waitingRows.length ? Math.min(...waitingRows.map((o) => Date.parse(o.paid_at ?? o.created_at))) : null;
   const inRange = orders.filter((o) => new Date(o.paid_at) >= f.from);
   const before = orders.filter((o) => new Date(o.paid_at) < f.from);
   const current = kpis(inRange, f.laundry);
@@ -222,12 +226,13 @@ export async function salesData(f: Filters): Promise<SalesData> {
 
   // Checkout funnel for checkouts started in the period.
   const startedRows = f.laundry === 'all' ? started : started.filter((o) => o.order_items.some((i) => i.products?.collection_id === f.laundry));
-  const paidRows = startedRows.filter((o) => o.paid_at);
-  const keptRows = paidRows.filter(isSale);
+  // Cash on delivery orders count as ordered from the start, before their cash is collected.
+  const orderedRows = startedRows.filter((o) => o.paid_at || o.payment_method === 'cod');
+  const keptRows = orderedRows.filter((o) => isSale(o) || o.status === 'confirmed');
   const shippedRows = keptRows.filter((o) => o.fulfillment_status === 'shipped' || o.fulfillment_status === 'delivered');
   const funnel = [
     { label: 'Checkout started', value: startedRows.length },
-    { label: 'Paid', value: paidRows.length },
+    { label: 'Ordered (paid or cash on delivery)', value: orderedRows.length },
     { label: 'Kept (not cancelled)', value: keptRows.length },
     { label: 'Dispatched', value: shippedRows.length },
     { label: 'Delivered', value: keptRows.filter((o) => o.fulfillment_status === 'delivered').length },
@@ -265,7 +270,7 @@ export async function salesData(f: Filters): Promise<SalesData> {
 
   return {
     current, previous, series: [...points.values()], bucket,
-    checkouts: { started: startedRows.length, paid: paidRows.length },
+    checkouts: { started: startedRows.length, ordered: orderedRows.length },
     funnel,
     countries: tally((o) => countryName(o.country_code)).slice(0, 8),
     cities: tally((o) => o.city.trim().replace(/\s+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())).slice(0, 8),
@@ -273,7 +278,7 @@ export async function salesData(f: Filters): Promise<SalesData> {
       avgHours: hours.length ? hours.reduce((a, b) => a + b, 0) / hours.length : null,
       shipped: shippedInRange.length,
       waiting: waitingRows.length,
-      oldestWaitingHours: waitingRows[0] ? (Date.now() - Date.parse(waitingRows[0].paid_at)) / 36e5 : null,
+      oldestWaitingHours: oldestWaiting === null ? null : (Date.now() - oldestWaiting) / 36e5,
     },
     profit,
     otherCurrencies: (Object.keys(current.revenue) as Currency[]).filter((c) => c !== f.currency),
@@ -394,7 +399,7 @@ export async function stockData(): Promise<StockData> {
       target, 'blank_stock?select=color,size,on_hand,low_level,unit_cost_minor',
     ),
     restGet<{ order_items: { color: string; size: string; quantity: number }[] }>(
-      target, `orders?select=order_items(color,size,quantity)&status=in.(${SALE_STATUSES.join(',')})&fulfillment_status=eq.unfulfilled&limit=5000`,
+      target, `orders?select=order_items(color,size,quantity)&status=in.(${SEND_STATUSES.join(',')})&fulfillment_status=eq.unfulfilled&limit=5000`,
     ),
     restGet<{ order_items: { color: string; size: string; quantity: number }[] }>(
       target, `orders?select=order_items(color,size,quantity)&status=in.(${SALE_STATUSES.join(',')})&paid_at=gte.${enc(since.toISOString())}&limit=20000`,

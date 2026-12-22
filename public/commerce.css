@@ -95,6 +95,14 @@
 .cl-bag-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; position: sticky; z-index: 1; top: 0; padding: calc(23px + env(safe-area-inset-top, 0px)) 26px 20px 32px; border-bottom: 1px solid var(--cl-border); background: var(--cl-paper); }
 .cl-bag-header h2 { font-size: 25px; line-height: 1.2; font-weight: 500; letter-spacing: -.035em; }
 .cl-bag-header h2 span { display: inline-grid; place-items: center; min-width: 27px; height: 27px; margin-left: 7px; border-radius: 50%; background: var(--cl-stage); font-size: 12px; letter-spacing: 0; vertical-align: middle; }
+/* Big-order discount bar: above the basket's Checkout button, and under the title on the checkout page. */
+.cl-bag-footer .cl-offer { margin: 0 0 18px; }
+.cl-offer p { margin: 0 0 9px; font-size: 13px; line-height: 1.5; }
+.cl-offer strong { font-weight: 600; }
+.cl-offer-track { height: 8px; overflow: hidden; border-radius: 99px; background: #e2e2e2; }
+.cl-offer-track span { display: block; height: 100%; border-radius: inherit; background: #0b0b0b; transition: width .7s cubic-bezier(.2,.7,.2,1), background-color .4s; }
+.cl-offer.is-unlocked p { color: #1d6b3a; }
+.cl-offer.is-unlocked .cl-offer-track span { background: #1d6b3a; }
 .cl-bag-status { min-height: 0; padding: 0 32px; color: var(--cl-accent); font-size: 12px; line-height: 1.6; }
 .cl-bag-status:not(:empty) { padding-top: 17px; }
 .cl-undo-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 5px 32px; background: var(--cl-stage); font-size: 12px; line-height: 1.5; }
@@ -120,6 +128,11 @@
 .cl-bag-footer { margin-top: auto; padding: 26px 32px calc(25px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--cl-border); }
 .cl-bag-summary { display: flex; justify-content: space-between; gap: 20px; font-size: 12px; line-height: 1.6; }
 .cl-bag-summary span:last-child { color: var(--cl-muted); }
+.cl-bag-summary + .cl-bag-summary { margin-top: 4px; }
+.cl-bag-summary.cl-bag-discount span { color: #1d6b3a; font-weight: 500; }
+.cl-bag-summary.cl-bag-total { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--cl-border); font-size: 15px; font-weight: 500; }
+.cl-bag-summary.cl-bag-total span:last-child { color: var(--cl-ink); }
+.cl-bag-total s { margin-right: 6px; color: var(--cl-muted); font-size: 12px; font-weight: 400; }
 .cl-checkout-note { margin: 15px 0 20px !important; color: var(--cl-muted); font-size: 12px; line-height: 1.75; }
 .cl-bag-footer .cl-button + .cl-button { margin-top: 10px; }
 .cl-bag-footer .cl-button-secondary { margin-top: 10px; }
@@ -166,6 +179,7 @@
   .cl-bag-footer { padding: 24px max(24px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px)); }
   .cl-undo-row { padding-right: 24px; padding-left: 24px; }
   .cl-bag-summary { gap: 10px; font-size: 11px; }
+  .cl-bag-summary.cl-bag-total { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cl-dialog[open] { animation: none; }
@@ -175,3 +189,7 @@
 .cl-care { margin-top: 0; }
 .cl-care-list { margin: 0; padding: 0 0 10px 18px; list-style: disc; display: grid; gap: 8px; }
 .cl-care-list li { padding-left: 2px; }
+
+/* Basket: "Email me a reminder" (signed-in customers only). */
+.cl-remind { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; cursor: pointer; }
+.cl-remind input { width: 18px; height: 18px; flex: none; accent-color: #20201e; }

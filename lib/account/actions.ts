@@ -135,8 +135,8 @@ export async function signOut(): Promise<void> {
 }
 
 /**
- * A signed-in customer cancels their own paid order, within 5 minutes of paying and before it is dispatched. The change is a single
- * conditional update, so it can't race with the admin marking the order dispatched. The database then returns any reward
+ * A signed-in customer cancels their own order, within 5 minutes of paying (or of placing it, for cash on delivery) and
+ * before it is dispatched. Each change is a single conditional update, so it can't race with the admin marking the order dispatched. The database then returns any reward
  * and the stock; the admin refunds the payment from the order page.
  * The page isn't revalidated here: the popup shows its confirmation first and refreshes the page when it closes.
  */
@@ -146,12 +146,16 @@ export async function cancelOrder(_: AuthState, fd: FormData): Promise<AuthState
   const target = adminSupabase();
   if (!target) return { error: 'Accounts aren’t set up yet.' };
   const number = text(fd, 'number', 40);
-  const rows = await restPatch<{ number: string }>(
+  const since = encodeURIComponent(new Date(Date.now() - CANCEL_WINDOW_MS).toISOString());
+  const cancel = (when: string) => restPatch<{ number: string }>(
     target,
-    `orders?number=eq.${encodeURIComponent(number)}&user_id=eq.${customer.id}&status=eq.paid&fulfillment_status=in.(unfulfilled,packed)&paid_at=gte.${encodeURIComponent(new Date(Date.now() - CANCEL_WINDOW_MS).toISOString())}&select=number`,
+    `orders?number=eq.${encodeURIComponent(number)}&user_id=eq.${customer.id}&fulfillment_status=in.(unfulfilled,packed)&${when}=gte.${since}&select=number`,
     { status: 'cancelled' },
   );
-  if (rows.length === 0) return { error: 'Orders can only be cancelled within 5 minutes of paying, and before they are dispatched. Contact us if you need help.' };
+  // Paid online, or else cash on delivery. (Two tries: PostgREST can't combine or=(...) with select on an update.)
+  let rows = await cancel('status=eq.paid&paid_at');
+  if (rows.length === 0) rows = await cancel('status=eq.confirmed&created_at');
+  if (rows.length === 0) return { error: 'Orders can only be cancelled within 5 minutes of ordering, and before they are dispatched. Contact us if you need help.' };
   notifyOrderCancelled(rows[0].number);
   return { ok: 'Cancelled.' };
 }

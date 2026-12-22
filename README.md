@@ -44,6 +44,9 @@ OnePay's callback (`/api/onepay/callback`) records the payment too, in case the 
 
 - `app/(checkout)/` — the checkout and order-result pages (React, wearing the storefront's stylesheets).
 - `app/api/checkout` — re-prices the basket on the server, saves a pending order, opens a OnePay payment.
+- Cash on delivery: the customer picks it under Payment and skips OnePay. The order is saved as `confirmed` (it can be packed
+  at once) and becomes `paid`, and a sale, when the admin records the cash on the order page. Offered in the regions in
+  `COD_REGIONS` (`lib/checkout/shared.ts`), once `supabase/migrations/*_cash_on_delivery.sql` is applied (`lib/orders/cod.ts`).
 - `app/api/onepay/return`, `app/api/onepay/callback` — neither is signed, so both ask OnePay's status API whether the
   payment went through and check the amount before marking the order paid (safe to run more than once).
 - `app/api/orders/[number]` — order status for the customer's link; `/pay` starts a retry (`CL-1001-2`, ...).
@@ -52,7 +55,7 @@ OnePay's callback (`/api/onepay/callback`) records the payment too, in case the 
 Set `ONEPAY_MODE=mock` (the default outside production) to use a fake OnePay built into the app at `/mock-onepay`,
 with buttons to pay, decline, cancel or lose the callback. Switch to `live` with the sandbox App ID / token / salt from
 the OnePay portal to test against OnePay, with `SITE_URL` set to a public https domain.
-See `.env.example` for every variable. Sri Lanka delivery is 500 LKR (`shipping_rates`).
+See `.env.example` for every variable. Sri Lanka delivery is 500 LKR (`shipping_rates`). Orders with 10,000 LKR or more of tees get 10% off the final amount, delivery included (`ORDER_DISCOUNT` in `lib/checkout/shared.ts`).
 
 ## Admin (`/admin`)
 

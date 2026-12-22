@@ -11,8 +11,6 @@
  // The tees the main hero tee steps through (arrows and the 8-second auto swap).
  let heroTeeList=null;
  const heroTees=()=>heroTeeList??=HERO_PLAN.flatMap(([id,mode])=>{const c=featured.find(x=>x.id===id);if(!c)return [];const list=laundryTees(c);return mode==='all'?list:list.slice(0,1);});
- // The strip under the hero lists every tee of those Laundries, in the same order.
- const heroSequence=()=>featured.flatMap(laundryTees);
  let selectedFilter='all',searchTerm='',selectedSort='featured';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const getProduct=id=>products.find(p=>p.id===id);
@@ -30,14 +28,25 @@
   const count=itemsFor(c.id).length;
   return '<a class="collection-card" href="'+url(c)+'" data-theme="'+c.theme+'" style="--card-tint:'+c.tint+';--accent:'+c.accent+'"><div class="collection-visual">'+(c.image?image(c.thumbnail,c.name+' featured tee'):missing())+'<span class="card-open" aria-hidden="true">'+arrow()+'</span></div><div class="collection-card-info"><h3>'+esc(c.name)+'</h3><span>'+(count?count+' '+(count===1?'design':'designs'):'Coming soon')+'</span></div></a>';
  }).join('');}
- function cards(list){return list.flatMap(p=>p.collection==='custom'?p.colors.map(color=>({...p,thumbnail:color.thumbnail,color:color.label,cardColor:color.id})):p).map(p=>'<button type="button" class="product-card" data-product-id="'+p.id+'"'+(p.cardColor?' data-product-color="'+esc(p.cardColor)+'"':'')+' aria-label="Explore '+esc(p.name)+(p.cardColor?' '+esc(p.color):'')+' tee in 3D"><div class="product-art">'+image(p.thumbnail,p.name+' '+(p.cardColor?p.color+' ':'')+'oversized tee')+(p.seasonal?'<span class="product-tag">Seasonal</span>':'')+'<span class="product-3d-label" aria-hidden="true">Explore in 3D</span><span class="product-open" aria-hidden="true">+</span></div><div class="product-meta"><h2>'+esc(p.name)+'</h2><p class="product-price">'+price(p)+'</p><span>'+p.color+' · Oversized tee</span></div></button>').join('');}
+ function cards(list){return list.flatMap(p=>p.collection==='custom'?p.colors.map(color=>({...p,thumbnail:color.thumbnail,color:color.label,cardColor:color.id})):p).map(p=>'<button type="button" class="product-card" data-product-id="'+p.id+'"'+(p.cardColor?' data-product-color="'+esc(p.cardColor)+'"':'')+' aria-label="Explore '+esc(p.name)+(p.cardColor?' '+esc(p.color):'')+' tee in 3D"><div class="product-art">'+image(p.thumbnail,p.name+' '+(p.cardColor?p.color+' ':'')+'oversized tee')+(p.seasonal||p.fastSelling?'<span class="product-tags">'+(p.fastSelling?'<span class="product-tag tag-fast">Fast Selling<svg class="tag-fire" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.060-1.35 3.73-3.41 3.73-2.070 0-3.63-1.670-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.420 3.58 8 8 8s8-3.580 8-8C20 8.610 17.41 3.800 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg></span>':'')+(p.seasonal?'<span class="product-tag">Seasonal</span>':'')+'</span>':'')+'<span class="product-3d-label" aria-hidden="true">Explore in 3D</span><span class="product-open" aria-hidden="true">+</span></div><div class="product-meta"><h2>'+esc(p.name)+'</h2><p class="product-price">'+price(p)+'</p><span>'+p.color+' · Oversized tee</span></div></button>').join('');}
  function featuredInfo(c,p){const n=heroTees().length,i=active;return '<p class="feature-laundry">'+esc(c.name)+(n>1?'<span class="feature-count"> · '+(i+1)+' / '+n+'</span>':'')+'</p><h2>'+esc(p.name)+'</h2><p class="feature-price">'+price(p)+'</p><p class="feature-spec">'+p.color+' / Oversized tee</p>';}
- // Hero strip: every hero tee, moving continuously. The list is rendered twice so the loop is seamless.
+ // Hero strip: one card per shop button (a Laundry, or a category such as Anime) with its featured tee,
+ // moving continuously. Laundries unticked from the home page strip in the admin are left out.
  let stopMarquee=()=>{};
- function heroMarquee(current){
-  const seq=heroSequence();
-  const item=(p,copy)=>'<button type="button" data-hero-product="'+p.id+'" aria-pressed="'+(!copy&&p.id===current.id)+'"'+(copy?' tabindex="-1" aria-hidden="true"':' aria-label="Show '+esc(p.name)+'"')+'>'+image(p.thumbnail,'')+'<span>'+esc(p.name)+'</span></button>';
-  return '<div class="hero-collections hero-marquee" role="group" aria-label="Choose a tee"><div class="hero-marquee-track">'+seq.map(p=>item(p,false)).join('')+seq.map(p=>item(p,true)).join('')+'</div></div>';
+ function stripEntries(){
+  const entries=new Map();
+  for(const c of collections){
+   const id=c.category?.id??c.id,p=getProduct(c.featured);
+   if(c.onHome!==false&&p&&!entries.has(id))entries.set(id,{id,name:c.category?.name??c.short,thumbnail:p.thumbnail});
+  }
+  return [...entries.values()];
+ }
+ function heroMarquee(){
+  const list=stripEntries();if(!list.length)return '';
+  // The strip loops by scrolling one half onto the other, so each half must be wider than the screen.
+  const half=Array.from({length:Math.ceil(16/list.length)},()=>list).flat();
+  const item=(c,copy)=>'<button type="button" data-strip-laundry="'+c.id+'"'+(copy?' tabindex="-1" aria-hidden="true"':' aria-label="Explore '+esc(c.name)+'"')+'>'+image(c.thumbnail,'')+'<span>'+esc(c.name)+'</span></button>';
+  return '<div class="hero-collections hero-marquee" role="group" aria-label="Choose a Laundry"><div class="hero-marquee-track">'+half.map((c,i)=>item(c,i>=list.length)).join('')+half.map(c=>item(c,true)).join('')+'</div></div>';
  }
  // Inclined orbital planes, each with two independently moving satellites.
  // Flat, tilted ovals that cross each other, like real orbits. Shared by the home hero and every Laundry.
@@ -128,11 +137,31 @@
  function renderHome(scroll=false){
   if(!heroTees().length)return;
   const p=(heroProductId&&getProduct(heroProductId))||heroTees()[active],c=collections.find(x=>x.id===p.collection);
-  main.innerHTML='<section class="hero" data-hero style="--hero-tint:'+c.tint+';--accent:'+c.accent+'"><div class="hero-intro" data-hero-copy><h1>Made to be worn.<br><em>Hard to ignore.</em></h1><p>Oversized tees.<br>Extraordinary characters.</p></div><div class="hero-studio" data-hero-item data-depth>'+heroOrbits()+'<div class="floor-shadow" aria-hidden="true"></div><button class="hero-step previous" data-hero-step="-1" aria-label="Previous tee">'+arrow('left')+chevron('left')+'</button><button class="hero-product" data-hero-collection="'+c.id+'" aria-label="Explore '+esc(c.name)+'"><div class="hero-depth" data-depth-layer><div class="hero-float" data-float>'+garment(p,'hero-main-image',true)+'</div></div></button><button class="hero-step next" data-hero-step="1" aria-label="Next tee">'+arrow()+chevron('right')+'</button></div><div class="feature-info" aria-live="polite">'+featuredInfo(c,p)+'</div><div class="hero-controls"><div class="selection-label">Featured Collections<span>Choose your rotation</span></div>'+heroMarquee(p)+'</div></section>';
+  main.innerHTML='<section class="hero" data-hero style="--hero-tint:'+c.tint+';--accent:'+c.accent+'"><div class="hero-intro" data-hero-copy><h1>Made to be worn.<br><em>Hard to ignore.</em></h1><p>Oversized tees.<br>Extraordinary characters.</p></div><div class="hero-studio" data-hero-item data-depth>'+heroOrbits()+'<div class="floor-shadow" aria-hidden="true"></div><button class="hero-step previous" data-hero-step="-1" aria-label="Previous tee">'+arrow('left')+chevron('left')+'</button><button class="hero-product" data-hero-collection="'+c.id+'" aria-label="Explore '+esc(c.name)+'"><div class="hero-depth" data-depth-layer><div class="hero-float" data-float>'+garment(p,'hero-main-image',true)+'</div></div></button><button class="hero-step next" data-hero-step="1" aria-label="Next tee">'+arrow()+chevron('right')+'</button><span class="hero-swipe" aria-hidden="true">Swipe</span></div><div class="feature-info" aria-live="polite">'+featuredInfo(c,p)+'</div><div class="hero-controls"><div class="selection-label">Featured Collections<span>Choose your Laundry</span></div>'+heroMarquee()+'</div></section>';
   if(scroll) requestAnimationFrame(()=>document.querySelector('#collections')?.scrollIntoView({behavior:'instant'}));
+  bindHeroSwipe(main.querySelector('.hero-studio'));
   stopMarquee=window.CosmicMarquee?.init(main.querySelector('.hero-marquee'))||(()=>{});
   tintHeroFromPrint();
   scheduleHeroAuto();
+ }
+ function bindHeroSwipe(studio){
+  const phone=matchMedia('(max-width: 650px)');
+  let start=null;
+  studio.addEventListener('touchstart',event=>{
+   start=phone.matches&&event.touches.length===1?event.touches[0]:null;
+  },{passive:true});
+  studio.addEventListener('touchcancel',()=>{start=null;});
+  studio.addEventListener('touchend',event=>{
+   const origin=start;
+   start=null;
+   if(!origin||event.touches.length)return;
+   const end=event.changedTouches[0];
+   const dx=end.clientX-origin.clientX,dy=end.clientY-origin.clientY;
+   if(Math.abs(dx)<40||Math.abs(dx)<=Math.abs(dy))return;
+   // A swipe should never activate the tee's collection link.
+   if(event.cancelable)event.preventDefault();
+   stepHero(dx<0?1:-1);
+  },{passive:false});
  }
  // Hero: move to the next tee (in strip order) every 8 seconds. Any manual change (arrows, strip, keys)
  // restarts the 8-second countdown. Pauses while hovering the tee, with a window open, in a hidden tab,
@@ -148,8 +177,6 @@
    scheduleHeroAuto();
   },HERO_AUTO_MS);
  }
- // A strip tee that isn't in the hero list (e.g. Mona Lifta) is shown, and the rotation carries on from its Laundry.
- function heroIndexFor(prod){const tees=heroTees(),i=tees.findIndex(t=>t.id===prod.id);return i>=0?i:Math.max(0,tees.findIndex(t=>t.collection===prod.collection));}
  function stepHero(dir,auto=false){
   if(!auto)scheduleHeroAuto();
   if(!heroTees().length)return;
@@ -167,7 +194,6 @@
   try{await incoming.decode();}catch{ /* Keep the existing image on load failure. */ return; }
   if(current!==token||!target.isConnected)return;
   main.querySelectorAll('[data-hero-select]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.heroSelect===active)));
-  main.querySelectorAll('[data-hero-product]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.heroProduct===p.id&&!b.hasAttribute('aria-hidden'))));
   // Keep the new shopping action available immediately, independent of motion.
   main.querySelector('.feature-info').innerHTML=featuredInfo(c,p);
   target.dataset.heroCollection=c.id;
@@ -192,17 +218,14 @@
  const isCatalog=page=>page==='/laundries'||Boolean(page?.startsWith('/laundries/')&&categoryName(page.slice(11)));
  // One shop page: the same search box and Laundry chips sit on top of "All tees" (/laundries), of each category
  // and of each Laundry (/laundries/<id>, which adds its hero with the rotating tees). Choosing a chip switches in place.
- const CHIPS_FIRST=['gym','claude'], CHIPS_LAST=['anime','custom'];
  function shopTop(selected){
   const group=categoryName(selected)?selected:collections.find(c=>c.id===selected)?.category?.id;
   const chip=(id,label,on)=>'<button type="button" data-filter="'+id+'" aria-pressed="'+on+'">'+esc(label)+'</button>';
   const row=(label,chips)=>'<div class="collection-filter-links" role="group" aria-label="'+esc(label)+'">'+chips+'</div>';
-  // Gym and Claude first, then the rest A–Z, then Anime, with the made-to-order Custom Laundry always last.
-  // A category takes one chip in place of its Laundries.
-  const rank=id=>{const f=CHIPS_FIRST.indexOf(id),l=CHIPS_LAST.indexOf(id);return f>=0?f:l>=0?CHIPS_FIRST.length+1+l:CHIPS_FIRST.length;};
-  const top=[...new Map(collections.map(c=>c.category?[c.category.id,{id:c.category.id,short:c.category.name}]:[c.id,c])).values()]
-   .sort((a,b)=>rank(a.id)-rank(b.id)||a.short.localeCompare(b.short,'en'));
-  const series=group?categoryItems(group).sort((a,b)=>a.short.localeCompare(b.short,'en')):[];
+  // Chips and series follow the order set in the admin (the catalog's order).
+  // A category takes one chip, where its first Laundry comes, in place of its Laundries.
+  const top=[...new Map(collections.map(c=>c.category?[c.category.id,{id:c.category.id,short:c.category.name}]:[c.id,c])).values()];
+  const series=group?categoryItems(group):[];
   return '<div class="shop-top"><label class="shop-search" for="product-search"><span>Search designs</span><input id="product-search" type="search" value="'+esc(searchTerm)+'" placeholder="Find a design or character" autocomplete="off"></label>'+
    row('Choose a Laundry',chip('all','All tees',selected==='all')+top.map(c=>chip(c.id,c.short,selected===c.id||group===c.id)).join(''))+
    (group?row(categoryName(group)+' series',chip(group,'All '+categoryName(group).toLowerCase(),selected===group)+series.map(c=>chip(c.id,c.short,selected===c.id)).join('')):'')+'</div>';
@@ -961,7 +984,7 @@
   const heroTee=t.closest('[data-hero-collection]');if(heroTee){navigate(url({id:heroTee.dataset.heroCollection}));return;}
   const step=t.closest('[data-hero-step]');if(step){stepHero(Number(step.dataset.heroStep));return;}
   const select=t.closest('[data-hero-select]');if(select){selectHero(Number(select.dataset.heroSelect));return;}
-   const pick=t.closest('[data-hero-product]');if(pick){const prod=getProduct(pick.dataset.heroProduct);if(prod){scheduleHeroAuto();selectHero(heroIndexFor(prod),prod.id);}return;}
+  const stripItem=t.closest('[data-strip-laundry]');if(stripItem){navigate(url({id:stripItem.dataset.stripLaundry}));return;}
   const cat=t.closest('[data-category-select]');if(cat){selectCategory(cat.dataset.categorySelect);return;}
   const customColor=t.closest('[data-custom-color]');if(customColor){
    const p=getProduct(customColor.dataset.customProduct),color=p?.colors.find(c=>c.id===customColor.dataset.customColor),target=main.querySelector('.category-garment');
@@ -970,12 +993,11 @@
   }
   const filter=t.closest('[data-filter]');if(filter){const f=filter.dataset.filter;searchTerm='';navigate(f==='all'?'/laundries':url({id:f}));return;}
   if(t.closest('[data-reset-filters]')){searchTerm='';if(selectedFilter!=='all'){navigate('/laundries');return;}document.querySelector('#product-search').value='';updateAllProducts();document.querySelector('#product-search').focus();return;}
-  const info=t.closest('[data-info]');if(info){lastTrigger=info;const fit=info.dataset.info==='fit';document.querySelector('#info-title').textContent=fit?'Fit & sizing':'Ordering & delivery';document.querySelector('#info-content').innerHTML=fit?'<p>These designs are shown on oversized T-shirts. Save a size preference in your laundry basket.</p><p>Final garment measurements are being confirmed.</p>':'<p>Add the tees you like to your laundry basket, then tap <strong>Checkout</strong>.</p><p>Enter your delivery details and pay securely by card on OnePay. You’ll get a tracking number when your order is dispatched.</p>';document.querySelector('.info-dialog').showModal();}
+  const info=t.closest('[data-info]');if(info){lastTrigger=info;const fit=info.dataset.info==='fit';document.querySelector('#info-title').textContent=fit?'Fit & sizing':'Ordering & delivery';document.querySelector('#info-content').innerHTML=fit?'<p>These designs are shown on oversized T-shirts. Save a size preference in your laundry basket.</p><p>Final garment measurements are being confirmed.</p>':'<p>Add the tees you like to your laundry basket, then tap <strong>Checkout</strong>.</p><p>Enter your delivery details and pay securely by card on OnePay, or choose cash on delivery. You’ll get a tracking number when your order is dispatched.</p>';document.querySelector('.info-dialog').showModal();}
   if(t.closest('.close-info'))document.querySelector('.info-dialog').close();
  });
  window.addEventListener('popstate',route);
  window.addEventListener('hashchange',()=>{const to=legacyPath(location.hash);if(to){history.replaceState(null,'',to);route();}});
- document.addEventListener('keydown',e=>{if(!e.target.closest('.hero-collections'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stepHero(e.key==='ArrowRight'?1:-1);requestAnimationFrame(()=>document.querySelector('[data-hero-product="'+heroProductId+'"]:not([aria-hidden])')?.focus({preventScroll:true}));}});
  document.addEventListener('input',e=>{if(e.target.id!=='product-search')return;searchTerm=e.target.value;
   // Searching from a Laundry searches every tee: switch to All tees and keep typing in the new box.
   if(!isCatalog(renderedPage)){navigate('/laundries');const box=document.querySelector('#product-search');if(box){box.focus({preventScroll:true});box.setSelectionRange(box.value.length,box.value.length);}return;}

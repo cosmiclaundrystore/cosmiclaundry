@@ -28,10 +28,10 @@ export function refundTimeline(startedIso: string): { started: string; usualBy: 
   };
 }
 
-/** Customers can cancel a paid order for this long after paying, and only until it is dispatched. */
+/** Customers can cancel an order for this long after paying (or placing it, for cash on delivery), and only until it is dispatched. */
 export const CANCEL_WINDOW_MS = 5 * 60 * 1000;
 
-/** When the customer's cancel window closes, or null for an order with no payment time. */
-export function cancelDeadline(paidIso: string | null): Date | null {
-  return paidIso ? new Date(new Date(paidIso).getTime() + CANCEL_WINDOW_MS) : null;
+/** When the customer's cancel window closes, counted from when they paid or placed a cash order. Null without a time. */
+export function cancelDeadline(fromIso: string | null): Date | null {
+  return fromIso ? new Date(new Date(fromIso).getTime() + CANCEL_WINDOW_MS) : null;
 }

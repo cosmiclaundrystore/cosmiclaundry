@@ -39,7 +39,7 @@ export default async function OverviewPage() {
       <div className="a-head">
         <div>
           <h1>Overview</h1>
-          <p>Sales are counted when an order is paid. Times are Sri Lanka time.</p>
+          <p>Sales are counted when an order is paid: for cash on delivery, once you record the cash. Times are Sri Lanka time.</p>
         </div>
       </div>
 
@@ -47,7 +47,7 @@ export default async function OverviewPage() {
         <Sales label="Sales today" totals={data.today} />
         <Sales label="Sales this month" totals={data.month} />
         <Link className="a-stat" href="/admin/orders?status=to-ship">
-          <div className="a-stat-label">Paid, waiting to ship</div>
+          <div className="a-stat-label">Waiting to ship</div>
           <div className="a-stat-value">{data.toShip}<small>Open the list →</small></div>
         </Link>
         <Link className="a-stat" href="/admin/orders?status=pending">
@@ -74,10 +74,10 @@ export default async function OverviewPage() {
                 <thead><tr><th>Order</th><th>Customer</th><th>Payment</th><th className="num">Total</th></tr></thead>
                 <tbody>
                   {data.recent.map((o) => (
-                    <tr key={o.number} className={rowClass(o.status, o.paid_at)}>
+                    <tr key={o.number} className={rowClass(o.status, o.paid_at, o.payment_method)}>
                       <td><Link className="row-link" href={`/admin/orders/${o.number}`}>{o.number}</Link><div className="a-small a-muted">{when(o.created_at)}</div></td>
                       <td>{o.first_name} {o.last_name}</td>
-                      <td><StatusBadge status={o.status} paidAt={o.paid_at} />{regionMismatch(o) && <span className="a-badge check" title={regionMismatch(o) ?? ''} style={{ marginLeft: 6 }}>Check</span>}</td>
+                      <td><StatusBadge status={o.status} paidAt={o.paid_at} method={o.payment_method} />{regionMismatch(o) && <span className="a-badge check" title={regionMismatch(o) ?? ''} style={{ marginLeft: 6 }}>Check</span>}</td>
                       <td className="num">{money(o.total_minor, o.currency)}</td>
                     </tr>
                   ))}

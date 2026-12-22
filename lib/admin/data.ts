@@ -1,12 +1,13 @@
 import 'server-only';
 import { requireAdmin } from './auth';
 import { adminSupabase, restGet, restInsert, restPatch, rpc, storageSignedUrl, SupabaseRpcError, type SupabaseTarget } from '@/lib/supabase/rest';
-import { MULTI_REGION, regionForCountry, type Currency } from '@/lib/checkout/shared';
+import { codReady } from '@/lib/orders/cod';
+import { MULTI_REGION, regionForCountry, type Currency, type PaymentMethod } from '@/lib/checkout/shared';
 
 // Everything the admin reads and writes. Callers must have passed requireAdmin() first:
 // these use the secret key, which ignores row-level security.
 
-export const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'cancelled', 'fulfilled', 'refunded'] as const;
+export const PAYMENT_STATUSES = ['pending', 'confirmed', 'paid', 'failed', 'cancelled', 'fulfilled', 'refunded'] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 export const FULFILLMENT_STATUSES = ['unfulfilled', 'packed', 'shipped', 'delivered'] as const;
 export type FulfillmentStatus = (typeof FULFILLMENT_STATUSES)[number];
@@ -21,6 +22,8 @@ export const STOCK_COLORS = ['black', 'white'] as const;
 export const LOW_STOCK = 3;
 /** Sales count once an order is paid. "fulfilled" is the older word for a paid order that went out. */
 export const SALE_STATUSES: PaymentStatus[] = ['paid', 'fulfilled'];
+/** Orders to pack and send: paid ones, and cash on delivery ones ('confirmed') whose cash is still to be collected. */
+export const SEND_STATUSES: PaymentStatus[] = [...SALE_STATUSES, 'confirmed'];
 
 /**
  * The secret-key connection, handed out only after confirming the visitor is a signed-in admin.
@@ -62,6 +65,8 @@ export type OrderListRow = {
   city: string;
   created_at: string;
   paid_at: string | null;
+  /** Missing until the cash on delivery migration is applied; then every order has it. */
+  payment_method?: PaymentMethod;
   order_items: { quantity: number }[];
   region_code: string;
   visitor_country: string | null;
@@ -70,14 +75,15 @@ export type OrderListRow = {
 export type OrderFilters = { status?: string; fulfillment?: string; q?: string; page?: number };
 export const ORDERS_PER_PAGE = 50;
 
-/** PostgREST filter string for the orders list (shared with the CSV download). */
-export function orderFilterQuery(f: OrderFilters): string {
+/** PostgREST filter string for the orders list (shared with the CSV download). `cod`: the payment_method column exists. */
+export function orderFilterQuery(f: OrderFilters, cod: boolean): string {
   const parts: string[] = [];
-  // "Cancelled" is orders cancelled after paying; "Abandoned" is checkouts closed without a payment (also 'cancelled').
-  if (f.status === 'cancelled') parts.push('status=eq.cancelled', 'paid_at=not.is.null');
-  else if (f.status === 'abandoned') parts.push('status=eq.cancelled', 'paid_at=is.null');
+  // "Cancelled" is orders cancelled after paying, or after being placed with cash on delivery; "Abandoned" is online
+  // checkouts closed without a payment (also 'cancelled').
+  if (f.status === 'cancelled') parts.push('status=eq.cancelled', cod ? 'or=(paid_at.not.is.null,payment_method.eq.cod)' : 'paid_at=not.is.null');
+  else if (f.status === 'abandoned') parts.push('status=eq.cancelled', 'paid_at=is.null', ...(cod ? ['payment_method=neq.cod'] : []));
   else if (f.status && (PAYMENT_STATUSES as readonly string[]).includes(f.status)) parts.push(`status=eq.${f.status}`);
-  else if (f.status === 'to-ship') parts.push('status=in.(paid,fulfilled)', 'fulfillment_status=in.(unfulfilled,packed)');
+  else if (f.status === 'to-ship') parts.push(`status=in.(${SEND_STATUSES.join(',')})`, 'fulfillment_status=in.(unfulfilled,packed)');
   if (f.fulfillment && (FULFILLMENT_STATUSES as readonly string[]).includes(f.fulfillment)) parts.push(`fulfillment_status=eq.${f.fulfillment}`);
   // Keep only characters that can't change PostgREST's or=(...) syntax.
   const q = (f.q ?? '').replace(/[^\p{L}\p{N}@.+\- ]/gu, '').trim().slice(0, 60);
@@ -90,10 +96,11 @@ export function orderFilterQuery(f: OrderFilters): string {
 
 export async function listOrders(f: OrderFilters): Promise<{ rows: OrderListRow[]; hasMore: boolean }> {
   const page = Math.max(1, f.page ?? 1);
-  const filters = orderFilterQuery(f);
+  const cod = await codReady();
+  const filters = orderFilterQuery(f, cod);
   const rows = await restGet<OrderListRow>(
     await db(),
-    `orders?select=number,status,fulfillment_status,currency,total_minor,first_name,last_name,email,city,created_at,paid_at,region_code,visitor_country,order_items(quantity)` +
+    `orders?select=number,status,fulfillment_status,currency,total_minor,first_name,last_name,email,city,created_at,paid_at,${cod ? 'payment_method,' : ''}region_code,visitor_country,order_items(quantity)` +
       `${filters ? `&${filters}` : ''}&order=created_at.desc&limit=${ORDERS_PER_PAGE + 1}&offset=${(page - 1) * ORDERS_PER_PAGE}`,
   );
   return { rows: rows.slice(0, ORDERS_PER_PAGE), hasMore: rows.length > ORDERS_PER_PAGE };
@@ -101,16 +108,17 @@ export async function listOrders(f: OrderFilters): Promise<{ rows: OrderListRow[
 
 export type OrderExportRow = Omit<OrderListRow, 'order_items'> & {
   phone: string; address_line1: string; address_line2: string | null; postcode: string; country_code: string; notes: string | null;
-  subtotal_minor: number; shipping_minor: number; courier: string | null; tracking_number: string | null;
+  subtotal_minor: number; shipping_minor: number; discount_minor: number; courier: string | null; tracking_number: string | null;
   order_items: { product_name: string; color: string; size: string; quantity: number }[];
 };
 
 export async function exportOrders(f: OrderFilters): Promise<OrderExportRow[]> {
-  const filters = orderFilterQuery(f);
+  const cod = await codReady();
+  const filters = orderFilterQuery(f, cod);
   return restGet<OrderExportRow>(
     await db(),
-    `orders?select=number,status,fulfillment_status,currency,subtotal_minor,shipping_minor,total_minor,first_name,last_name,email,phone,` +
-      `address_line1,address_line2,city,postcode,country_code,notes,courier,tracking_number,created_at,paid_at,` +
+    `orders?select=number,status,fulfillment_status,currency,subtotal_minor,shipping_minor,discount_minor,total_minor,first_name,last_name,email,phone,` +
+      `address_line1,address_line2,city,postcode,country_code,notes,courier,tracking_number,created_at,paid_at,${cod ? 'payment_method,' : ''}` +
       `order_items(product_name,color,size,quantity)${filters ? `&${filters}` : ''}&order=created_at.desc&limit=5000`,
   );
 }
@@ -197,7 +205,7 @@ export async function overview() {
     restGet<{ currency: Currency; total_minor: number; paid_at: string }>(
       await db(), `orders?select=currency,total_minor,paid_at&status=in.(${SALE_STATUSES.join(',')})&paid_at=gte.${enc(month.toISOString())}&limit=10000`,
     ),
-    restGet<{ number: string }>(await db(), 'orders?select=number&status=in.(paid,fulfilled)&fulfillment_status=in.(unfulfilled,packed)&limit=1000'),
+    restGet<{ number: string }>(await db(), `orders?select=number&status=in.(${SEND_STATUSES.join(',')})&fulfillment_status=in.(unfulfilled,packed)&limit=1000`),
     restGet<{ number: string }>(await db(), `orders?select=number&status=eq.pending&created_at=gte.${enc(new Date(Date.now() - 2 * 864e5).toISOString())}&limit=1000`),
     // Plain tees (by colour and size) at or below their alert level. Sizes without a count aren't tracked.
     restGet<{ color: string; size: string; on_hand: number; low_level: number }>(
@@ -257,13 +265,14 @@ export async function listProducts(f: { collection?: string; q?: string; show?: 
 export type ProductDetail = Omit<ProductListRow, 'product_colors'> & {
   description: string;
   is_seasonal: boolean;
+  is_fast_selling: boolean;
   product_colors: { color: string; product_variants: { size: string; stock: number | null }[] }[];
 };
 
 export async function getProduct(id: string): Promise<ProductDetail | null> {
   const rows = await restGet<ProductDetail>(
     await db(),
-    `products?select=id,name,collection_id,default_color,is_active,is_seasonal,sort_order,image_base,description,` +
+    `products?select=id,name,collection_id,default_color,is_active,is_seasonal,is_fast_selling,sort_order,image_base,description,` +
       `product_prices(region_code,amount_minor),product_colors(color,product_variants(size,stock))&id=eq.${enc(id)}`,
   );
   return rows[0] ?? null;
@@ -279,6 +288,7 @@ export type SaveProductInput = {
   sort_order: number;
   is_active: boolean;
   is_seasonal: boolean;
+  is_fast_selling: boolean;
   image_base?: string;
   prices: Partial<Record<RegionCode, number | null>>;
   stock: Record<string, Record<string, number | null>>;
@@ -358,6 +368,12 @@ export async function createLaundry(id: string, input: LaundryInput): Promise<vo
 export async function updateLaundry(id: string, input: LaundryInput): Promise<boolean> {
   const rows = await restPatch(await db(), `collections?id=eq.${enc(id)}`, input);
   return rows.length === 1;
+}
+
+/** Saves the order of the Laundries in the shop's buttons and menu: positions 10, 20, 30 … in the order given. */
+export async function saveLaundryOrder(ids: string[]): Promise<void> {
+  const target = await db();
+  await Promise.all(ids.map((id, i) => restPatch(target, `collections?id=eq.${enc(id)}`, { sort_order: (i + 1) * 10 })));
 }
 
 export async function nextLaundrySortOrder(): Promise<number> {

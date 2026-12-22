@@ -14,8 +14,10 @@ import {
   type BasketItem,
   type CustomerField,
   type FieldErrors,
+  type PaymentMethod,
   type RegionCode,
 } from '@/lib/checkout/shared';
+import { OrderDiscountBar } from './order-discount-bar';
 import { OrderSummary } from './order-summary';
 
 type Form = Record<CustomerField, string>;
@@ -66,10 +68,16 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
   const [notice, setNotice] = useState<string | null>(cancelledOrder ? 'Payment cancelled. Your laundry basket is still here whenever you are ready.' : null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [method, setMethod] = useState<PaymentMethod>('onepay');
+  /** Whether cash on delivery can be chosen (the server says so with each quote). */
+  const [codOffered, setCodOffered] = useState(false);
+  /** Marks this visit to the checkout, so a cash order sent twice from it is only placed once. */
+  const checkoutId = useRef('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [termsError, setTermsError] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const country = REGION_COUNTRY[region];
+  const cash = codOffered && method === 'cod';
 
   async function loadQuote(items: BasketItem[], withReward = useReward) {
     if (!items.length) { setStatus({ kind: 'empty' }); return; }
@@ -78,6 +86,7 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
       const data = await response.json();
       if (data.error === 'region_changed') { restartForNewRegion(data.message); return; }
       if (!response.ok) throw new Error(data.message || 'We could not load your laundry basket.');
+      setCodOffered(data.cashOnDelivery === true);
       applyQuote(data.quote as Quote, items);
     } catch (error) {
       setStatus({ kind: 'error', message: error instanceof Error ? error.message : 'We could not load your laundry basket.' });
@@ -136,8 +145,9 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
     if (!acceptedTerms) { setTermsError(true); formRef.current?.querySelector<HTMLElement>('#co-terms')?.focus(); return; }
 
     setSubmitting(true);
+    checkoutId.current ||= `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     try {
-      const response = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: basket, customer: value, region, useReward, acceptedTerms, expectedTotalMinor: status.quote.totalMinor, expectedCurrency: status.quote.currency }) });
+      const response = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: basket, customer: value, region, useReward, acceptedTerms, paymentMethod: cash ? 'cod' : 'onepay', checkoutId: checkoutId.current, expectedTotalMinor: status.quote.totalMinor, expectedCurrency: status.quote.currency }) });
       const data = await response.json();
       if (response.ok && typeof data.redirectUrl === 'string') {
         window.location.assign(data.redirectUrl);
@@ -148,7 +158,10 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
       else if (data.error === 'terms_required') { setAcceptedTerms(false); setTermsError(true); }
       else if (data.error === 'invalid_details') { setErrors(data.fieldErrors ?? {}); focusFirstError(data.fieldErrors ?? {}); }
       else if (data.error === 'basket_changed' && data.quote) { applyQuote(data.quote as Quote, basket); setSubmitError(data.message); }
-      else setSubmitError(data.message || 'We could not start your payment. Please try again.');
+      else {
+        if (data.error === 'cod_unavailable') { setCodOffered(false); setMethod('onepay'); }
+        setSubmitError(data.message || (cash ? 'We could not place your order. Please try again.' : 'We could not start your payment. Please try again.'));
+      }
     } catch {
       setSubmitError('We could not reach the server. Check your connection and try again.');
     }
@@ -205,6 +218,8 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
         <h1 className="co-title">Checkout</h1>
         {notice ? <p className="co-notice" role="status">{notice}</p> : null}
 
+        {quote.orderDiscount && !quote.rewardApplied ? <OrderDiscountBar subtotalMinor={quote.subtotalMinor} offer={quote.orderDiscount} savedMinor={quote.discountMinor} currency={quote.currency} /> : null}
+
         <details className="co-mobile-summary">
           <summary><span>Order summary</span><strong>{formatMoney(quote.totalMinor, quote.currency)}</strong></summary>
           <Summary quote={quote} />
@@ -221,7 +236,7 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
                   <span className="co-reward-icon" aria-hidden="true">{quote.rewardApplied ? '✓' : '★'}</span>
                   <span className="co-reward-text">
                     {quote.rewardApplied ? (
-                      <><strong>Reward claimed!</strong>You’re saving {formatMoney(quote.discountMinor, quote.currency)} on this order.</>
+                      <><strong>Reward claimed!</strong>You’re saving {formatMoney(quote.discountMinor, quote.currency)} on this order.{quote.orderDiscount && quote.subtotalMinor >= quote.orderDiscount.fromMinor ? ` It replaces the ${quote.orderDiscount.percent}% off, because it saves you more.` : ''}</>
                     ) : (
                       <><strong>You’ve unlocked a reward</strong>20% off your tees + free delivery on this order.</>
                     )}
@@ -289,9 +304,28 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
 
           <fieldset className="co-section">
             <legend>Payment</legend>
-            <p className="co-pay-note">
-              After you continue, you’ll pay securely on OnePay’s payment page with your card, then come straight back here.
-              Your card details never touch our site.
+            {codOffered ? (
+              <div className="co-methods" role="radiogroup" aria-label="How would you like to pay?">
+                <label className="co-method">
+                  <input type="radio" name="paymentMethod" value="onepay" checked={method === 'onepay'} onChange={() => { setMethod('onepay'); setSubmitError(null); }} />
+                  <span className="co-ship-text">
+                    <strong>Pay online</strong>
+                    <span>Pay now by card on OnePay’s secure page</span>
+                  </span>
+                </label>
+                <label className="co-method">
+                  <input type="radio" name="paymentMethod" value="cod" checked={method === 'cod'} onChange={() => { setMethod('cod'); setSubmitError(null); }} />
+                  <span className="co-ship-text">
+                    <strong>Cash on delivery</strong>
+                    <span>Pay the courier in cash when your tees arrive</span>
+                  </span>
+                </label>
+              </div>
+            ) : null}
+            <p className="co-pay-note" aria-live="polite">
+              {cash
+                ? <>Your order is placed as soon as you continue. Please have <strong>{formatMoney(quote.totalMinor, quote.currency)}</strong> ready in cash when the courier arrives.</>
+                : <>After you continue, you’ll pay securely on OnePay’s payment page with your card, then come straight back here. Your card details never touch our site.</>}
             </p>
           </fieldset>
 
@@ -310,11 +344,15 @@ export function CheckoutForm({ cancelledOrder, region, account }: { cancelledOrd
               <a href="/returns" target="_blank" rel="noopener">Return &amp; Exchange Policy</a>.
             </label>
           </div>
-          {termsError ? <p id="co-terms-error" className="cl-form-error co-terms-error" role="alert">Please tick the box to agree to the Terms &amp; Conditions before you pay.</p> : null}
+          {termsError ? <p id="co-terms-error" className="cl-form-error co-terms-error" role="alert">Please tick the box to agree to the Terms &amp; Conditions before you {cash ? 'order' : 'pay'}.</p> : null}
 
           {submitError ? <p className="co-submit-error" role="alert">{submitError}</p> : null}
           <button type="submit" className="cl-button cl-button-primary co-pay" disabled={submitting} aria-busy={submitting}>
-            <span>{submitting ? 'Taking you to OnePay…' : `Pay ${formatMoney(quote.totalMinor, quote.currency)} via OnePay`}</span>
+            <span>
+              {cash
+                ? (submitting ? 'Placing your order…' : `Place order: ${formatMoney(quote.totalMinor, quote.currency)} in cash`)
+                : (submitting ? 'Taking you to OnePay…' : `Pay ${formatMoney(quote.totalMinor, quote.currency)} via OnePay`)}
+            </span>
             {arrowIcon}
           </button>
         </form>
@@ -339,6 +377,8 @@ function Summary({ quote }: { quote: Quote }) {
       subtotalMinor={quote.subtotalMinor}
       shippingMinor={quote.shippingMinor}
       shippingLabel={quote.shippingLabel}
+      rewardApplied={quote.rewardApplied}
+      discountLabel={quote.orderDiscount ? `${quote.orderDiscount.percent}% off` : undefined}
       discountMinor={quote.discountMinor}
       totalMinor={quote.totalMinor}
       lines={quote.lines.map((line) => ({

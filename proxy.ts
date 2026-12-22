@@ -10,7 +10,7 @@ import { parseRegion, regionForCountry, REGION_COOKIE } from '@/lib/checkout/sha
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname.startsWith('/admin')) return refreshSession(request);
-  if (/^\/(account|auth)(\/|$)/.test(pathname)) return refreshSession(request);
+  if (/^\/(account|auth|api\/basket)(\/|$)/.test(pathname)) return refreshSession(request);
   if (!REGION_PATHS.test(pathname)) return NextResponse.next();
 
   const chosen = parseRegion(request.cookies.get(REGION_COOKIE)?.value);

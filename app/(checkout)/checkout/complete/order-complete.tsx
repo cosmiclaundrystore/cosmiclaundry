@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { BASKET_STORAGE_KEY, COLORS } from '@/lib/checkout/shared';
+import { BASKET_STORAGE_KEY, COLORS, formatMoney } from '@/lib/checkout/shared';
 import type { OrderView } from '@/lib/orders/store';
 import { OrderSummary } from '../order-summary';
 
@@ -36,7 +36,7 @@ export function OrderComplete({ orderNumber, token, invoice }: { orderNumber: st
         polls.current += 1;
         const slow = order.status === 'pending' && polls.current >= POLL_LIMIT;
         setState({ kind: 'order', order, slow });
-        if (order.status === 'paid') {
+        if (order.status === 'paid' || order.status === 'confirmed') {
           try { localStorage.removeItem(BASKET_STORAGE_KEY); } catch { /* storage unavailable */ }
         }
         if (order.status === 'pending' && !slow && !stopped) timer = setTimeout(poll, POLL_MS);
@@ -67,7 +67,7 @@ export function OrderComplete({ orderNumber, token, invoice }: { orderNumber: st
   }
 
   if (state.kind === 'loading') {
-    return <div className="co-state" role="status"><span className="co-spinner" aria-hidden="true" /><h1>Confirming your payment…</h1><p>This usually takes a few seconds. Please keep this page open.</p></div>;
+    return <div className="co-state" role="status"><span className="co-spinner" aria-hidden="true" />{invoice ? <><h1>Confirming your payment…</h1><p>This usually takes a few seconds. Please keep this page open.</p></> : <h1>Loading your order…</h1>}</div>;
   }
   if (state.kind === 'not_found') {
     return (
@@ -87,6 +87,7 @@ export function OrderComplete({ orderNumber, token, invoice }: { orderNumber: st
       subtotalMinor={order.subtotalMinor}
       shippingMinor={order.shippingMinor}
       shippingLabel="Delivery"
+      rewardApplied={order.rewardUsed}
       discountMinor={order.discountMinor}
       totalMinor={order.totalMinor}
       lines={order.items.map((item, index) => ({
@@ -107,6 +108,20 @@ export function OrderComplete({ orderNumber, token, invoice }: { orderNumber: st
           <p className="co-kicker">Order {order.number}</p>
           <h1 className="co-title" tabIndex={-1} ref={headingRef}>Thank you, {order.firstName}. Your laundry is on its way.</h1>
           <p className="co-lead">Payment received. A confirmation will be sent to <strong>{order.email}</strong>, and we’ll be in touch when your tees are dispatched.</p>
+          <a className="cl-button cl-button-primary" href="/laundries">Keep exploring {arrowIcon}</a>
+        </div>
+        <aside className="co-aside">{summary}</aside>
+      </div>
+    );
+  }
+
+  if (order.status === 'confirmed') {
+    return (
+      <div className="co-layout co-result">
+        <div className="co-main">
+          <p className="co-kicker">Order {order.number}</p>
+          <h1 className="co-title" tabIndex={-1} ref={headingRef}>Thank you, {order.firstName}. Your order is placed.</h1>
+          <p className="co-lead">Please have <strong>{formatMoney(order.totalMinor, order.currency)}</strong> ready in cash when the courier arrives. A confirmation will be sent to <strong>{order.email}</strong>, and we’ll be in touch when your tees are dispatched.</p>
           <a className="cl-button cl-button-primary" href="/laundries">Keep exploring {arrowIcon}</a>
         </div>
         <aside className="co-aside">{summary}</aside>

@@ -436,8 +436,15 @@ a.contact-line:hover .contact-line-arrow { transform: translate(3px, -3px); colo
   white-space: nowrap;
   pointer-events: none;
 }
-.product-art > .product-tag { position: absolute; top: 14px; left: 14px; z-index: 2; }
+.product-art > .product-tags { position: absolute; top: 14px; left: 14px; right: 14px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; }
 .cl-product-tag { margin-left: 10px; vertical-align: 1px; }
+@media (min-width: 651px) { .product-tag.tag-fast, .cl-product-tag.tag-fast { padding: 7px 12px; font-size: 13px; } }
+.tag-fire { width: 1.55em; height: 1.55em; margin-block: -.2em; margin-left: 5px; flex: none; fill: #ff7a1a; }
+.tag-fire { transform-origin: 50% 80%; animation: tag-fire-pulse 1.2s ease-in-out infinite; }
+@keyframes tag-fire-pulse { 50% { transform: scale(1.22); } }
+@media (prefers-reduced-motion: reduce) { .tag-fire { animation: none; } }
+[data-motion-paused] .tag-fire { animation-play-state: paused; }
 @media (max-width: 650px) {
-  .product-art > .product-tag { top: 9px; left: 9px; padding: 4px 7px; font-size: 9px; }
+  .product-art > .product-tags { top: 9px; left: 9px; right: 9px; gap: 4px; }
+  .product-art .product-tag { padding: 4px 7px; font-size: 9px; }
 }

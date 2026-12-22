@@ -32,7 +32,7 @@ ${BRAND.slogan} ${BRAND.motto} Website: ${origin}/
 - Custom designs: made to order through the Custom Laundry; upload your own PNG design on the shop
 - Based in: ${BRAND.address.locality}, Sri Lanka
 - Delivery: island-wide across Sri Lanka; a tracking number is sent when the order is dispatched
-- Payment: secure card payment at checkout (OnePay)
+- Payment: secure card payment at checkout (OnePay), or cash on delivery
 - Prices: in Sri Lankan rupees (LKR)
 - Returns and exchanges: within ${BRAND.returnDays} days of receiving the order (unworn, unwashed, tags attached)
 
@@ -68,7 +68,7 @@ Every design is printed on an oversized tee in black or white, in sizes S, M, L,
 Prices are shown on each tee's page in Sri Lankan rupees; most tees are listed above with their current price.
 
 ### How do I order?
-Add tees to your laundry basket on ${origin}/, tap Checkout, enter your delivery details and pay securely by card.
+Add tees to your laundry basket on ${origin}/, tap Checkout, enter your delivery details and pay securely by card or choose cash on delivery.
 
 ### Can I get a custom design?
 Yes. Open the Custom Laundry on the shop, upload your PNG design and order it like any tee, or contact Cosmic Laundry on WhatsApp or by email about custom work.

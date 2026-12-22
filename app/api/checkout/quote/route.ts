@@ -2,6 +2,7 @@ import { json, paymentErrorResponse, readJsonBody } from '@/lib/checkout/http';
 import { priceBasket } from '@/lib/checkout/pricing';
 import { parseBasket } from '@/lib/checkout/shared';
 import { requestRegion } from '@/lib/region';
+import { codOffered } from '@/lib/orders/cod';
 import { getCustomer } from '@/lib/account/session';
 import { availableReward } from '@/lib/account/data';
 
@@ -18,7 +19,8 @@ export async function POST(request: Request) {
     // A signed-in customer with a reward can preview 20% off + free delivery.
     const customer = body?.useReward === true ? await getCustomer() : null;
     const reward = customer ? await availableReward(customer.id) : null;
-    return json({ quote: await priceBasket(items, region, { reward: !!reward }) });
+    const [quote, cashOnDelivery] = await Promise.all([priceBasket(items, region, { reward: !!reward }), codOffered(region)]);
+    return json({ quote, cashOnDelivery });
   } catch (error) {
     return paymentErrorResponse(error, 'quote');
   }

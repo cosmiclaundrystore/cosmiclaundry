@@ -2,7 +2,7 @@ import 'server-only';
 import { catalogSnapshot } from '@/lib/catalog/seed-data';
 import { publicSupabase, restGet } from '@/lib/supabase/rest';
 import { creditsForLine, REWARD_TEE_DISCOUNT } from '@/lib/account/credits';
-import { COLORS, REGION_CURRENCY, type BasketItem, type Currency, type RegionCode } from './shared';
+import { COLORS, ORDER_DISCOUNT, REGION_CURRENCY, type BasketItem, type Currency, type RegionCode } from './shared';
 
 // The server's price check. Prices always come from the catalog here, never from the browser.
 
@@ -33,8 +33,10 @@ export type Quote = {
   problems: { id: string; color: string; size: string; reason: 'unavailable' | 'no_price' | 'out_of_stock' | 'design_missing' }[];
   subtotalMinor: number;
   shippingMinor: number;
+  /** The region's big-order discount (see ORDER_DISCOUNT), or null when it has none. */
+  orderDiscount: { fromMinor: number; percent: number } | null;
   shippingLabel: string;
-  /** Reward: 20% off the tees plus free delivery (0 when no reward is used). */
+  /** What comes off: the reward (20% off the tees plus free delivery) or the big-order discount. Never both. 0 when neither. */
   discountMinor: number;
   rewardApplied: boolean;
   /** Credits this order earns once delivered, if the customer is signed in. */
@@ -148,10 +150,16 @@ export async function priceBasket(items: BasketItem[], region: RegionCode, optio
   // A reward takes 20% off the tees (rounded to whole rupees for LKR) and makes delivery free.
   const rewardApplied = !!options.reward && lines.length > 0;
   const unit = currency === 'LKR' ? 100 : 1;
-  const discountMinor = rewardApplied ? Math.round((subtotalMinor * REWARD_TEE_DISCOUNT) / unit) * unit + shippingMinor : 0;
+  const rewardMinor = rewardApplied ? Math.round((subtotalMinor * REWARD_TEE_DISCOUNT) / unit) * unit + shippingMinor : 0;
+  // Big orders get a percentage off the final amount (tees + delivery). A reward replaces it, as it's always worth more.
+  const orderDiscount = ORDER_DISCOUNT[region] ?? null;
+  const bigOrder = orderDiscount !== null && subtotalMinor >= orderDiscount.fromMinor;
+  const orderDiscountMinor = bigOrder ? Math.round(((subtotalMinor + shippingMinor) * orderDiscount.percent) / 100 / unit) * unit : 0;
+  const discountMinor = rewardApplied ? rewardMinor : orderDiscountMinor;
   const credits = lines.reduce((sum, line) => sum + creditsForLine(line), 0);
   return {
     region, currency, lines, problems, subtotalMinor, shippingMinor, shippingLabel: shipping.label,
+    orderDiscount,
     discountMinor, rewardApplied, credits, totalMinor: subtotalMinor + shippingMinor - discountMinor,
   };
 }

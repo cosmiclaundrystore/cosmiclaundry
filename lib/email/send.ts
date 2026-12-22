@@ -9,7 +9,7 @@ import { adminSupabase, restInsert, SupabaseRpcError } from '@/lib/supabase/rest
 export const STORE_EMAIL = process.env.STORE_EMAIL || 'cosmiclaundry.store@gmail.com';
 const FROM = () => process.env.EMAIL_FROM || 'Cosmic Laundry <orders@cosmiclaundry.store>';
 
-export type Mail = { to: string; subject: string; html: string; text: string; replyTo?: string };
+export type Mail = { to: string; subject: string; html: string; text: string; replyTo?: string; headers?: Record<string, string> };
 
 /** Sends one email. Never throws: a failed email must not fail a payment, a refund or a form. Returns true if Resend accepted it. */
 export async function sendEmail(mail: Mail): Promise<boolean> {
@@ -22,7 +22,7 @@ export async function sendEmail(mail: Mail): Promise<boolean> {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: FROM(), to: [mail.to], subject: mail.subject, html: mail.html, text: mail.text, reply_to: mail.replyTo ?? STORE_EMAIL }),
+      body: JSON.stringify({ from: FROM(), to: [mail.to], subject: mail.subject, html: mail.html, text: mail.text, reply_to: mail.replyTo ?? STORE_EMAIL, ...(mail.headers ? { headers: mail.headers } : {}) }),
       cache: 'no-store',
     });
     if (!response.ok) {
@@ -75,19 +75,21 @@ async function claim(kind: string, ref: string, to: string): Promise<Claim> {
 
 /**
  * Sends `mail` once per (kind, ref). If the send fails the slot is released, so a later retry (for example the
- * admin's "Resend" button) can try again.
+ * admin's "Resend" button) can try again. True only when this call sent it.
  */
-export async function sendOnce(kind: string, ref: string, mail: Mail): Promise<void> {
-  if (!process.env.RESEND_API_KEY) { await sendEmail(mail); return; } // logs it; claims nothing
+export async function sendOnce(kind: string, ref: string, mail: Mail): Promise<boolean> {
+  if (!process.env.RESEND_API_KEY) return sendEmail(mail); // logs it; claims nothing
   let slot: Claim;
   try {
     slot = await claim(kind, ref, mail.to);
   } catch (error) {
     console.error(`[email] Could not record ${kind} ${ref}; not sending it:`, error);
-    return;
+    return false;
   }
-  if (!slot) return;
-  if (!(await sendEmail(mail))) await slot.release();
+  if (!slot) return false;
+  if (await sendEmail(mail)) return true;
+  await slot.release();
+  return false;
 }
 
 /** Runs `job` after the response has gone out (so email never slows a checkout or admin click), and swallows its errors. */

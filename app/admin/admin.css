@@ -79,6 +79,12 @@ table.a-table { width: 100%; border-collapse: collapse; font-variant-numeric: ta
 .a-table th { text-align: left; font-weight: 500; font-size: 12px; color: var(--a-muted); padding: 11px 14px; border-bottom: 1px solid var(--a-line); background: var(--a-soft); white-space: nowrap; }
 .a-table td { padding: 11px 14px; border-bottom: 1px solid var(--a-line); vertical-align: middle; }
 .a-table tr:last-child td { border-bottom: 0; }
+/* The Laundries list has one tbody per draggable block. */
+.a-table tbody:not(:last-child) tr:last-child td { border-bottom: 1px solid var(--a-line); }
+.a-drag { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 40px; border: 0; border-radius: 6px; background: none; color: var(--a-muted); cursor: grab; touch-action: none; }
+.a-drag:hover { background: var(--a-soft); color: var(--a-ink); }
+.a-table .a-dragging td { background: #e8eefb; }
+.a-table .a-dragging .a-drag { cursor: grabbing; }
 .a-table tbody tr:hover { background: #fafafa; }
 /* Checkouts that were never paid: still listed, but quieter than real orders. */
 .a-table tbody tr.a-row-unpaid td { color: var(--a-muted); }
@@ -94,7 +100,7 @@ table.a-table { width: 100%; border-collapse: collapse; font-variant-numeric: ta
 /* Badges */
 .a-badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 12px; font-weight: 500; white-space: nowrap; background: var(--a-soft); color: var(--a-muted); }
 .a-badge.paid, .a-badge.fulfilled, .a-badge.delivered, .a-badge.live { background: var(--a-good-bg); color: var(--a-good); }
-.a-badge.pending, .a-badge.packed, .a-badge.low { background: var(--a-warn-bg); color: var(--a-warn); }
+.a-badge.pending, .a-badge.confirmed, .a-badge.packed, .a-badge.low { background: var(--a-warn-bg); color: var(--a-warn); }
 .a-badge.failed, .a-badge.cancelled, .a-badge.refunded, .a-badge.out { background: var(--a-bad-bg); color: var(--a-bad); }
 .a-badge.check { background: #fdf3dd; color: #8a5a00; }
 .a-badge.new { background: #e8eefb; color: #23408e; }

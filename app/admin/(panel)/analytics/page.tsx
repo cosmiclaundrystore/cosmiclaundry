@@ -17,7 +17,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
   const f = parseFilters(await searchParams);
   const [d, laundries] = await Promise.all([salesData(f), listCollections()]);
   const c = f.currency;
-  const conv = d.checkouts.started ? d.checkouts.paid / d.checkouts.started : 0;
+  const conv = d.checkouts.started ? d.checkouts.ordered / d.checkouts.started : 0;
   const cancelRate = d.current.orders + d.current.cancelled ? d.current.cancelled / (d.current.orders + d.current.cancelled) : 0;
   const prevCancelRate = d.previous.orders + d.previous.cancelled ? d.previous.cancelled / (d.previous.orders + d.previous.cancelled) : 0;
   const funnelTop = d.funnel[0]?.value ?? 0;
@@ -41,7 +41,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         <StatCard label="Paid orders" value={d.current.orders} delta={<Delta now={d.current.orders} before={d.previous.orders} />} />
         <StatCard label="Tees sold" value={d.current.units} delta={<Delta now={d.current.units} before={d.previous.units} />} sub={d.current.orders ? `${(d.current.units / d.current.orders).toFixed(1)} per order` : undefined} />
         <StatCard label="Average order" value={formatMoney(first(d.current.aov, c), c)} delta={<Delta now={first(d.current.aov, c)} before={first(d.previous.aov, c)} />} />
-        <StatCard label="Checkouts that paid" value={d.checkouts.started ? pct(d.checkouts.paid, d.checkouts.started) : '—'} sub={`${d.checkouts.paid} of ${d.checkouts.started} started`} />
+        <StatCard label="Checkouts that ordered" value={d.checkouts.started ? pct(d.checkouts.ordered, d.checkouts.started) : '—'} sub={`${d.checkouts.ordered} of ${d.checkouts.started} started`} />
         <StatCard
           label="Cancelled after paying"
           value={d.current.cancelled}

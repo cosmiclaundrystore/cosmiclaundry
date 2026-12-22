@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import type { CustomerInput, Currency, RegionCode } from '@/lib/checkout/shared';
+import type { CustomerInput, Currency, PaymentMethod, RegionCode } from '@/lib/checkout/shared';
 import type { Quote } from '@/lib/checkout/pricing';
 import { TERMS_VERSION } from '@/lib/checkout/shared';
 import { adminSupabase, restGet, restPatch, rpc, SupabaseRpcError, type SupabaseTarget } from '@/lib/supabase/rest';
@@ -9,15 +9,18 @@ import { designPath } from '@/lib/custom/designs';
 // Orders live in Supabase (supabase/migrations/20261121120000_orders.sql).
 // Without SUPABASE_SECRET_KEY, local development falls back to an in-memory store with the same rules.
 
-export type OrderStatus = 'pending' | 'paid' | 'failed' | 'cancelled' | 'fulfilled' | 'refunded';
+/** 'confirmed' is a cash on delivery order that has been placed; it becomes 'paid' when the admin records the cash. */
+export type OrderStatus = 'pending' | 'confirmed' | 'paid' | 'failed' | 'cancelled' | 'fulfilled' | 'refunded';
 
 export type OrderView = {
   number: string;
   status: OrderStatus;
   currency: Currency;
   subtotalMinor: number;
-  /** Reward discount (20% off tees + free delivery), 0 when none. */
+  /** The reward (20% off tees + free delivery) or the big-order discount, 0 when none. */
   discountMinor: number;
+  /** Which of the two it was. */
+  rewardUsed: boolean;
   shippingMinor: number;
   totalMinor: number;
   firstName: string;
@@ -47,6 +50,8 @@ export type RecordOutcome = 'applied' | 'duplicate' | 'paid_again' | 'unknown_in
 export type OrderAccount = { userId: string; rewardId: string | null };
 
 export class RewardUnavailableError extends Error {}
+/** This customer already has several cash orders waiting to be dispatched. */
+export class CodLimitError extends Error {}
 
 export class OrderNotPayableError extends Error {
   constructor(public reason: 'order_not_found' | 'order_not_payable' | 'too_many_attempts') { super(reason); }
@@ -64,7 +69,8 @@ function tokenMatches(token: string, storedHash: string): boolean {
 interface OrderStore {
   /** visitorCountry: where the shopper was connecting from (Vercel geo header), or null when unknown. */
   /** account: the signed-in customer (and the reward they're using), or null for a guest. */
-  createOrder(quote: Quote, customer: CustomerInput, countryCode: string, visitorCountry: string | null, account?: OrderAccount | null): Promise<{ number: string; token: string }>;
+  /** method: 'cod' orders are placed straight away ('confirmed'); 'onepay' ones wait for their payment ('pending'). */
+  createOrder(quote: Quote, customer: CustomerInput, countryCode: string, visitorCountry: string | null, account: OrderAccount | null, method: PaymentMethod): Promise<{ number: string; token: string }>;
   startAttempt(orderNumber: string): Promise<PaymentAttempt>;
   findAttempt(invoiceId: string): Promise<AttemptLookup | null>;
   /** Saves the gateway's id on a pending attempt (only once). */
@@ -78,8 +84,9 @@ function newToken(): string {
   return randomBytes(24).toString('base64url');
 }
 
-function orderPayload(quote: Quote, customer: CustomerInput, countryCode: string, tokenHash: string, visitorCountry: string | null, account: OrderAccount | null) {
+function orderPayload(quote: Quote, customer: CustomerInput, countryCode: string, tokenHash: string, visitorCountry: string | null, account: OrderAccount | null, method: PaymentMethod) {
   return {
+    payment_method: method,
     region_code: quote.region,
     currency: quote.currency,
     subtotal_minor: quote.subtotalMinor,
@@ -124,6 +131,7 @@ type OrderRow = {
   currency: Currency;
   subtotal_minor: number;
   discount_minor: number;
+  reward_id: string | null;
   shipping_minor: number;
   total_minor: number;
   first_name: string;
@@ -142,15 +150,16 @@ type OrderRow = {
 
 function supabaseStore(target: SupabaseTarget): OrderStore {
   return {
-    async createOrder(quote, customer, countryCode, visitorCountry, account = null) {
+    async createOrder(quote, customer, countryCode, visitorCountry, account, method) {
       const token = newToken();
       let rows: { order_id: string; order_number: string }[];
       try {
         rows = await rpc<{ order_id: string; order_number: string }[]>(target, 'create_order', {
-          p: orderPayload(quote, customer, countryCode, hashToken(token), visitorCountry, account),
+          p: orderPayload(quote, customer, countryCode, hashToken(token), visitorCountry, account, method),
         });
       } catch (error) {
         if (error instanceof SupabaseRpcError && error.dbMessage === 'reward_unavailable') throw new RewardUnavailableError('reward_unavailable');
+        if (error instanceof SupabaseRpcError && error.dbMessage === 'cod_limit') throw new CodLimitError('cod_limit');
         throw error;
       }
       return { number: rows[0].order_number, token };
@@ -194,7 +203,7 @@ function supabaseStore(target: SupabaseTarget): OrderStore {
     async getOrder(orderNumber, token) {
       const rows = await restGet<OrderRow>(
         target,
-        `orders?select=number,status,currency,subtotal_minor,shipping_minor,discount_minor,total_minor,first_name,last_name,email,phone,address_line1,address_line2,city,postcode,country_code,notes,access_token_hash,order_items(product_id,product_name,color,size,quantity,unit_price_minor,line_total_minor)&number=eq.${encodeURIComponent(orderNumber)}`,
+        `orders?select=number,status,currency,subtotal_minor,shipping_minor,discount_minor,reward_id,total_minor,first_name,last_name,email,phone,address_line1,address_line2,city,postcode,country_code,notes,access_token_hash,order_items(product_id,product_name,color,size,quantity,unit_price_minor,line_total_minor)&number=eq.${encodeURIComponent(orderNumber)}`,
       );
       const row = rows[0];
       if (!row || !tokenMatches(token, row.access_token_hash)) return null;
@@ -209,6 +218,7 @@ function supabaseStore(target: SupabaseTarget): OrderStore {
         currency: row.currency,
         subtotalMinor: row.subtotal_minor,
         discountMinor: row.discount_minor ?? 0,
+        rewardUsed: !!row.reward_id,
         shippingMinor: row.shipping_minor,
         totalMinor: row.total_minor,
         firstName: row.first_name,
@@ -235,7 +245,7 @@ function memoryDb(): MemoryDb {
 function memoryStore(): OrderStore {
   const db = memoryDb();
   return {
-    async createOrder(quote, customer, countryCode, visitorCountry) {
+    async createOrder(quote, customer, countryCode, visitorCountry, account, method) {
       const token = newToken();
       const number = `CL-${++db.seq}`;
       db.orders.set(number, {
@@ -247,10 +257,11 @@ function memoryStore(): OrderStore {
         paidAt: null,
         view: {
           number,
-          status: 'pending',
+          status: method === 'cod' ? 'confirmed' : 'pending',
           currency: quote.currency,
           subtotalMinor: quote.subtotalMinor,
           discountMinor: quote.discountMinor,
+          rewardUsed: quote.rewardApplied,
           shippingMinor: quote.shippingMinor,
           totalMinor: quote.totalMinor,
           firstName: customer.firstName,

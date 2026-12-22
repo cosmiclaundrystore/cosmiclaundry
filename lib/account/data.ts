@@ -1,6 +1,7 @@
 import 'server-only';
 import { adminSupabase, restGet } from '@/lib/supabase/rest';
 import type { Currency } from '@/lib/checkout/shared';
+import { codReady } from '@/lib/orders/cod';
 import type { Customer } from './session';
 
 // What the account page shows. Read with the secret key, always filtered to this customer's id.
@@ -37,11 +38,12 @@ export type AccountSummary = {
  * query is repeated without it, so the account page keeps working.
  */
 async function accountOrders(target: NonNullable<ReturnType<typeof adminSupabase>>, id: string): Promise<AccountOrder[]> {
+  const cod = await codReady();
   const query = (extra: string) =>
     `orders?select=number,status,fulfillment_status,currency,subtotal_minor,shipping_minor,discount_minor,total_minor,created_at,paid_at,courier,tracking_number,reward_id,${extra}` +
     `order_items(product_id,product_name,color,size,quantity,design_path,products(collection_id,image_base)),credit_ledger(delta,reason)` +
-    // Only orders that were paid at some point: a checkout the customer left or that failed at OnePay never became an order.
-    `&user_id=eq.${id}&paid_at=not.is.null&order=created_at.desc&limit=20`;
+    // Only orders that were paid at some point, or placed with cash on delivery: a checkout the customer left or that failed at OnePay never became an order.
+    `&user_id=eq.${id}&${cod ? 'or=(paid_at.not.is.null,payment_method.eq.cod)' : 'paid_at=not.is.null'}&order=created_at.desc&limit=20`;
   try {
     return await restGet<AccountOrder>(target, query('refunded_at,'));
   } catch (error) {

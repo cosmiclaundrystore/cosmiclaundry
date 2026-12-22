@@ -34,8 +34,7 @@ export default async function EditLaundryPage({ params, searchParams }: { params
         tees={laundry.products}
         values={{
           id: laundry.id, name: laundry.name, short_name: laundry.short_name, tagline: laundry.tagline, description: laundry.description,
-          featured_product_id: laundry.featured_product_id ?? '', sort_order: String(laundry.sort_order),
-          is_active: laundry.is_active, show_on_home: laundry.show_on_home,
+          featured_product_id: laundry.featured_product_id ?? '', is_active: laundry.is_active, show_on_home: laundry.show_on_home,
         }}
       />
 

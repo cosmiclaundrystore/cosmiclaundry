@@ -19,6 +19,7 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
         <link rel="stylesheet" href="/commerce.css" />
         <link rel="stylesheet" href="/midnight.css?v=garment3d" />
         <link rel="stylesheet" href="/responsive.css" />
+        <script defer src="/confetti.js" />
       </head>
       <body className="checkout-body">
         <a className="skip-link" href="#main">Skip to content</a>
@@ -35,7 +36,7 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
         <footer className="site-footer co-footer">
           <div className="footer-bottom">
             <span>&copy; 2026 Cosmic Laundry</span>
-            <span>Payments are processed securely by OnePay.</span>
+            <span>Online payments are processed securely by OnePay.</span>
           </div>
         </footer>
         <Analytics />

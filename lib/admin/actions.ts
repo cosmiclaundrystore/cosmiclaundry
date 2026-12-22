@@ -5,8 +5,9 @@ import { revalidatePath, updateTag } from 'next/cache';
 import { authClient, isAdminEmail, requireAdmin } from './auth';
 import {
   createLaundry, getLaundry, LaundryExistsError, nextLaundrySortOrder, uniqueId, updateLaundry, type LaundryInput,
+  listLaundries, saveLaundryOrder,
   FULFILLMENT_STATUSES, getOrder, getProduct, listCollections, ProductSaveError, REGIONS, saveProduct, setPaymentStatus,
-  STOCK_COLORS, STOCK_SIZES, updateFulfillment, recordRefund, REQUEST_STATUSES, updateServiceRequest, type RequestStatus, INQUIRY_STATUSES, updateInquiry, type InquiryStatus, type FulfillmentStatus, type PaymentStatus, type SaveProductInput,
+  SEND_STATUSES, STOCK_COLORS, STOCK_SIZES, updateFulfillment, recordRefund, REQUEST_STATUSES, updateServiceRequest, type RequestStatus, INQUIRY_STATUSES, updateInquiry, type InquiryStatus, type FulfillmentStatus, type PaymentStatus, type SaveProductInput,
 } from './data';
 import { ImageError, uploadTeePhotos } from './images';
 import { CHECKOUT_REGIONS } from '@/lib/checkout/shared';
@@ -14,7 +15,7 @@ import { slugify } from './slug';
 import { onepayConfig } from '@/lib/onepay/config';
 import { onepayMessage, OnepayRequestError, refundOnepayTransaction } from '@/lib/onepay/client';
 import { requestOrigin } from '@/lib/account/session';
-import { notifyFulfillment, notifyOrderPaid, notifyOrderRefunded } from '@/lib/email/notify';
+import { notifyFulfillment, notifyOrderCancelled, notifyOrderPaid, notifyOrderRefunded } from '@/lib/email/notify';
 import { recheckOrderPayment } from '@/lib/onepay/recheck';
 
 export type FormState = { ok?: string; error?: string; fieldErrors?: Record<string, string> } | null;
@@ -49,6 +50,9 @@ export async function signOut(): Promise<void> {
 const PAYMENT_CHANGES: Record<string, { to: PaymentStatus; from: PaymentStatus[]; done: string }> = {
   'mark-paid': { to: 'paid', from: ['pending', 'failed'], done: 'Marked as paid. Stock was updated.' },
   cancel: { to: 'cancelled', from: ['pending', 'failed'], done: 'Checkout closed. It now shows as Abandoned.' },
+  // Cash on delivery.
+  'cash-collected': { to: 'paid', from: ['confirmed'], done: 'Cash recorded. This order now counts as a sale.' },
+  'cancel-cash': { to: 'cancelled', from: ['confirmed'], done: 'Order cancelled. The customer was emailed.' },
 };
 
 export async function changePaymentStatus(_: FormState, fd: FormData): Promise<FormState> {
@@ -56,9 +60,15 @@ export async function changePaymentStatus(_: FormState, fd: FormData): Promise<F
   const number = text(fd, 'number', 40);
   const change = PAYMENT_CHANGES[text(fd, 'change', 20)];
   if (!change) return { error: 'Unknown change.' };
+  if (change === PAYMENT_CHANGES['cash-collected']) {
+    const order = await getOrder(number);
+    if (!order || !['shipped', 'delivered'].includes(order.fulfillment_status)) return { error: 'Dispatch the order before recording its cash.' };
+  }
   const ok = await setPaymentStatus(number, change.to, change.from);
   revalidatePath(`/admin/orders/${number}`);
-  if (ok && change.to === 'paid') notifyOrderPaid(number);
+  // A cash order was confirmed by email when it was placed, so recording its cash sends nothing.
+  if (ok && change === PAYMENT_CHANGES['mark-paid']) notifyOrderPaid(number);
+  if (ok && change === PAYMENT_CHANGES['cancel-cash']) notifyOrderCancelled(number);
   return ok ? { ok: change.done } : { error: 'The order changed in the meantime. Reload and try again.' };
 }
 
@@ -134,7 +144,7 @@ export async function saveFulfillment(_: FormState, fd: FormData): Promise<FormS
   const number = text(fd, 'number', 40);
   const order = await getOrder(number);
   if (!order) return { error: 'Order not found.' };
-  if (!['paid', 'fulfilled'].includes(order.status)) return { error: 'Only paid orders can be packed or dispatched.' };
+  if (!SEND_STATUSES.includes(order.status)) return { error: 'Only paid or cash on delivery orders can be packed or dispatched.' };
 
   // The step buttons send the step to move to; "Save details" sends none and keeps the current step.
   const requested = text(fd, 'fulfillment_status', 20);
@@ -257,6 +267,7 @@ export async function saveProductForm(_: FormState, fd: FormData): Promise<FormS
       id, is_new: isNew, collection_id: collectionId, name, description: text(fd, 'description', 1000),
       default_color: defaultColor as 'black' | 'white', sort_order: sortOrder, is_active: fd.get('is_active') === 'on',
       is_seasonal: fd.get('is_seasonal') === 'on',
+      is_fast_selling: fd.get('is_fast_selling') === 'on',
       ...(imageBase ? { image_base: imageBase } : {}), prices, stock,
     });
   } catch (error) {
@@ -278,6 +289,26 @@ export async function saveProductForm(_: FormState, fd: FormData): Promise<FormS
 
 // ---------- Laundries ----------
 
+function refreshLaundries() {
+  updateTag('catalog');
+  revalidatePath('/catalog.js');
+  for (const region of ['LK', 'UK', 'US']) revalidatePath(`/catalog/${region}`);
+  revalidatePath('/admin/laundries');
+  revalidatePath('/admin/products');
+}
+
+export async function saveLaundryOrderForm(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const ids = fd.getAll('id').map(String);
+  const current = new Set((await listLaundries()).map((l) => l.id));
+  if (ids.length !== current.size || new Set(ids).size !== ids.length || !ids.every((id) => current.has(id))) {
+    return { error: 'The list of Laundries has changed. Reload the page and reorder again.' };
+  }
+  await saveLaundryOrder(ids);
+  refreshLaundries();
+  return { ok: 'Order saved. Live on the shop now.' };
+}
+
 export async function saveLaundryForm(_: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
   const isNew = fd.get('is_new') === '1';
@@ -290,10 +321,6 @@ export async function saveLaundryForm(_: FormState, fd: FormData): Promise<FormS
   if (!isNew && !ID.test(id)) return { error: 'This Laundry no longer exists.' };
   const shortName = text(fd, 'short_name', 40);
   if (!shortName) errors.short_name = 'A short name for menus and filters, like "One Piece".';
-  const sortRaw = text(fd, 'sort_order', 10);
-  const sortOrder = sortRaw ? Number(sortRaw) : isNew ? await nextLaundrySortOrder() : NaN;
-  if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 100000) errors.sort_order = 'Use a whole number.';
-
   const existing = isNew ? null : await getLaundry(id);
   if (!isNew && !existing) return { error: 'This Laundry no longer exists.' };
   const featured = text(fd, 'featured_product_id', 80) || null;
@@ -307,7 +334,8 @@ export async function saveLaundryForm(_: FormState, fd: FormData): Promise<FormS
     tagline: text(fd, 'tagline', 120),
     description: text(fd, 'description', 1000),
     featured_product_id: featured,
-    sort_order: sortOrder,
+    // The position is set by reordering the Laundries list; a new Laundry goes last.
+    sort_order: existing?.sort_order ?? (await nextLaundrySortOrder()),
     is_active: fd.get('is_active') === 'on',
     show_on_home: fd.get('show_on_home') === 'on',
   };
@@ -323,11 +351,7 @@ export async function saveLaundryForm(_: FormState, fd: FormData): Promise<FormS
     return { error: 'This Laundry no longer exists.' };
   }
 
-  updateTag('catalog');
-  revalidatePath('/catalog.js');
-  for (const region of ['LK', 'UK', 'US']) revalidatePath(`/catalog/${region}`);
-  revalidatePath('/admin/laundries');
-  revalidatePath('/admin/products');
+  refreshLaundries();
   if (isNew) redirect(`/admin/laundries/${id}?saved=1`);
   revalidatePath(`/admin/laundries/${id}`);
   return { ok: 'Saved. Live on the shop now.' };

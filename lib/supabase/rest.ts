@@ -131,3 +131,9 @@ export async function storageDelete(target: SupabaseTarget, bucket: string, path
   });
   if (!response.ok) throw new Error(`Storage delete in ${bucket} failed (${response.status}): ${await response.text()}`);
 }
+
+/** DELETE rows matching `path`'s filters. */
+export async function restDelete(target: SupabaseTarget, path: string): Promise<void> {
+  const response = await fetch(`${target.url}/rest/v1/${path}`, { method: 'DELETE', headers: headersFor(target.key), cache: 'no-store' });
+  if (!response.ok) throw new Error(`Supabase DELETE ${path.split('?')[0]} failed (${response.status}): ${await response.text()}`);
+}
