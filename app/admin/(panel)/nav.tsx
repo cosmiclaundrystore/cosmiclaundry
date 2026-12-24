@@ -7,6 +7,7 @@ const LINKS = [
   { href: '/admin', label: 'Overview' },
   { href: '/admin/orders', label: 'Orders' },
   { href: '/admin/analytics', label: 'Analytics' },
+  { href: '/admin/visitors', label: 'Visitors' },
   { href: '/admin/messages', label: 'Messages' },
   { href: '/admin/products', label: 'Products' },
   { href: '/admin/laundries', label: 'Laundries' },

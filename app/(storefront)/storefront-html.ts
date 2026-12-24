@@ -34,6 +34,7 @@ export const storefrontHtml = String.raw`
   <script defer src="/commerce.js?v=garment3d"></script>
   <script defer src="/hero-marquee.js"></script>
   <script defer src="/app.js?v=garment3d"></script>
+  <script defer src="/live.js?v=presence3"></script>
   <script defer src="/menu.js"></script>
   <!-- Vercel Web Analytics (the shop is plain HTML, so it uses the script rather than the React component). -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -47,6 +48,7 @@ export const storefrontHtml = String.raw`
     <a class="account-link" href="/account" aria-label="Your account and credits"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2c.9-3.6 3.7-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg></a>
     <button class="bag-button" data-open-bag aria-label="Open laundry basket"><svg class="basket-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8.5 9c.2-1.9 1.6-3.2 3.5-3.2s3.3 1.3 3.5 3.2"/><path d="M2.75 9h18.5"/><path d="M4.2 9l1.55 10.1A2.2 2.2 0 0 0 7.93 21h8.14a2.2 2.2 0 0 0 2.18-1.9L19.8 9"/><path d="M5 13.2h14M5.6 17.1h12.8"/><path d="M9.6 9.6v10.8M14.4 9.6v10.8"/></svg></button>
     <button class="menu-toggle" type="button" data-menu-open aria-label="Open menu" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <span class="live-count" hidden role="status" title="Live counts browsers active in the last 45 seconds, including yours. The total also includes simulated visits."></span>
   </header>
   <dialog class="mobile-menu" id="mobile-menu" aria-label="Menu">
     <div class="menu-space" aria-hidden="true">
