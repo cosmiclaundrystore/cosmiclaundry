@@ -381,3 +381,36 @@ body.is-home > .site-footer { display: none; }
   .hero-intro { max-width: none; }
   .hero .hero-intro h1 { white-space: nowrap; font-size: clamp(22px, 2.45vw, 46px); }
 }
+
+.site-header > .live-count:not([hidden]) {
+  grid-area: 1 / 1;
+  justify-self: start;
+  display: grid;
+  grid-template-columns: 7px 1fr;
+  align-items: center;
+  gap: 2px 7px;
+  line-height: 1.25;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.live-count small { grid-column: 1 / -1; font-size: 11px; font-weight: 500; color: #484848; }
+.site-header > .menu-toggle + .live-count { margin-left: 50px; }
+.live-count::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #119653;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-count::before { animation: live-pulse 2s ease-out infinite; }
+  @keyframes live-pulse {
+    from { box-shadow: 0 0 0 0 #11965366; }
+    75%, to { box-shadow: 0 0 0 6px #11965300; }
+  }
+}
+@media (max-width: 400px) {
+  .site-header:has(> .menu-toggle + .live-count) { column-gap: 6px; }
+  .site-header > .menu-toggle + .live-count { margin-left: 40px; font-size: 11px; }
+}

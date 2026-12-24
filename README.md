@@ -78,6 +78,21 @@ and size, show/hide, upload photos, add new tees).
 insert into public.admin_users (email) values ('you@example.com');
 ```
 
+## Visitors
+
+The shop, account and checkout headers use `POST /api/live`. A session cookie identifies one browser across tabs.
+The browser checks in on entry and every 15 seconds. The database excludes it 45 seconds after its last heartbeat.
+Suspended browsers may expire and rejoin on resume. The navbar displays a total with live and simulated counts clearly labeled. If simulation data is unavailable, it shows only the live count.
+
+**Admin → Visitors** (`/admin/visitors`) shows the same simulation. Uncheck **Participate as a test visitor**
+to monitor without renewing a test session. The panel remembers the choice for that tab. Opening the admin page
+alone does not register a live shopper. Test participation at a minute boundary affects that minute's simulation.
+The chart and CSV mark future minutes as projections assuming no further test activity.
+
+The server reconstructs 1,440 readings from the Colombo date and recorded test minutes. Baseline distribution
+targets apply from 09:00 to 22:00, between the morning ramp and the late-night decline. Time-band limits take
+priority over movement weights. Run `node --test tests/*.test.mjs` with Node 24+ to check the schedule and heartbeat.
+
 ## Regions and currencies (LK / UK / US)
 
 - On the first visit `proxy.ts` picks the region from Vercel's `x-vercel-ip-country` (Sri Lanka → LK, UK → UK,

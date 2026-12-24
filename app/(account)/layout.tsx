@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { Analytics } from '@vercel/analytics/next';
 import '../(checkout)/checkout.css';
 import './account.css';
@@ -28,6 +29,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
             <img src="/assets/products/logo-black-480.webp" alt="" width={65} height={68} />
           </a>
           <a className="ac-header-link" href="/account">Account</a>
+          <span className="live-count" hidden role="status" title="Live counts browsers active in the last 45 seconds, including yours. The total also includes simulated visits." />
         </header>
         <main id="main" tabIndex={-1} className="checkout-page account-page">{children}</main>
         <footer className="site-footer co-footer">
@@ -36,6 +38,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
             <span>Earn credits on every order. 1,000 credits = 20% off + free delivery.</span>
           </div>
         </footer>
+        <Script src="/live.js?v=presence3" />
         <Analytics />
       </body>
     </html>
